@@ -1,2 +1,2 @@
-telethon==1.45.0
-qrcode[pil]
+aiogram>=3.13.0,<4.0.0
+aiohttp>=3.10.0
