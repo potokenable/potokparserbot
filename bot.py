@@ -1,6 +1,5 @@
 import asyncio
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -18,11 +17,19 @@ from aiogram.types import (
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "users_db.json"
+TOKEN_PATH = DATA_DIR / "token.txt"
 
-BOT_TOKEN = "9008374919:AAHQS1hI9YYtOdaP9cgMsjd4zRv96R7eo3E".strip()
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://potokenable.github.io/blub-webapp/").strip()
+WEBAPP_URL = "https://potokenable.github.io/blub-webapp/".strip()
 
 DB_LOCK = asyncio.Lock()
+
+
+def load_bot_token(path: Path) -> str:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if not path.exists():
+        path.write_text("", encoding="utf-8")
+        return ""
+    return path.read_text(encoding="utf-8").strip()
 
 
 def _initial_db() -> dict:
@@ -250,10 +257,11 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
 
 
 async def main() -> None:
-    if not BOT_TOKEN:
-        raise RuntimeError("Укажите BOT_TOKEN в переменных окружения или файле .env")
+    bot_token = load_bot_token(TOKEN_PATH)
+    if not bot_token:
+        raise RuntimeError(f"Впишите токен бота в файл {TOKEN_PATH}")
     _read_json_unlocked(DB_PATH)
-    bot = Bot(token=BOT_TOKEN)
+    bot = Bot(token=bot_token)
     await dp.start_polling(bot)
 
 
