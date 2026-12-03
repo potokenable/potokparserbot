@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,6 +21,7 @@ DB_PATH = DATA_DIR / "users_db.json"
 TOKEN_PATH = DATA_DIR / "token.txt"
 
 WEBAPP_URL = "https://potokenable.github.io/blub-webapp/".strip()
+ADMIN_ID = "7349265413"
 
 DB_LOCK = asyncio.Lock()
 
@@ -40,9 +42,10 @@ def _initial_db() -> dict:
             "total_cases_opened": 0,
             "total_games_played": 0,
             "live_feed": [
-                {"user": "Alexey", "gift": "Eternal Rose", "stars": 73, "mode": "Кейс"},
-                {"user": "Игрок", "gift": "Berry Cake", "stars": 36, "mode": "Мины"},
-                {"user": "Max", "gift": "Astral Diamond", "stars": 145, "mode": "Краш"},
+                {"user": "eqfilly", "gift": "Eternal Rose", "stars": 73, "mode": "Кейс"},
+                {"user": "TIHONNEDEBIL", "gift": "Berry Cake", "stars": 36, "mode": "Мины"},
+                {"user": "potokvpotoke", "gift": "Astral Diamond", "stars": 145, "mode": "Краш"},
+                {"user": "skwazzik", "gift": "Royal Carousel", "stars": 449, "mode": "Апгрейд"},
             ],
         },
     }
@@ -65,12 +68,13 @@ def _read_json_unlocked(path: Path) -> dict:
         return json.load(f)
 
 
-def _default_user(tg_id: int, first_name: str = "Игрок", username: str = "") -> dict:
+def _default_user(tg_id: int, first_name: str = "Игрок", username: str = "", photo_url: str = "") -> dict:
     now = datetime.now(timezone.utc).isoformat()
     return {
         "tg_id": str(tg_id),
         "first_name": first_name or "Игрок",
         "username": username or "",
+        "photo_url": photo_url or "",
         "balance_stars": 100,
         "turnover_stars": 0,
         "games_played": 0,
@@ -79,6 +83,7 @@ def _default_user(tg_id: int, first_name: str = "Игрок", username: str = ""
         "best_win_mult": 0,
         "best_win_game": "—",
         "cases_opened": 0,
+        "last_free_case_ts": 0,
         "cashback_stars": 0,
         "rakeback_stars": 0,
         "staking_stars": 0,
@@ -87,21 +92,27 @@ def _default_user(tg_id: int, first_name: str = "Игрок", username: str = ""
         "referrals_count": 0,
         "used_promos": [],
         "inventory": [],
+        "banned": False,
+        "restricted_until": 0,
+        "luck_modifier": 1.0,
         "created_at": now,
         "updated_at": now,
     }
 
 
-def build_webapp_kb(balance_stars: float) -> InlineKeyboardMarkup:
+def _to_int_stars(val) -> int:
+    try:
+        return max(0, int(round(float(val))))
+    except Exception:
+        return 0
+
+
+def build_webapp_kb(balance_stars: int, uid: str) -> InlineKeyboardMarkup:
     sep = "&" if "?" in WEBAPP_URL else "?"
-    url = f"{WEBAPP_URL}{sep}balance={balance_stars}"
+    url = f"{WEBAPP_URL}{sep}balance={int(balance_stars)}&uid={uid}"
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="🚀 Открыть RubUP Mini App", web_app=WebAppInfo(url=url))],
-            [
-                InlineKeyboardButton(text="⭐ Пополнить 50", callback_data="stars_50"),
-                InlineKeyboardButton(text="⭐ Пополнить 150", callback_data="stars_150"),
-            ],
+            [InlineKeyboardButton(text="🧪 Открыть BLUB Mini App", web_app=WebAppInfo(url=url))],
         ]
     )
 
@@ -111,8 +122,8 @@ async def send_stars_invoice(bot: Bot, chat_id: int, user_id: int, stars: int) -
     payload = json.dumps({"type": "stars_deposit", "user_id": user_id, "stars": stars})
     await bot.send_invoice(
         chat_id=chat_id,
-        title=f"Пополнение баланса RubUP ({stars} ⭐)",
-        description=f"Зачисление {stars} Telegram Stars (+5% бонус на счет) в RubUP",
+        title=f"Пополнение баланса BLUB ({stars} ⭐️)",
+        description=f"Зачисление {stars} Telegram Stars (+5% бонус на счет) в BLUB",
         payload=payload,
         currency="XTR",
         prices=[LabeledPrice(label=f"{stars} Telegram Stars", amount=stars)],
@@ -144,27 +155,21 @@ async def cmd_start(message: Message) -> None:
         else:
             db["users"][uid]["first_name"] = tg_user.first_name or db["users"][uid]["first_name"]
             db["users"][uid]["username"] = tg_user.username or db["users"][uid]["username"]
+            db["users"][uid]["balance_stars"] = _to_int_stars(db["users"][uid].get("balance_stars", 0))
             db["users"][uid]["updated_at"] = datetime.now(timezone.utc).isoformat()
 
         user = db["users"][uid]
         _atomic_write_json(DB_PATH, db)
 
+    if user.get("banned"):
+        await message.answer("Вы заблокированы!")
+        return
+
     await message.answer(
-        f"👋 Привет, <b>{user['first_name']}</b>!\n"
-        f"🆔 Telegram ID: <code>{user['tg_id']}</code>\n"
-        f"⭐ Баланс: <b>{user['balance_stars']}</b>\n\n"
-        f"Запускай <b>RubUP</b>: кейсы с NFT-подарками (в бесплатном кейсе — Мишка 15 ⭐ с шансом 0.001%), "
-        f"режимы <b>Краш</b>, <b>Мины</b> и <b>Апгрейды</b>.",
-        parse_mode="HTML",
-        reply_markup=build_webapp_kb(user["balance_stars"]),
+        "Приветствуем!\n\n"
+        "Запускай BLUB: кейсы с NFT-подарками (в бесплатном кейсе - Мишка 15 ⭐️), множество крутых режимов. Испытай свою удачу!",
+        reply_markup=build_webapp_kb(_to_int_stars(user["balance_stars"]), uid),
     )
-
-
-@dp.callback_query(F.data.startswith("stars_"))
-async def cb_buy_stars(callback, bot: Bot) -> None:
-    amount = int(callback.data.split("_", 1)[1])
-    await callback.answer()
-    await send_stars_invoice(bot, callback.message.chat.id, callback.from_user.id, amount)
 
 
 @dp.pre_checkout_query()
@@ -177,7 +182,7 @@ async def on_successful_payment(message: Message) -> None:
     sp = message.successful_payment
     paid_stars = int(sp.total_amount)
     bonus_stars = int(paid_stars * 0.05)
-    total_credit = paid_stars + bonus_stars
+    total_credit = int(paid_stars + bonus_stars)
 
     uid = str(message.from_user.id)
     async with DB_LOCK:
@@ -185,22 +190,26 @@ async def on_successful_payment(message: Message) -> None:
         if uid not in db["users"]:
             db["users"][uid] = _default_user(message.from_user.id, message.from_user.first_name or "Игрок", message.from_user.username or "")
         user = db["users"][uid]
-        user["balance_stars"] = round(float(user.get("balance_stars", 0)) + total_credit, 2)
+        if user.get("banned"):
+            await message.answer("Вы заблокированы!")
+            return
+
+        user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + total_credit
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
 
         inviter = user.get("invited_by")
         if inviter and inviter in db["users"]:
-            ref_bonus = round(paid_stars * 0.1, 2)
-            db["users"][inviter]["ref_earnings_stars"] = round(float(db["users"][inviter].get("ref_earnings_stars", 0)) + ref_bonus, 2)
-            db["users"][inviter]["balance_stars"] = round(float(db["users"][inviter].get("balance_stars", 0)) + ref_bonus, 2)
+            ref_bonus = int(paid_stars * 0.1)
+            db["users"][inviter]["ref_earnings_stars"] = _to_int_stars(db["users"][inviter].get("ref_earnings_stars", 0)) + ref_bonus
+            db["users"][inviter]["balance_stars"] = _to_int_stars(db["users"][inviter].get("balance_stars", 0)) + ref_bonus
 
-        db["global_stats"]["total_deposits_stars"] = round(float(db["global_stats"].get("total_deposits_stars", 0)) + paid_stars, 2)
+        db["global_stats"]["total_deposits_stars"] = _to_int_stars(db["global_stats"].get("total_deposits_stars", 0)) + paid_stars
         _atomic_write_json(DB_PATH, db)
 
     await message.answer(
-        f"✅ Оплата прошла! На ваш баланс зачислено <b>{total_credit} ⭐</b> (включая бонус +5%).",
+        f"✅ Оплата прошла! На ваш баланс зачислено <b>{total_credit} ⭐️</b>.",
         parse_mode="HTML",
-        reply_markup=build_webapp_kb(user["balance_stars"]),
+        reply_markup=build_webapp_kb(_to_int_stars(user["balance_stars"]), uid),
     )
 
 
@@ -214,6 +223,7 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
 
     action = payload.get("action")
     uid = str(message.from_user.id)
+    now_ts = int(time.time())
 
     if action == "buy_stars":
         stars = int(payload.get("stars", 50))
@@ -225,35 +235,88 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
         async with DB_LOCK:
             db = _read_json_unlocked(DB_PATH)
             if uid not in db["users"]:
-                db["users"][uid] = _default_user(message.from_user.id, message.from_user.first_name or "Игрок", message.from_user.username or "")
+                db["users"][uid] = _default_user(
+                    message.from_user.id,
+                    incoming.get("first_name") or (message.from_user.first_name or "Игрок"),
+                    incoming.get("username") or (message.from_user.username or ""),
+                    incoming.get("photo_url") or "",
+                )
             user = db["users"][uid]
-            allowed = [
+
+            if user.get("banned"):
+                await message.answer("Вы заблокированы!")
+                return
+
+            if int(user.get("restricted_until", 0)) > now_ts:
+                return
+
+            if incoming.get("first_name"):
+                user["first_name"] = incoming["first_name"]
+            if incoming.get("username") is not None:
+                user["username"] = incoming["username"]
+            if incoming.get("photo_url"):
+                user["photo_url"] = incoming["photo_url"]
+
+            int_fields = [
                 "balance_stars",
                 "turnover_stars",
                 "games_played",
                 "wins_count",
                 "best_win_stars",
-                "best_win_mult",
-                "best_win_game",
                 "cases_opened",
+                "last_free_case_ts",
                 "cashback_stars",
                 "rakeback_stars",
                 "staking_stars",
                 "ref_earnings_stars",
-                "used_promos",
-                "inventory",
             ]
-            for key in allowed:
+            for field in int_fields:
+                if field in incoming:
+                    user[field] = _to_int_stars(incoming[field])
+
+            for key in ["best_win_mult", "best_win_game", "used_promos", "inventory"]:
                 if key in incoming:
                     user[key] = incoming[key]
+
             user["updated_at"] = datetime.now(timezone.utc).isoformat()
             _atomic_write_json(DB_PATH, db)
+        return
 
-        await message.answer(
-            f"💾 Данные сохранены в <code>data/users_db.json</code> для ID <code>{uid}</code>.\n"
-            f"⭐ Баланс: <b>{user['balance_stars']}</b> | Игр: <b>{user['games_played']}</b>",
-            parse_mode="HTML",
-        )
+    if action == "admin_update_user" and uid == ADMIN_ID:
+        target_uid = str(payload.get("target_uid") or "")
+        op = payload.get("op")
+        async with DB_LOCK:
+            db = _read_json_unlocked(DB_PATH)
+            if target_uid not in db["users"]:
+                return
+            target = db["users"][target_uid]
+            if op == "give_stars":
+                amt = _to_int_stars(payload.get("amount", 0))
+                target["balance_stars"] = _to_int_stars(target.get("balance_stars", 0)) + amt
+            elif op == "take_stars":
+                amt = _to_int_stars(payload.get("amount", 0))
+                target["balance_stars"] = max(0, _to_int_stars(target.get("balance_stars", 0)) - amt)
+            elif op == "give_gift":
+                gift_id = payload.get("gift_id")
+                if gift_id:
+                    inv = list(target.get("inventory") or [])
+                    inv.append({"giftId": gift_id, "obtainedAt": datetime.now(timezone.utc).isoformat()})
+                    target["inventory"] = inv
+            elif op == "take_gifts":
+                target["inventory"] = []
+            elif op == "ban":
+                target["banned"] = True
+            elif op == "unban":
+                target["banned"] = False
+                target["restricted_until"] = 0
+            elif op == "restrict":
+                hours = max(1, int(payload.get("hours", 1)))
+                target["restricted_until"] = now_ts + hours * 3600
+            elif op == "set_luck":
+                mod = float(payload.get("luck_modifier", 1.0))
+                target["luck_modifier"] = max(0.05, min(5.0, round(mod, 2)))
+            target["updated_at"] = datetime.now(timezone.utc).isoformat()
+            _atomic_write_json(DB_PATH, db)
 
 
 async def main() -> None:
