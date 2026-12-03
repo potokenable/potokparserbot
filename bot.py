@@ -19,8 +19,8 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "users_db.json"
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://example.github.io/rubup-webapp/").strip()
+BOT_TOKEN = "9008374919:AAHQS1hI9YYtOdaP9cgMsjd4zRv96R7eo3E".strip()
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://potokenable.github.io/blub-webapp/").strip()
 
 DB_LOCK = asyncio.Lock()
 
