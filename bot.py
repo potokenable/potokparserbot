@@ -731,14 +731,16 @@ async def background_heartbeat_loop() -> None:
 
 
 async def main() -> None:
+    # Start the Mini App API independently of Telegram bot credentials.
+    await run_api_server()
+
     bot_token = load_bot_token(TOKEN_PATH)
     if not bot_token:
-        raise RuntimeError(f"Впишите токен бота в файл {TOKEN_PATH}")
+        print(f"[boot] BOT_TOKEN missing. Mini App API stays online; configure BOT_TOKEN or {TOKEN_PATH}.")
+        asyncio.create_task(background_heartbeat_loop())
+        await asyncio.Event().wait()
 
     bot = Bot(token=bot_token)
-
-    # Keep the Mini App API available even if Telegram is temporarily unreachable.
-    await run_api_server()
 
     try:
         await bot.delete_webhook(drop_pending_updates=False)
