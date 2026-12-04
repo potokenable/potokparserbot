@@ -648,7 +648,7 @@ async def api_action(request: web.Request) -> web.Response:
             user["cases_opened"] = _to_int_stars(user.get("cases_opened", 0)) + 1
             db["global_stats"]["total_cases_opened"] = _to_int_stars(db["global_stats"].get("total_cases_opened", 0)) + 1
             user["last_seen_ts"] = now_ts
-            result["drop"] = drop
+            result["drop"] = {"giftId": gift_id}
             result["case_id"] = case_id
             if gift_id and gift_id not in STAR_REWARDS:
                 gift_names = {
