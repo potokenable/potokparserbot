@@ -1310,7 +1310,7 @@ DEMO_BOT_NAMES = [
 async def demo_live_activity_loop() -> None:
     """Clearly marked demo actors; never represented as real Telegram users."""
     rng = random.SystemRandom()
-    gift_ids = [gift_id for gift_id in GIFT_VALUES if gift_id not in STAR_REWARDS]
+    paid_case_ids = [case_id for case_id, cfg in CASE_CATALOG.items() if not cfg.get("daily")]
     bot_queue = list(DEMO_BOT_NAMES)
     rng.shuffle(bot_queue)
     while True:
@@ -1320,9 +1320,13 @@ async def demo_live_activity_loop() -> None:
                 bot_queue = list(DEMO_BOT_NAMES)
                 rng.shuffle(bot_queue)
             bot_name = bot_queue.pop()
+            case_id = rng.choice(paid_case_ids)
+            drop = _roll_case_drop(CASE_CATALOG[case_id]["drops"], 0)
+            gift_id = str(drop.get("giftId", ""))
+            if not gift_id or gift_id in STAR_REWARDS:
+                continue
             async with DB_LOCK:
                 db = await asyncio.to_thread(load_db_sync)
-                gift_id = rng.choice(gift_ids)
                 _append_live_feed(db, {
                     "user": bot_name,
                     "gift": gift_id,
