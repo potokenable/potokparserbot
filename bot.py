@@ -42,23 +42,70 @@ API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 DB_LOCK = asyncio.Lock()
 LIVE_FEED_MAX = 30
 DAILY_CASE_COOLDOWN_SEC = 86400
+CASE_SERIES = [
+    ("case_01", "Стартовый", 9, "cake"),
+    ("case_02", "Базовый", 25, "cake"),
+    ("case_03", "Неон", 39, "flamingo"),
+    ("case_04", "Серебро", 55, "rose"),
+    ("case_05", "Золото", 75, "diamond"),
+    ("case_06", "Платина", 99, "diamond"),
+    ("case_07", "Изумруд", 129, "flamingo"),
+    ("case_08", "Рубин", 159, "rose"),
+    ("case_09", "Сапфир", 199, "diamond"),
+    ("case_10", "Королевский", 249, "carousel"),
+    ("case_11", "Магнат", 299, "peach"),
+    ("case_12", "Космос", 349, "ramen"),
+    ("case_13", "Галактика", 399, "carousel"),
+    ("case_14", "Орбита", 449, "peach"),
+    ("case_15", "Лунный", 499, "peach"),
+    ("case_16", "Солнечный", 549, "saber"),
+    ("case_17", "Комета", 599, "saber"),
+    ("case_18", "Сверхновая", 649, "helmet"),
+    ("case_19", "Квантовый", 699, "helmet"),
+    ("case_20", "Кибер", 749, "cap"),
+    ("case_21", "Матрица", 799, "cap"),
+    ("case_22", "Феникс", 849, "pepe"),
+    ("case_23", "Дракон", 899, "pepe"),
+    ("case_24", "Титан", 949, "helmet"),
+    ("case_25", "Бессмертный", 999, "pepe"),
+    ("case_26", "Император", 1099, "cap"),
+    ("case_27", "Легенда", 1199, "pepe"),
+    ("case_28", "Мифический", 1299, "pepe"),
+    ("case_29", "Артефакт", 1399, "peach"),
+    ("case_30", "Астрал", 1499, "peach"),
+    ("case_31", "Вечность", 1599, "saber"),
+    ("case_32", "Парадокс", 1699, "helmet"),
+    ("case_33", "Омега", 1799, "cap"),
+    ("case_34", "Абсолют", 1899, "pepe"),
+    ("case_35", "Божественный", 1999, "pepe"),
+    ("case_36", "Плюшевый", 2199, "pepe"),
+    ("case_37", "Дуров", 2399, "cap"),
+    ("case_38", "Genesis", 2599, "pepe"),
+    ("case_39", "BLUB Elite", 2999, "pepe"),
+]
+CASE_DROP_POOLS = [
+    [("cake", 70), ("flamingo", 20), ("rose", 8), ("diamond", 1.8), ("ramen", 0.2)],
+    [("flamingo", 50), ("rose", 30), ("diamond", 15), ("ramen", 4), ("carousel", 1)],
+    [("rose", 35), ("diamond", 35), ("ramen", 20), ("carousel", 8), ("peach", 2)],
+    [("diamond", 30), ("ramen", 30), ("carousel", 20), ("peach", 12), ("saber", 7), ("helmet", 1)],
+    [("ramen", 25), ("carousel", 25), ("peach", 20), ("saber", 15), ("helmet", 10), ("cap", 4), ("pepe", 1)],
+    [("peach", 25), ("saber", 25), ("helmet", 20), ("cap", 15), ("pepe", 10), ("carousel", 5)],
+    [("saber", 20), ("helmet", 20), ("cap", 20), ("pepe", 20), ("peach", 20)]
+]
 CASE_CATALOG = {
-    "free_bear": {"price": 0, "daily": True, "drops": [
-        {"giftId": "teddy_15", "chance": 100.0}]},
-    "starter_gift": {"price": 35, "daily": False, "drops": [
-        {"giftId": "star_10", "chance": 70.0}, {"giftId": "cake", "chance": 27.5},
-        {"giftId": "flamingo", "chance": 2.0}, {"giftId": "rose", "chance": 0.49},
-        {"giftId": "diamond", "chance": 0.01}]},
-    "royal_nft": {"price": 180, "daily": False, "drops": [
-        {"giftId": "flamingo", "chance": 65.0}, {"giftId": "rose", "chance": 28.0},
-        {"giftId": "diamond", "chance": 5.5}, {"giftId": "ramen", "chance": 1.2},
-        {"giftId": "carousel", "chance": 0.29}, {"giftId": "peach", "chance": 0.01}]},
-    "durov_vault": {"price": 650, "daily": False, "drops": [
-        {"giftId": "diamond", "chance": 65.0}, {"giftId": "ramen", "chance": 25.0},
-        {"giftId": "carousel", "chance": 8.0}, {"giftId": "peach", "chance": 1.5},
-        {"giftId": "saber", "chance": 0.4}, {"giftId": "helmet", "chance": 0.08},
-        {"giftId": "cap", "chance": 0.019}, {"giftId": "pepe", "chance": 0.001}]}
+    "free_bear": {"name": "Бесплатный кейс", "price": 0, "daily": True, "drops": [
+        {"giftId": "teddy_15", "chance": 100.0}]}
 }
+for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SERIES):
+    pool = CASE_DROP_POOLS[min(6, case_index // 6)]
+    CASE_CATALOG[case_id] = {
+        "name": case_name,
+        "price": case_price,
+        "daily": False,
+        "coverArt": case_art,
+        "drops": [{"giftId": gift_id, "chance": chance} for gift_id, chance in pool],
+    }
+
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
     "rose": 73, "cake": 36, "diamond": 145, "flamingo": 65, "ramen": 388,
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 8500}
