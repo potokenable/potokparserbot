@@ -388,6 +388,7 @@ async def api_state(request: web.Request) -> web.Response:
             "user": _public_user_view(user),
             "live_feed": db.get("live_feed", []),
             "is_admin": is_adm,
+            "admins": get_admins_list_sync(db) if is_adm else [],
             "players": players_map,
         })
 
