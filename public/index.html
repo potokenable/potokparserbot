@@ -402,7 +402,7 @@
         <button class="modal-close" onclick="closeTopupModal()">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-gray);margin-bottom:12px;">
-        Пополнение только в целых звездах <b>Telegram Stars (XTR)</b> с бонусом <b>+5%</b>.
+        Пополнение в целых звёздах <b>Telegram Stars (XTR)</b> по курсу <b>1 Telegram Star = 1 звезда баланса</b>.
       </p>
       <div class="quick-pills" style="grid-template-columns:repeat(3,1fr);">
         <button class="pill-btn" onclick="selectStarsPack(50)">50 ⭐</button>
@@ -578,9 +578,9 @@
 
     const CASES = [
       { id: 'free_bear', name: 'Бесплатный кейс (1 раз в сутки)', price: 0, daily: true, coverArt: 'bear', drops: [ { giftId: 'star_1', chance: 64.999 }, { giftId: 'star_3', chance: 23.000 }, { giftId: 'star_5', chance: 9.000 }, { giftId: 'star_10', chance: 3.000 }, { giftId: 'teddy_15', chance: 0.001 } ] },
-      { id: 'starter_gift', name: 'Стартовый NFT', price: 35, coverArt: 'cake', drops: [ { giftId: 'star_10', chance: 54.0 }, { giftId: 'cake', chance: 32.0 }, { giftId: 'flamingo', chance: 11.5 }, { giftId: 'rose', chance: 2.35 }, { giftId: 'diamond', chance: 0.15 } ] },
-      { id: 'royal_nft', name: 'Королевский NFT', price: 180, coverArt: 'carousel', drops: [ { giftId: 'flamingo', chance: 48.0 }, { giftId: 'rose', chance: 31.0 }, { giftId: 'diamond', chance: 15.0 }, { giftId: 'ramen', chance: 4.5 }, { giftId: 'carousel', chance: 1.45 }, { giftId: 'peach', chance: 0.05 } ] },
-      { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 45.0 }, { giftId: 'ramen', chance: 30.0 }, { giftId: 'carousel', chance: 17.0 }, { giftId: 'peach', chance: 6.2 }, { giftId: 'saber', chance: 1.4 }, { giftId: 'helmet', chance: 0.32 }, { giftId: 'cap', chance: 0.075 }, { giftId: 'pepe', chance: 0.005 } ] }
+      { id: 'starter_gift', name: 'Стартовый NFT', price: 35, coverArt: 'cake', drops: [ { giftId: 'star_10', chance: 70.0 }, { giftId: 'cake', chance: 27.5 }, { giftId: 'flamingo', chance: 2.0 }, { giftId: 'rose', chance: 0.49 }, { giftId: 'diamond', chance: 0.01 } ] },
+      { id: 'royal_nft', name: 'Королевский NFT', price: 180, coverArt: 'carousel', drops: [ { giftId: 'flamingo', chance: 65.0 }, { giftId: 'rose', chance: 28.0 }, { giftId: 'diamond', chance: 5.5 }, { giftId: 'ramen', chance: 1.2 }, { giftId: 'carousel', chance: 0.29 }, { giftId: 'peach', chance: 0.01 } ] },
+      { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 65.0 }, { giftId: 'ramen', chance: 25.0 }, { giftId: 'carousel', chance: 8.0 }, { giftId: 'peach', chance: 1.5 }, { giftId: 'saber', chance: 0.4 }, { giftId: 'helmet', chance: 0.08 }, { giftId: 'cap', chance: 0.019 }, { giftId: 'pepe', chance: 0.001 } ] }
     ];
 
     const telegramUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
@@ -591,7 +591,7 @@
     const tgUser = telegramUser || {
       id: uidFromUrl, first_name: 'Игрок', username: '', photo_url: ''
     };
-    const balFromUrl = intStars(urlParams.get('balance') || 100);
+    const balFromUrl = intStars(urlParams.get('balance') || 0);
 
     let initialBundle = null;
     const rawStateParam = urlParams.get('state');
@@ -945,9 +945,7 @@
 
       let drop;
       try {
-        const r = await apiAction('case_open', {
-          case_id: c.id, price: c.price, daily: !!c.daily, drops: c.drops
-        });
+        const r = await apiAction('case_open', { case_id: c.id });
         drop = r.drop;
       } catch (e) {
         spinBtn.disabled = false;
