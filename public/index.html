@@ -84,6 +84,13 @@
     .mine-cell { aspect-ratio: 1 / 1; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; cursor: pointer; }
     .mine-cell.safe { background: rgba(0, 176, 0, 0.22); border-color: var(--green-lime); color: var(--green-lime); }
     .mine-cell.boom { background: rgba(255, 71, 87, 0.22); border-color: var(--danger); color: var(--danger); }
+    .upgrade-preview-grid { display:grid; grid-template-columns:1fr 54px 1fr; align-items:center; gap:8px; margin:14px 0; }
+    .upgrade-preview-card { min-width:0; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:10px; background:var(--bg-elevated); border:1px solid var(--border-subtle); border-radius:14px; text-align:center; }
+    .upgrade-preview-card b { font-size:11px; overflow-wrap:anywhere; }
+    .upgrade-arrow-stage { position:relative; padding:18px 0 8px; margin:0 10px 6px; }
+    .upgrade-arrow-track { height:12px; border-radius:99px; overflow:hidden; background:linear-gradient(90deg,#88EF1B,#29302b); border:1px solid var(--border-subtle); }
+    #upgradeChanceFill { height:100%; width:50%; background:rgba(136,239,27,.55); border-right:2px solid #fff; transition:width .25s ease; }
+    #upgradeArrow { position:absolute; top:-2px; left:50%; transform:translateX(-50%); transition:left 1.15s cubic-bezier(.12,.85,.22,1); filter:drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
     .upgrade-ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 0; }
     .upgrade-ring { width: 156px; height: 156px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1); }
     .upgrade-ring-inner { width: 124px; height: 124px; border-radius: 50%; background: var(--bg-card); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); }
@@ -249,17 +256,23 @@
           <span class="section-sub" id="upgradeChanceBadge">Шанс: 50%</span>
         </div>
         <div class="input-row">
-          <input type="number" class="input-field" id="upgradeBetInput" value="50" min="5" step="5" oninput="renderUpgradeWheel()" />
-          <select class="input-field" id="upgradeTargetSelect" onchange="renderUpgradeWheel()"></select>
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Твой подарок
+            <select class="input-field" id="upgradeSourceSelect" onchange="renderUpgradeWheel()"></select>
+          </label>
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Целевой подарок
+            <select class="input-field" id="upgradeTargetSelect" onchange="renderUpgradeWheel()"></select>
+          </label>
         </div>
-        <div class="upgrade-ring-wrap">
-          <div class="upgrade-ring" id="upgradeRing">
-            <div class="upgrade-ring-inner">
-              <div class="upgrade-pct" id="upgradePctText">50%</div>
-              <div class="upgrade-lbl" id="upgradeTargetName">Цель</div>
-            </div>
-          </div>
+        <div class="upgrade-preview-grid">
+          <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourceName">Выбери подарок</b></div>
+          <svg viewBox="0 0 64 40" width="54" height="38" aria-hidden="true"><path d="M4 20H48M36 7L50 20L36 33" fill="none" stroke="#88EF1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="upgrade-preview-card"><div id="upgradeTargetArt"></div><b id="upgradeTargetName">Цель</b></div>
         </div>
+        <div class="upgrade-arrow-stage">
+          <div class="upgrade-arrow-track"><div id="upgradeChanceFill"></div></div>
+          <svg id="upgradeArrow" viewBox="0 0 32 28" width="26" height="24" aria-hidden="true"><path d="M16 27L2 2H30L16 27Z" fill="#88EF1B" stroke="#0A0A0A" stroke-width="1.5"/></svg>
+        </div>
+        <div class="upgrade-pct" id="upgradePctText">—</div>
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
       </div>
     </section>
@@ -967,6 +980,7 @@
 
       const inv = Array.isArray(u.inventory) ? u.inventory : [];
       document.getElementById('invCountLabel').textContent = `${inv.length} подарков`;
+      populateUpgradeSources();
       const invGrid = document.getElementById('inventoryGrid');
       if (!inv.length) {
         invGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--text-gray);font-size:12px;padding:12px;">Инвентарь пуст</div>`;
@@ -1331,68 +1345,79 @@
     // Upgrades
     function populateUpgradeTargets() {
       const sel = document.getElementById('upgradeTargetSelect');
-      sel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
-      sel.value = 'rose';
+      sel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} звёзд)</option>`).join('');
+      if (!sel.value) sel.value = 'rose';
       const admSel = document.getElementById('admGiftSelect');
-      admSel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
+      admSel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} звёзд)</option>`).join('');
+      populateUpgradeSources();
+    }
+
+    function populateUpgradeSources() {
+      const sel = document.getElementById('upgradeSourceSelect');
+      if (!sel) return;
+      const previous = sel.value;
+      const inventory = Array.isArray(state.user.inventory) ? state.user.inventory : [];
+      sel.innerHTML = inventory.map((item, index) => {
+        const gift = getGift(item.giftId);
+        return `<option value="${index}">${gift.name} (${intStars(gift.stars)})</option>`;
+      }).join('');
+      if (inventory.length && previous && Number(previous) < inventory.length) sel.value = previous;
+      const button = document.getElementById('upgradeSpinBtn');
+      if (button) button.disabled = inventory.length === 0;
     }
 
     function getUpgradeChance() {
-      const bet = Math.max(1, intStars(document.getElementById('upgradeBetInput').value || 1));
+      const index = Number(document.getElementById('upgradeSourceSelect').value);
+      const sourceItem = (state.user.inventory || [])[index];
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
-      const base = (bet / target.stars) * 90;
-      const offset = Number(state.user.luck_offset || 0);
-      return Math.min(95, Math.max(1, Math.round(base + offset)));
+      const source = sourceItem ? getGift(sourceItem.giftId) : null;
+      if (!source || !target || !target.stars) return 0;
+      return Math.min(95, Math.max(1, Number(((source.stars / target.stars) * 90).toFixed(2))));
     }
 
     function renderUpgradeWheel() {
-      const pct = getUpgradeChance();
+      populateUpgradeSources();
+      const index = Number(document.getElementById('upgradeSourceSelect').value);
+      const sourceItem = (state.user.inventory || [])[index];
+      const source = sourceItem ? getGift(sourceItem.giftId) : null;
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
-      document.getElementById('upgradeChanceBadge').textContent = `Шанс: ${pct}%`;
-      document.getElementById('upgradePctText').textContent = `${pct}%`;
+      const pct = getUpgradeChance();
+      document.getElementById('upgradeChanceBadge').textContent = source ? `Шанс успеха: ${pct}%` : 'Нет подарков для апгрейда';
+      document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
+      document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
+      document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
+      document.getElementById('upgradeTargetArt').innerHTML = renderGiftArt(target.art, 52);
       document.getElementById('upgradeTargetName').textContent = target.name;
-      const deg = (pct / 100) * 360;
-      document.getElementById('upgradeRing').style.background = `conic-gradient(#88EF1B 0deg ${deg}deg, #191919 ${deg}deg 360deg)`;
+      document.getElementById('upgradeChanceFill').style.width = pct + '%';
+      document.getElementById('upgradeArrow').style.left = '0%';
     }
 
     async function runUpgradeSpin() {
       if (checkAccessBlock()) return;
-      const bet = intStars(document.getElementById('upgradeBetInput').value);
+      const index = Number(document.getElementById('upgradeSourceSelect').value);
+      const sourceItem = (state.user.inventory || [])[index];
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
-      if (bet < 5) return showToast('Ставка от 5 ⭐');
-      const pct = getUpgradeChance();
-      const won = Math.random() * 100 < pct;
+      if (!sourceItem) return showToast('Сначала выбери подарок из инвентаря');
       const spinBtn = document.getElementById('upgradeSpinBtn');
       spinBtn.disabled = true;
-
       try {
-        await apiAction('bet', { game: 'Апгрейд', bet });
-      } catch (e) { spinBtn.disabled = false; return; }
-
-      const ring = document.getElementById('upgradeRing');
-      const extraAngle = won ? Math.random() * ((pct / 100) * 360) : ((pct / 100) * 360) + Math.random() * (360 - (pct / 100) * 360);
-      ring.style.transform = `rotate(${1440 + Math.round(extraAngle)}deg)`;
-
-      setTimeout(async () => {
-        spinBtn.disabled = false;
-        ring.style.transition = 'none';
-        ring.style.transform = 'rotate(0deg)';
-        requestAnimationFrame(() => { ring.style.transition = 'transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1)'; });
-        if (won) {
-          showToast(`Апгрейд успешен: ${target.name}!`);
-          await recordBetAndResult(
-            'Апгрейд',
-            bet,
-            target.stars,
-            Math.max(1, Math.round(target.stars / bet)),
-            target.name,
-            target.id
-          );
-        } else {
-          showToast('Неудача при апгрейде');
-          await recordBetAndResult('Апгрейд', bet, 0, 0);
-        }
-      }, 3250);
+        const response = await apiAction('upgrade_gift', {
+          inventory_index: index,
+          target_gift_id: target.id
+        });
+        const outcome = response.upgrade || {};
+        const arrow = document.getElementById('upgradeArrow');
+        requestAnimationFrame(() => { arrow.style.left = Math.max(0, Math.min(100, Number(outcome.roll || 0))) + '%'; });
+        document.getElementById('upgradeChanceBadge').textContent = `Шанс успеха: ${Number(outcome.chance || 0)}%`;
+        setTimeout(() => {
+          showToast(outcome.won ? `Апгрейд успешен: ${target.name}` : 'Апгрейд не удался. Исходный подарок потерян.');
+          populateUpgradeSources();
+          renderUpgradeWheel();
+          spinBtn.disabled = !(state.user.inventory || []).length;
+        }, 1200);
+      } catch (e) {
+        spinBtn.disabled = !(state.user.inventory || []).length;
+      }
     }
 
     async function activatePromo() {
