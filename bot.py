@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import io
 import json
+import math
 import os
 import random
 import re
@@ -113,6 +114,15 @@ GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15":
 STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 API_BOT = None
 API_BOT_TOKEN = ""
+CRASH_ROUND = {
+    "round_id": str(time.time_ns()),
+    "phase": "betting",
+    "betting_ends": time.time() + 10,
+    "started_at": 0.0,
+    "crash_point": 0.0,
+    "players": 0,
+    "crashed_at": 0.0,
+}
 
 
 def load_bot_token(path: Path) -> str:
@@ -366,6 +376,70 @@ def _verify_internal_signature(body_bytes: bytes, signature: str) -> bool:
         return False
     expected = hmac.new(API_SECRET.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature or "")
+
+
+def _crash_multiplier(started_at: float, now: float | None = None) -> float:
+    elapsed = max(0.0, (now or time.time()) - started_at)
+    return min(100.0, max(1.0, math.exp(elapsed * 0.12)))
+
+
+async def crash_round_loop() -> None:
+    rng = random.SystemRandom()
+    while True:
+        now = time.time()
+        if CRASH_ROUND["phase"] == "betting" and now >= float(CRASH_ROUND["betting_ends"]):
+            roll = rng.random()
+            crash_point = 1.0 if roll < 0.03 else min(100.0, 0.97 / max(0.0001, 1.0 - roll))
+            CRASH_ROUND.update({
+                "phase": "running", "started_at": now,
+                "crash_point": max(1.0, round(crash_point, 2))
+            })
+        elif CRASH_ROUND["phase"] == "running":
+            multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now)
+            settle = False
+            async with DB_LOCK:
+                db = await asyncio.to_thread(load_db_sync)
+                for player in (db.get("users") or {}).values():
+                    if not isinstance(player, dict):
+                        continue
+                    active = player.get("active_crash")
+                    if not isinstance(active, dict) or active.get("round_id") != CRASH_ROUND["round_id"]:
+                        continue
+                    bet = _to_int_stars(active.get("bet", 0))
+                    auto = float(active.get("auto_cashout", 0) or 0)
+                    if auto >= 1.1 and multiplier >= auto and auto < float(CRASH_ROUND["crash_point"]):
+                        payout = int(bet * auto)
+                        player["balance_stars"] = _to_int_stars(player.get("balance_stars", 0)) + payout
+                        player["games_played"] = _to_int_stars(player.get("games_played", 0)) + 1
+                        if payout > bet:
+                            player["wins_count"] = _to_int_stars(player.get("wins_count", 0)) + 1
+                        if payout > _to_int_stars(player.get("best_win_stars", 0)):
+                            player["best_win_stars"] = payout
+                            player["best_win_mult"] = int(round(auto))
+                            player["best_win_game"] = "Краш"
+                        player.pop("active_crash", None)
+                        settle = True
+                    elif multiplier >= float(CRASH_ROUND["crash_point"]):
+                        player["games_played"] = _to_int_stars(player.get("games_played", 0)) + 1
+                        player.pop("active_crash", None)
+                        settle = True
+                if settle:
+                    db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+                    await asyncio.to_thread(save_db_sync, db)
+            if multiplier >= float(CRASH_ROUND["crash_point"]):
+                CRASH_ROUND["phase"] = "crashed"
+                CRASH_ROUND["crashed_at"] = now
+        elif CRASH_ROUND["phase"] == "crashed" and now - float(CRASH_ROUND["crashed_at"]) >= 4:
+            CRASH_ROUND.update({
+                "round_id": str(time.time_ns()),
+                "phase": "betting",
+                "betting_ends": now + 10,
+                "started_at": 0.0,
+                "crash_point": 0.0,
+                "players": 0,
+                "crashed_at": 0.0,
+            })
+        await asyncio.sleep(0.1)
 
 
 def _mines_multiplier(mines_count: int, safe_revealed: int) -> float:
@@ -720,6 +794,50 @@ async def api_action(request: web.Request) -> web.Response:
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + amount
             result["credited"] = amount
 
+        elif action == "crash_join":
+            p = data.get("payload") or {}
+            bet = _to_int_stars(p.get("bet", 0))
+            auto = float(p.get("auto_cashout", 0) or 0)
+            if bet < 1 or (auto and (auto < 1.1 or auto > 100)):
+                return web.json_response({"error": "Некорректная ставка или авто-вывод."}, status=400)
+            if CRASH_ROUND["phase"] != "betting" or now_ts >= float(CRASH_ROUND["betting_ends"]):
+                return web.json_response({"error": "Приём ставок на этот раунд закрыт."}, status=409)
+            if isinstance(user.get("active_crash"), dict):
+                return web.json_response({"error": "У вас уже есть ставка в раунде."}, status=409)
+            if _to_int_stars(user.get("balance_stars", 0)) < bet:
+                return web.json_response({"error": "no money"}, status=400)
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - bet
+            user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + bet
+            user["active_crash"] = {
+                "round_id": CRASH_ROUND["round_id"], "bet": bet,
+                "auto_cashout": auto, "created_at": now_ts
+            }
+            CRASH_ROUND["players"] = int(CRASH_ROUND.get("players", 0)) + 1
+            result["crash"] = {"joined": True, "round_id": CRASH_ROUND["round_id"], "bet": bet}
+
+        elif action == "crash_cashout":
+            active = user.get("active_crash")
+            if not isinstance(active, dict) or active.get("round_id") != CRASH_ROUND["round_id"]:
+                return web.json_response({"error": "У вас нет активной ставки в этом раунде."}, status=409)
+            if CRASH_ROUND["phase"] != "running":
+                return web.json_response({"error": "Раунд ещё не начался или уже завершён."}, status=409)
+            multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), time.time())
+            if multiplier >= float(CRASH_ROUND["crash_point"]):
+                return web.json_response({"error": "Слишком поздно: раунд уже завершился."}, status=409)
+            bet = _to_int_stars(active.get("bet", 0))
+            win = int(bet * multiplier)
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + win
+            user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+            db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+            if win > bet:
+                user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
+            if win > _to_int_stars(user.get("best_win_stars", 0)):
+                user["best_win_stars"] = win
+                user["best_win_mult"] = int(round(multiplier))
+                user["best_win_game"] = "Краш"
+            user.pop("active_crash", None)
+            result["crash"] = {"cashed_out": True, "win": win, "multiplier": multiplier}
+
         elif action == "mines_start":
             p = data.get("payload") or {}
             bet = _to_int_stars(p.get("bet", 0))
@@ -954,7 +1072,35 @@ async def api_gift_image(request: web.Request) -> web.Response:
 
 def create_api_app() -> web.Application:
     app = web.Application()
+async def api_crash_state(request: web.Request) -> web.Response:
+    uid = request.query.get("uid", "").strip()
+    verified_user = _verified_telegram_user(request)
+    if not uid or not verified_user or str(verified_user.get("id")) != uid:
+        return web.json_response({"error": "unauthorized Telegram session"}, status=401)
+    async with DB_LOCK:
+        db = await asyncio.to_thread(load_db_sync)
+        user = _get_or_create_user(db, uid)
+        active = user.get("active_crash")
+        if isinstance(active, dict) and active.get("round_id") != CRASH_ROUND["round_id"]:
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(active.get("bet", 0))
+            user.pop("active_crash", None)
+            await asyncio.to_thread(save_db_sync, db)
+            active = None
+        now = time.time()
+        multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now) if CRASH_ROUND["phase"] == "running" else 1.0
+        return web.json_response({
+            "round_id": CRASH_ROUND["round_id"],
+            "phase": CRASH_ROUND["phase"],
+            "betting_seconds": max(0, round(float(CRASH_ROUND["betting_ends"]) - now, 1)) if CRASH_ROUND["phase"] == "betting" else 0,
+            "multiplier": multiplier,
+            "crash_point": CRASH_ROUND["crash_point"] if CRASH_ROUND["phase"] == "crashed" else None,
+            "players": int(CRASH_ROUND.get("players", 0)),
+            "active_bet": active if isinstance(active, dict) else None,
+        })
+
+
     app.router.add_get("/api/state", api_state)
+    app.router.add_get("/api/crash-state", api_crash_state)
     app.router.add_get("/api/gifts", api_gifts)
     app.router.add_post("/api/create-invoice", api_create_invoice)
     app.router.add_get("/api/gift-image", api_gift_image)
@@ -1234,6 +1380,7 @@ async def main() -> None:
 
     asyncio.create_task(background_heartbeat_loop())
     asyncio.create_task(demo_live_activity_loop())
+    asyncio.create_task(crash_round_loop())
 
     # Do not let a temporary Telegram outage (or an invalid token during setup)
     # terminate this process: the internal API serves the Mini App in parallel.
