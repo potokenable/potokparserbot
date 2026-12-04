@@ -90,9 +90,9 @@ CASE_DROP_POOLS = [
     [("flamingo", 50), ("rose", 30), ("diamond", 15), ("ramen", 4), ("carousel", 1)],
     [("rose", 35), ("diamond", 35), ("ramen", 20), ("carousel", 8), ("peach", 2)],
     [("diamond", 30), ("ramen", 30), ("carousel", 20), ("peach", 12), ("saber", 7), ("helmet", 1)],
-    [("ramen", 25), ("carousel", 25), ("peach", 20), ("saber", 15), ("helmet", 10), ("cap", 4), ("pepe", 1)],
-    [("peach", 25), ("saber", 25), ("helmet", 20), ("cap", 15), ("pepe", 10), ("carousel", 5)],
-    [("saber", 20), ("helmet", 20), ("cap", 20), ("pepe", 20), ("peach", 20)]
+    [("ramen", 65), ("carousel", 20), ("peach", 10), ("saber", 3), ("helmet", 1.5), ("cap", 0.45), ("pepe", 0.05)],
+    [("peach", 65), ("saber", 20), ("helmet", 10), ("cap", 4), ("pepe", 1)],
+    [("saber", 60), ("helmet", 25), ("cap", 12), ("pepe", 3)]
 ]
 CASE_CATALOG = {
     "free_bear": {"name": "Бесплатный кейс", "price": 0, "daily": True, "drops": [
