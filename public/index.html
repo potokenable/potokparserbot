@@ -628,18 +628,18 @@
       { id: 'star_3', name: '3 Telegram Stars', stars: 3, art: 'star', rarity: 'Обычный', isStarReward: true },
       { id: 'star_5', name: '5 Telegram Stars', stars: 5, art: 'star', rarity: 'Редкий', isStarReward: true },
       { id: 'star_10', name: '10 Telegram Stars', stars: 10, art: 'star', rarity: 'Эпический', isStarReward: true },
-      { id: 'teddy_15', name: 'Мишка (15 зв.)', stars: 15, art: 'bear', rarity: 'Легендарный', marketTon: 34.75, marketUsd: 46.2 },
-      { id: 'rose', name: 'Eternal Rose', stars: 73, art: 'rose', rarity: 'Редкий', marketTon: 23.4, marketUsd: 31.1 },
-      { id: 'cake', name: 'Berry Cake', stars: 36, art: 'cake', rarity: 'Обычный', marketTon: 4.36, marketUsd: 5.8 },
-      { id: 'diamond', name: 'Astral Diamond', stars: 145, art: 'diamond', rarity: 'Эпический', marketTon: 27.4, marketUsd: 36.4 },
+      { id: 'teddy_15', name: 'Мишка (15 зв.)', stars: 15, art: 'bear', rarity: 'Легендарный', marketGram: 43.98, marketUsd: 38.6 },
+      { id: 'rose', name: 'Eternal Rose', stars: 73, art: 'rose', rarity: 'Редкий', marketGram: 29.91, marketUsd: 26.2 },
+      { id: 'cake', name: 'Berry Cake', stars: 36, art: 'cake', rarity: 'Обычный', marketGram: 6.5, marketUsd: 5.7 },
+      { id: 'diamond', name: 'Astral Diamond', stars: 145, art: 'diamond', rarity: 'Эпический', marketGram: 44.9, marketUsd: 39.4 },
       { id: 'flamingo', name: 'Pink Flamingo', stars: 65, art: 'flamingo', rarity: 'Редкий' },
-      { id: 'ramen', name: 'Spicy Ramen', stars: 388, art: 'ramen', rarity: 'Мифический', marketTon: 3.49, marketUsd: 4.6 },
+      { id: 'ramen', name: 'Spicy Ramen', stars: 388, art: 'ramen', rarity: 'Мифический', marketGram: 5.85, marketUsd: 5.1 },
       { id: 'carousel', name: 'Royal Carousel', stars: 449, art: 'carousel', rarity: 'Мифический' },
-      { id: 'peach', name: 'Precious Peach', stars: 920, art: 'peach', rarity: 'Легендарный', marketTon: 261.99, marketUsd: 348.4 },
-      { id: 'saber', name: 'Plasma Saber', stars: 1450, art: 'saber', rarity: 'Легендарный', marketTon: 5.79, marketUsd: 7.7 },
-      { id: 'helmet', name: 'Heroic Helmet', stars: 2600, art: 'helmet', rarity: 'Ультра', marketTon: 172.95, marketUsd: 230 },
-      { id: 'cap', name: "Durov's Cap", stars: 4200, art: 'cap', rarity: 'Ультра', marketTon: 406.76, marketUsd: 541 },
-      { id: 'pepe', name: 'Plush Pepe', stars: 8500, art: 'pepe', rarity: 'Божественный', marketTon: 5353, marketUsd: 7119.5 }
+      { id: 'peach', name: 'Precious Peach', stars: 920, art: 'peach', rarity: 'Легендарный', marketGram: 293.89, marketUsd: 257.7 },
+      { id: 'saber', name: 'Plasma Saber', stars: 1450, art: 'saber', rarity: 'Легендарный', marketGram: 8.2, marketUsd: 7.2 },
+      { id: 'helmet', name: 'Heroic Helmet', stars: 2600, art: 'helmet', rarity: 'Ультра', marketGram: 211.22, marketUsd: 185.2 },
+      { id: 'cap', name: "Durov's Cap", stars: 4200, art: 'cap', rarity: 'Ультра', marketGram: 429.99, marketUsd: 377.1 },
+      { id: 'pepe', name: 'Plush Pepe', stars: 8500, art: 'pepe', rarity: 'Божественный', marketGram: 7800, marketUsd: 6840.3 }
     ];
 
     const CASE_DEFS = [
@@ -1016,7 +1016,7 @@
       } else {
         invGrid.innerHTML = inv.map((item, idx) => {
           const g = getGift(item.giftId);
-          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div>${g.marketTon ? `<div style="font-size:10px;color:var(--text-gray);margin:3px 0;">Telegifter: ~${g.marketTon} TON / ${g.marketUsd}</div>` : ''}<button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} зв.</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Запросить вывод</button></div>`;
+          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div>${g.marketGram ? `<div style="font-size:10px;color:var(--text-gray);margin:3px 0;">Telegifter: ~${g.marketGram} GRAM / ${g.marketUsd}</div>` : ''}<button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} зв.</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Запросить вывод</button></div>`;
         }).join('');
       }
 
@@ -1456,10 +1456,10 @@
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
       document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
-      document.getElementById('upgradeSourceMarket').textContent = source && source.marketTon ? `Telegifter ~${source.marketTon} TON / ${source.marketUsd}` : '';
+      document.getElementById('upgradeSourceMarket').textContent = source && source.marketGram ? `Telegifter ~${source.marketGram} GRAM / ${source.marketUsd}` : '';
       document.getElementById('upgradeTargetArt').innerHTML = renderGiftArt(target.art, 52);
       document.getElementById('upgradeTargetName').textContent = target.name;
-      document.getElementById('upgradeTargetMarket').textContent = target.marketTon ? `Telegifter ~${target.marketTon} TON / ${target.marketUsd}` : '';
+      document.getElementById('upgradeTargetMarket').textContent = target.marketGram ? `Telegifter ~${target.marketGram} GRAM / ${target.marketUsd}` : '';
       document.getElementById('upgradeChanceFill').style.width = pct + '%';
       document.getElementById('upgradeArrow').style.left = '0%';
     }
