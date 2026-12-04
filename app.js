@@ -5,15 +5,19 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
 const BOT_API_URL = process.env.BOT_API_URL || 'http://127.0.0.1:8080';
-const API_SECRET = process.env.API_SECRET || '';
+const API_SECRET = process.env.API_SECRET || 'blub_internal_secret_change_me';
 
 const mimeTypes = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
   '.webp': 'image/webp'
 };
 
@@ -38,7 +42,7 @@ function proxyToBot(method, urlPath, query, bodyObj) {
     }
     const req = http.request(options, (res) => {
       let chunks = '';
-      res.on('data', (c) => chunks += c);
+      res.on('data', (c) => { chunks += c; });
       res.on('end', () => resolve({ status: res.statusCode, body: chunks }));
     });
     req.on('error', reject);
@@ -59,10 +63,14 @@ const server = http.createServer(async (req, res) => {
       if (req.method === 'POST') {
         const raw = await new Promise((resolve) => {
           let chunks = '';
-          req.on('data', (c) => chunks += c);
+          req.on('data', (c) => { chunks += c; });
           req.on('end', () => resolve(chunks));
         });
-        try { bodyObj = raw ? JSON.parse(raw) : {}; } catch { bodyObj = {}; }
+        try {
+          bodyObj = raw ? JSON.parse(raw) : {};
+        } catch {
+          bodyObj = {};
+        }
       }
       const r = await proxyToBot(req.method, pathname, query, bodyObj);
       res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -81,15 +89,22 @@ const server = http.createServer(async (req, res) => {
   const resolvedPath = path.resolve(filePath);
   const resolvedPublic = path.resolve(publicDir);
   if (!resolvedPath.startsWith(resolvedPublic + path.sep) && resolvedPath !== resolvedPublic) {
-    res.writeHead(403); res.end('Доступ запрещён'); return;
+    res.writeHead(403);
+    res.end('Доступ запрещён');
+    return;
   }
   const extname = path.extname(resolvedPath).toLowerCase();
   const contentType = mimeTypes[extname] || 'application/octet-stream';
 
   fs.readFile(resolvedPath, (error, content) => {
     if (error) {
-      if (error.code === 'ENOENT') { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('Файл не найден', 'utf-8'); }
-      else { res.writeHead(500); res.end('Ошибка сервера: ' + error.code); }
+      if (error.code === 'ENOENT') {
+        res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+        res.end('Файл не найден', 'utf-8');
+      } else {
+        res.writeHead(500);
+        res.end('Ошибка сервера: ' + error.code);
+      }
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
       res.end(content);
