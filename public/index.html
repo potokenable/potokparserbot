@@ -968,20 +968,12 @@
         document.getElementById('caseResultArt').innerHTML = renderGiftArt(prize.art, 54);
         document.getElementById('caseResultTitle').textContent = `Выпало: ${prize.name}`;
 
+        // The API has already charged the case and atomically stored the reward.
         if (isStarPrize) {
-          // Звёзды — сразу на баланс сервером
-          await apiAction('result', {
-            game: 'Кейс', bet: c.price, win: prize.stars, mult: c.price > 0 ? (prize.stars / c.price) : 1,
-            prize_title: prize.name, gift_id: null
-          });
           document.getElementById('caseResultSub').textContent = `Начислено на баланс: +${intStars(prize.stars)} ⭐`;
           document.getElementById('caseResultActions').style.display = 'none';
         } else {
-          await apiAction('result', {
-            game: 'Кейс', bet: c.price, win: 0, mult: 0,
-            prize_title: prize.name, gift_id: prize.id
-          });
-          document.getElementById('caseResultSub').textContent = `NFT-подарок сохранён в инвентаре`;
+          document.getElementById('caseResultSub').textContent = 'NFT-подарок сохранён в инвентаре';
           document.getElementById('caseResultActions').style.display = 'flex';
           document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} ⭐`;
         }
