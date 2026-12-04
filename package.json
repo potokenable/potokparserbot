@@ -1,10 +1,13 @@
 {
   "name": "blub-miniapp",
   "version": "1.0.0",
-  "description": "BLUB Telegram Mini App",
+  "description": "BLUB Telegram Mini App + Bot (single container)",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js"
+    "start": "concurrently --kill-others --names \"BOT,WEB\" --prefix-colors \"green,cyan\" \"python3 bot.py\" \"node app.js\""
+  },
+  "dependencies": {
+    "concurrently": "^8.2.2"
   },
   "engines": {
     "node": ">=18"
