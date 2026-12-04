@@ -179,6 +179,7 @@ def _default_db() -> dict:
             "total_games_played": 0,
         },
         "live_feed": [],
+        "app_config": {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐", "banner_color": "#18351f"},
     }
 
 
@@ -236,6 +237,11 @@ def load_db_sync() -> dict:
         }
     if not isinstance(data.get("live_feed"), list):
         data["live_feed"] = []
+    if not isinstance(data.get("app_config"), dict):
+        data["app_config"] = {}
+    defaults = {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐", "banner_color": "#18351f"}
+    for key, value in defaults.items():
+        data["app_config"].setdefault(key, value)
     return data
 
 
@@ -462,6 +468,7 @@ async def api_state(request: web.Request) -> web.Response:
         return web.json_response({
             "user": _public_user_view(user),
             "live_feed": db.get("live_feed", []),
+            "app_config": db.get("app_config", {}),
             "is_admin": is_adm,
             "admins": get_admins_list_sync(db) if is_adm else [],
             "players": players_map,
@@ -781,6 +788,21 @@ async def api_action(request: web.Request) -> web.Response:
                 user["best_win_game"] = "Мины"
             result["mines"] = {"hit": False, "cashed_out": True, "win": win, "multiplier": multiplier, "revealed": game.get("revealed", [])}
             user.pop("active_mines", None)
+
+        elif action == "admin_update_config":
+            if not is_user_admin_sync(db, uid):
+                return web.json_response({"error": "forbidden"}, status=403)
+            p = data.get("payload") or {}
+            config = db.setdefault("app_config", {})
+            title = str(p.get("banner_title", config.get("banner_title", ""))).strip()
+            body = str(p.get("banner_text", config.get("banner_text", ""))).strip()
+            color = str(p.get("banner_color", config.get("banner_color", "#18351f"))).strip()
+            if not title or len(title) > 90 or len(body) > 180:
+                return web.json_response({"error": "Текст заголовка или описания слишком длинный."}, status=400)
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                return web.json_response({"error": "Цвет должен быть в формате #RRGGBB."}, status=400)
+            config.update({"banner_title": title, "banner_text": body, "banner_color": color})
+            result["app_config"] = config
 
         elif action == "admin_update_user":
             if not is_user_admin_sync(db, uid):
