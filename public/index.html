@@ -139,7 +139,15 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .block-screen { position: fixed; inset: 0; background: #0A0A0A; z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .block-screen.open { display: flex; }
-  </style>
+  
+    /* Reference-style game screens */
+    .mines-topline{display:flex;align-items:center;gap:8px;color:#aab3c9;font-size:12px;font-weight:900;letter-spacing:.08em;padding:4px 2px 10px}.mines-topline b{margin-left:auto;color:#f5f7ff;font-size:15px}.mines-live-dot{width:7px;height:7px;border-radius:50%;background:#a5f3fc;box-shadow:0 0 10px #67dfff}
+    #mode-mines{padding:12px;background:linear-gradient(180deg,#1b2034,#111626);border:1px solid rgba(151,168,216,.18);border-radius:20px}.mines-grid{gap:7px;margin:6px 0 12px;padding:4px}.mine-cell{border-radius:11px;background:linear-gradient(145deg,#46516d,#222b43 72%);border:1px solid rgba(196,209,255,.16);box-shadow:inset 0 2px 5px rgba(255,255,255,.09),0 4px 8px rgba(0,0,0,.2);transition:transform .12s,border-color .12s}.mine-cell:active:not(:disabled){transform:scale(.96)}.mine-cell:disabled{opacity:1;cursor:default}.mine-cell.safe{background:linear-gradient(145deg,#2c9b73,#15543f);border-color:#5ce6a9}.mine-cell.boom{background:linear-gradient(145deg,#c44e69,#59243e);border-color:#ff738a}
+    .mines-control-panel{padding:10px;border-radius:16px;background:#1e263d;border:1px solid rgba(157,176,229,.13)}.mines-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;background:#141a2b;border-radius:10px;margin-bottom:10px}.mines-mode-tab{border:0;border-radius:8px;background:transparent;color:#aab3c9;font-size:11px;font-weight:800;padding:8px 10px}.mines-mode-tab.active{background:#414b65;color:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22)}.mines-bet-label{display:block;color:#aab3c9;font-size:10px;font-weight:800;margin:0 0 5px 2px}.mines-bet-row{display:flex;align-items:center;gap:5px;margin-bottom:9px;padding:4px;background:#141a2b;border-radius:11px}.mines-bet-input,.mines-count-input{min-width:0;flex:1;background:transparent!important;border:0!important;padding:7px 4px!important;color:#fff!important;font-size:14px!important;font-weight:900}.mines-count-input{max-width:45px;text-align:center}.mines-star,.mines-bomb{padding:0 7px;color:#6aaaff;font-weight:900}.mines-bomb{color:#c6d1ed}.mines-mini-btn{border:0;border-radius:8px;background:#303a56;color:#eef2ff;font-size:10px;font-weight:900;padding:8px 9px;white-space:nowrap}.mines-count-row{gap:4px}.mines-count-row .mines-mode-tab{padding:8px 7px;min-width:54px}.mines-mult-caption{text-align:center;color:#aab3c9;font-size:10px;margin:2px 0 9px}.mines-actions{display:flex;gap:7px}.mines-actions .btn-primary{background:linear-gradient(100deg,#586fff,#8458f6);border-radius:10px}
+    .upgrade-picker-trigger-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 8px}.upgrade-select-trigger{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;padding:10px;border-radius:12px;background:#1d263d;border:1px solid rgba(157,176,229,.17);color:#fff}.upgrade-select-plus{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#2c3854;color:#c5d0ed;font-size:20px}.upgrade-select-trigger b{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}.upgrade-select-trigger small{display:block;font-size:9px;color:#98a5c4;margin-top:3px}.upgrade-picker-sheet-backdrop{display:none;position:fixed;inset:0;z-index:500;background:rgba(4,7,16,.68);align-items:flex-end;backdrop-filter:blur(5px)}.upgrade-picker-sheet-backdrop.open{display:flex}.upgrade-picker-sheet{width:100%;max-height:76vh;overflow:auto;padding:17px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#1d253a;border:1px solid rgba(255,255,255,.13);box-shadow:0 -16px 55px rgba(0,0,0,.45)}.upgrade-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:16px}.upgrade-sheet-head button{border:0;background:#303a55;color:#fff;border-radius:9px;font-size:22px;width:32px;height:32px}
+    .upgrade-wheel-wrap{padding:16px 0 12px}.upgrade-wheel{width:min(72vw,270px);height:min(72vw,270px);border:0;background:transparent;box-shadow:none;overflow:visible}.upgrade-wheel-ticks{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -1deg,rgba(170,184,220,.72) 0deg 1deg,transparent 1deg 5deg);mask:radial-gradient(circle,transparent 0 76%,#000 77% 100%);-webkit-mask:radial-gradient(circle,transparent 0 76%,#000 77% 100%)}.upgrade-wheel-sector{position:absolute;inset:9%;border-radius:50%;background:conic-gradient(from 0deg,#8cf21b 0deg 70deg,#303a57 70deg 360deg);border:8px solid #252f49;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.12);transition:transform 2.8s cubic-bezier(.12,.82,.16,1)}.upgrade-wheel-center{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#35415f,#202940 70%);border:1px solid rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#dce5ff;z-index:2;box-shadow:0 5px 18px rgba(0,0,0,.3)}.upgrade-wheel-center span{font-size:23px;font-weight:500;line-height:1}.upgrade-wheel-center small{font-size:9px;font-weight:800;margin-top:6px}.upgrade-wheel-pointer{position:absolute;z-index:4;left:50%;bottom:-2px;transform:translateX(-50%);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:27px solid #ffd66c;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}.upgrade-wheel-pin{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}.upgrade-pct{font-size:25px;text-align:center;color:#fff;margin-top:0}.upgrade-chance-caption{text-align:center;color:#9aa8c9;font-size:10px;margin:0 0 12px}#mode-upgrades{background:linear-gradient(180deg,#1b2034,#111626);border:1px solid rgba(151,168,216,.18);border-radius:20px;padding:14px}#upgradeSpinBtn{background:linear-gradient(100deg,#596fff,#8458f6);border-radius:11px}
+    .cases-heading{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.cases-heading>span{font-size:20px;font-weight:1000;letter-spacing:.08em}.cases-heading small{font-size:10px;color:#9aa8c9}#caseCategoryFilters{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;padding:4px 0 10px;scrollbar-width:none}#caseCategoryFilters::-webkit-scrollbar{display:none}.case-category{flex:0 0 auto;border:1px solid rgba(157,176,229,.15);border-radius:20px;background:#202943;color:#aeb9d5;padding:8px 13px;font-size:10px;font-weight:800;white-space:nowrap}.case-category.active{background:#6575ff;color:#fff;border-color:#8491ff}.cases-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.case-card{padding:0;overflow:hidden;gap:0;border-radius:14px;background:#1c2338;border:1px solid rgba(164,181,232,.16);box-shadow:0 5px 16px rgba(0,0,0,.2)}.case-art-wrap{height:auto;aspect-ratio:1.55;width:100%;border-radius:0;background:#1c2440;overflow:hidden;display:block}.case-illustration{display:block;width:100%;height:100%;object-fit:cover}.case-card-footer{width:100%;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 8px}.case-name{font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.case-price{font-size:10px;padding:5px 8px;background:#6c68ff;color:#fff;white-space:nowrap}.case-price.free{background:#24a778}@media(min-width:560px){.cases-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
   <div class="block-screen" id="blockScreen">
@@ -1255,6 +1263,10 @@
 
     // Mines — all outcomes and mine positions are stored and validated by the server.
     let minesGame = { active: false, gameId: null, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
+    function toggleUpgradePicker(open){const sheet=document.getElementById('upgradePickerBackdrop');if(sheet)sheet.classList.toggle('open',!!open);}
+    function setMinesBetMode(mode,button){document.querySelectorAll('.mines-mode-tabs .mines-mode-tab').forEach((el)=>el.classList.toggle('active',el===button));}
+    function setMinesPlayMode(mode){document.getElementById('minesManualMode').classList.toggle('active',mode==='manual');document.getElementById('minesAutoMode').classList.toggle('active',mode==='auto');}
+    function adjustMinesCount(delta){const input=document.getElementById('minesCountSelect');input.value=Math.max(1,Math.min(24,Math.floor(Number(input.value||3))+delta));updateMinesPreview();}
     function calcMinesMultiplier(minesCount, safeRevealed) {
       if (safeRevealed === 0) return 1.0;
       let mult = 0.97;
@@ -1446,12 +1458,15 @@
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
       document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
       document.getElementById('upgradeSourceMarket').textContent = source && source.marketGram ? ` ~${source.marketGram} GRAM / $${source.marketUsd}` : '';
-      document.getElementById('upgradeTargetArt').innerHTML = renderGiftArt(target.art, 52);
+      document.getElementById('upgradeTargetArt').innerHTML = target ? renderGiftArt(target.art, 52) : '';
       document.getElementById('upgradeTargetName').textContent = target.name;
-      document.getElementById('upgradeTargetMarket').textContent = target.marketGram ? ` ~${target.marketGram} GRAM / $${target.marketUsd}` : '';
+      document.getElementById('upgradeTargetMarket').textContent = '';
       const sector=document.getElementById('upgradeWheelSector');
-      if(sector)sector.style.background='conic-gradient(#88EF1B 0deg '+(pct*3.6)+'deg,#26312b '+(pct*3.6)+'deg 360deg)';
-      const arrow=document.getElementById('upgradeArrow');if(arrow){arrow.style.transition='none';arrow.style.transform='rotate(0deg) translateY(-66px)';}
+      if(sector){sector.style.transition='none';sector.style.transform='rotate(0deg)';sector.style.background='conic-gradient(from 0deg,#8cf21b 0deg '+(pct*3.6)+'deg,#303a57 '+(pct*3.6)+'deg 360deg)';}
+      const sourceName=document.getElementById('upgradeSourceName');if(sourceName)sourceName.textContent=source?source.name:'Выбрать';
+      const targetName=document.getElementById('upgradeTargetName');if(targetName)targetName.textContent=target?target.name:'Выбрать';
+      const sourcePreview=document.getElementById('upgradeSourcePreviewName');if(sourcePreview)sourcePreview.textContent=source?source.name:'Выбери подарок';
+      const targetPreview=document.getElementById('upgradeTargetPreviewName');if(targetPreview)targetPreview.textContent=target?target.name:'Цель';
     }
 
     async function runUpgradeSpin() {
@@ -1468,9 +1483,9 @@
           target_gift_id: target.id
         });
         const outcome = response.upgrade || {};
-        const arrow=document.getElementById('upgradeArrow');
+        const sector=document.getElementById('upgradeWheelSector');
         const angle=Math.max(0,Math.min(359.99,Number(outcome.roll||0)*3.6));
-        requestAnimationFrame(()=>{arrow.style.transition='transform 2.8s cubic-bezier(.12,.82,.16,1)';arrow.style.transform='rotate('+(angle+1440)+'deg) translateY(-66px)';});
+        requestAnimationFrame(()=>{if(sector){sector.style.transition='transform 2.8s cubic-bezier(.12,.82,.16,1)';sector.style.transform='rotate('+(180-angle+1440)+'deg)';}});
         document.getElementById('upgradeChanceBadge').textContent = `Шанс успеха: ${Number(outcome.chance || 0)}%`;
         setTimeout(() => {
           showToast(outcome.won ? `Апгрейд успешен: ${target.name}` : 'Апгрейд не удался. Исходный подарок потерян.');
