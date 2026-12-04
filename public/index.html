@@ -60,6 +60,13 @@
     .game-tile.active { border-color: var(--green-lime); background: linear-gradient(180deg, rgba(0, 176, 0, 0.14) 0%, var(--bg-card) 100%); }
     .game-tile-title { font-size: 13px; font-weight: 800; }
     .game-tile-badge { font-size: 10px; font-weight: 700; color: var(--green-light); background: rgba(0, 176, 0, 0.16); padding: 2px 7px; border-radius: 999px; }
+    .market-ref-panel { margin-top:18px; padding:13px; border:1px solid var(--border-subtle); border-radius:15px; background:var(--bg-card); }
+    .market-ref-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .market-ref-card { display:flex; flex-direction:column; align-items:center; gap:5px; padding:12px 8px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-elevated); text-align:center; }
+    .market-ref-card img { width:68px; height:68px; object-fit:contain; }
+    .market-ref-card b { font-size:12px; }
+    .market-ref-card small { font-size:10px; color:var(--text-gray); }
+    .market-ref-note { margin-top:9px; font-size:10px; line-height:1.4; color:var(--text-gray); }
     .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .case-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; cursor: pointer; }
     .case-art-wrap { width: 100%; height: 104px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(0, 176, 0, 0.24), rgba(10, 10, 10, 0.92)); display: flex; align-items: center; justify-content: center; }
@@ -294,6 +301,20 @@
         <span>Кейсы с NFT-подарками</span>
       </div>
       <div class="cases-grid" id="casesGrid"></div>
+      <div class="market-ref-panel">
+        <div class="section-title"><span>Каталог Telegifter — рыночные ориентиры</span></div>
+        <div class="market-ref-grid">
+          <div class="market-ref-card">
+            <img src="https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/1%20May.webp" alt="1 May" loading="lazy" />
+            <b>1 May</b><small>Pre-market</small>
+          </div>
+          <div class="market-ref-card">
+            <img src="https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Algorithm%20Cup.webp" alt="Algorithm Cup" loading="lazy" />
+            <b>Algorithm Cup</b><small>~1550 GRAM / ~$1359.3</small>
+          </div>
+        </div>
+        <div class="market-ref-note">Рыночные оценки Telegifter меняются. Они не равны внутренней цене продажи в BLUB.</div>
+      </div>
     </section>
 
     <section id="tab-bonuses" style="display:none;">
