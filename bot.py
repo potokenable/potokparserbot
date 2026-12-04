@@ -561,6 +561,21 @@ async def api_action(request: web.Request) -> web.Response:
             user["last_seen_ts"] = now_ts
             result["drop"] = drop
             result["case_id"] = case_id
+            if gift_id and gift_id not in STAR_REWARDS:
+                gift_names = {
+                    "teddy_15": "Мишка", "rose": "Eternal Rose", "cake": "Berry Cake",
+                    "diamond": "Astral Diamond", "flamingo": "Pink Flamingo",
+                    "ramen": "Spicy Ramen", "carousel": "Royal Carousel",
+                    "peach": "Precious Peach", "saber": "Plasma Saber",
+                    "helmet": "Heroic Helmet", "cap": "Durov's Cap", "pepe": "Plush Pepe"
+                }
+                _append_live_feed(db, {
+                    "user": user.get("username") or user.get("first_name") or "Игрок",
+                    "gift": gift_names.get(gift_id, gift_id),
+                    "gift_id": gift_id,
+                    "mode": "Кейс",
+                    "ts": now_ts,
+                })
 
         elif action == "sell_gift":
             p = data.get("payload") or {}
