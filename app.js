@@ -4,7 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
-const BOT_API_URL = process.env.BOT_API_URL || 'http://127.0.0.1:8080';
+const BOT_API_URL = process.env.BOT_API_URL || 'http://127.0.0.1:18080';
 const API_SECRET = process.env.API_SECRET || 'blub_internal_secret_change_me';
 
 const mimeTypes = {
