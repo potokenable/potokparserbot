@@ -607,6 +607,42 @@ async def api_action(request: web.Request) -> web.Response:
             else:
                 return web.json_response({"error": "bad index"}, status=400)
 
+        elif action == "withdraw_gift":
+            p = data.get("payload") or {}
+            idx = int(p.get("index", -1))
+            inventory = list(user.get("inventory") or [])
+            if not 0 <= idx < len(inventory):
+                return web.json_response({"error": "Подарок не найден в инвентаре."}, status=400)
+            gift = inventory.pop(idx)
+            request_id = str(time.time_ns())
+            request_item = {
+                "request_id": request_id,
+                "gift": gift,
+                "gift_id": str(gift.get("giftId", "")),
+                "status": "pending",
+                "created_at": now_ts,
+            }
+            user["inventory"] = inventory
+            withdrawals = list(user.get("withdrawals") or [])
+            withdrawals.append(request_item)
+            user["withdrawals"] = withdrawals[-100:]
+            result["withdrawal"] = request_item
+            if API_BOT is not None:
+                try:
+                    await API_BOT.send_message(
+                        chat_id=int(ROOT_ADMIN_ID),
+                        text=(
+                            "Новая заявка на вывод подарка BLUB\\n"
+                            f"Игрок: {user.get('first_name') or 'Игрок'} (@{user.get('username') or '—'})\\n"
+                            f"Telegram ID: {uid}\\n"
+                            f"Подарок: {request_item['gift_id']}\\n"
+                            f"Заявка: {request_id}\\n"
+                            "Статус: ожидает ручной проверки"
+                        )
+                    )
+                except Exception as exc:
+                    print(f"[withdraw] admin notification failed: {exc}")
+
         elif action == "promo":
             p = data.get("payload") or {}
             code = str(p.get("code", "")).strip().upper()
