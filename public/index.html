@@ -676,19 +676,19 @@
       { id: 'case_39', name: 'BLUB Elite', price: 2999, coverArt: 'pepe' }
     ];
     const CASE_DROP_POOLS = [
-      [{ giftId: 'cake', chance: 70 }, { giftId: 'flamingo', chance: 20 }, { giftId: 'rose', chance: 8 }, { giftId: 'diamond', chance: 1.8 }, { giftId: 'ramen', chance: 0.2 }],
-      [{ giftId: 'flamingo', chance: 50 }, { giftId: 'rose', chance: 30 }, { giftId: 'diamond', chance: 15 }, { giftId: 'ramen', chance: 4 }, { giftId: 'carousel', chance: 1 }],
-      [{ giftId: 'rose', chance: 35 }, { giftId: 'diamond', chance: 35 }, { giftId: 'ramen', chance: 20 }, { giftId: 'carousel', chance: 8 }, { giftId: 'peach', chance: 2 }],
-      [{ giftId: 'diamond', chance: 30 }, { giftId: 'ramen', chance: 30 }, { giftId: 'carousel', chance: 20 }, { giftId: 'peach', chance: 12 }, { giftId: 'saber', chance: 7 }, { giftId: 'helmet', chance: 1 }],
-      [{ giftId: 'ramen', chance: 25 }, { giftId: 'carousel', chance: 25 }, { giftId: 'peach', chance: 20 }, { giftId: 'saber', chance: 15 }, { giftId: 'helmet', chance: 10 }, { giftId: 'cap', chance: 4 }, { giftId: 'pepe', chance: 1 }],
-      [{ giftId: 'peach', chance: 25 }, { giftId: 'saber', chance: 25 }, { giftId: 'helmet', chance: 20 }, { giftId: 'cap', chance: 15 }, { giftId: 'pepe', chance: 10 }, { giftId: 'carousel', chance: 5 }],
-      [{ giftId: 'saber', chance: 20 }, { giftId: 'helmet', chance: 20 }, { giftId: 'cap', chance: 20 }, { giftId: 'pepe', chance: 20 }, { giftId: 'peach', chance: 20 }]
+      ['cake', 'flamingo', 'rose', 'diamond', 'ramen'],
+      ['flamingo', 'rose', 'diamond', 'ramen', 'carousel'],
+      ['rose', 'diamond', 'ramen', 'carousel', 'peach'],
+      ['diamond', 'ramen', 'carousel', 'peach', 'saber', 'helmet'],
+      ['ramen', 'carousel', 'peach', 'saber', 'helmet', 'cap', 'pepe'],
+      ['peach', 'saber', 'helmet', 'cap', 'pepe', 'carousel'],
+      ['saber', 'helmet', 'cap', 'pepe', 'peach']
     ];
     const CASES = [
-      { id: 'free_bear', name: 'Бесплатный кейс', price: 0, daily: true, coverArt: 'bear', drops: [{ giftId: 'teddy_15', chance: 100 }] },
+      { id: 'free_bear', name: 'Бесплатный кейс', price: 0, daily: true, coverArt: 'bear', drops: [{ giftId: 'teddy_15' }] },
       ...CASE_DEFS.map((item, index) => ({
         ...item,
-        drops: CASE_DROP_POOLS[Math.min(6, Math.floor(index / 6))]
+        drops: CASE_DROP_POOLS[Math.min(6, Math.floor(index / 6))].map((giftId) => ({ giftId }))
       }))
     ];
 
