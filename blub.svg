@@ -1,0 +1,11 @@
+<svg width="44" height="32" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="blubGreenGrad" x1="10" y1="65" x2="108" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00B000"/>
+      <stop offset="55%" stop-color="#4BE018"/>
+      <stop offset="100%" stop-color="#88EF1B"/>
+    </linearGradient>
+  </defs>
+  <path d="M14 42C14 34 22 33 27 39C35 48 52 50 70 43C80 39 87 31 92 22C95 17 103 18 103 25C103 30 98 33 93 34C98 35 102 38 102 43C102 49 95 52 87 51C71 57 52 59 34 55C21 52 14 48 14 42Z" fill="url(#blubGreenGrad)"/>
+  <ellipse cx="62" cy="59" rx="11" ry="5" transform="rotate(-8 62 59)" fill="#88EF1B"/>
+</svg>
