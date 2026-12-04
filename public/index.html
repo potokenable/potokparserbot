@@ -272,7 +272,6 @@
       </div>
       <div class="card">
         <div style="font-size:15px;font-weight:800;margin-bottom:6px;">🎁 Активировать промокод</div>
-        <div style="font-size:12px;color:var(--text-gray);margin-bottom:8px;">Коды: <b style="color:var(--green-light);">BLUB2026</b> (+50 ⭐) или <b style="color:var(--green-light);">BEAR15</b> (+15 ⭐)</div>
         <div class="input-row" style="margin-bottom:0;">
           <input type="text" class="input-field" id="promoInput" placeholder="Введите промокод" />
           <button class="btn-primary" onclick="activatePromo()">Активировать</button>
@@ -382,7 +381,6 @@
         <div class="roulette-pointer"></div>
         <div class="roulette-track" id="rouletteTrack"></div>
       </div>
-      <div id="caseOdds" style="max-height:150px;overflow:auto;background:var(--bg-elevated);border-radius:12px;padding:10px;margin:10px 0;font-size:11px;color:var(--text-gray);"></div>
       <div id="caseResultBox" style="display:none;background:var(--bg-elevated);border:1px solid var(--green-lime);border-radius:14px;padding:12px;margin-bottom:10px;text-align:center;">
         <div id="caseResultArt" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
         <div id="caseResultTitle" style="font-size:15px;font-weight:900;color:var(--green-lime);"></div>
@@ -405,13 +403,14 @@
       <p style="font-size:12px;color:var(--text-gray);margin-bottom:12px;">
         Пополнение в целых звёздах <b>Telegram Stars (XTR)</b> по курсу <b>1 Telegram Star = 1 звезда баланса</b>.
       </p>
-      <div class="quick-pills" style="grid-template-columns:repeat(3,1fr);">
-        <button class="pill-btn" onclick="selectStarsPack(50)">50 ⭐</button>
-        <button class="pill-btn" onclick="selectStarsPack(150)">150 ⭐</button>
+      <div class="quick-pills" style="grid-template-columns:repeat(2,1fr);">
+        <button class="pill-btn" onclick="selectStarsPack(100)">100 ⭐</button>
+        <button class="pill-btn" onclick="selectStarsPack(300)">300 ⭐</button>
         <button class="pill-btn" onclick="selectStarsPack(500)">500 ⭐</button>
+        <button class="pill-btn" onclick="selectStarsPack(1000)">1000 ⭐</button>
       </div>
       <div class="input-row">
-        <input type="number" class="input-field" id="topupStarsInput" value="50" min="1" step="1" />
+        <input type="number" class="input-field" id="topupStarsInput" value="100" min="1" step="1" readonly />
       </div>
       <button class="btn-primary" style="width:100%;" onclick="requestStarsInvoiceFromBot()">Оплатить звездами ⭐</button>
     </div>
@@ -578,7 +577,7 @@
     ];
 
     const CASES = [
-      { id: 'free_bear', name: 'Бесплатный кейс (1 раз в сутки)', price: 0, daily: true, coverArt: 'bear', drops: [ { giftId: 'star_1', chance: 64.999 }, { giftId: 'star_3', chance: 23.000 }, { giftId: 'star_5', chance: 9.000 }, { giftId: 'star_10', chance: 3.000 }, { giftId: 'teddy_15', chance: 0.001 } ] },
+      { id: 'free_bear', name: 'Бесплатный кейс (раз в сутки)', price: 0, daily: true, coverArt: 'bear', drops: [ { giftId: 'teddy_15', chance: 100.0 } ] },
       { id: 'starter_gift', name: 'Стартовый NFT', price: 35, coverArt: 'cake', drops: [ { giftId: 'star_10', chance: 70.0 }, { giftId: 'cake', chance: 27.5 }, { giftId: 'flamingo', chance: 2.0 }, { giftId: 'rose', chance: 0.49 }, { giftId: 'diamond', chance: 0.01 } ] },
       { id: 'royal_nft', name: 'Королевский NFT', price: 180, coverArt: 'carousel', drops: [ { giftId: 'flamingo', chance: 65.0 }, { giftId: 'rose', chance: 28.0 }, { giftId: 'diamond', chance: 5.5 }, { giftId: 'ramen', chance: 1.2 }, { giftId: 'carousel', chance: 0.29 }, { giftId: 'peach', chance: 0.01 } ] },
       { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 65.0 }, { giftId: 'ramen', chance: 25.0 }, { giftId: 'carousel', chance: 8.0 }, { giftId: 'peach', chance: 1.5 }, { giftId: 'saber', chance: 0.4 }, { giftId: 'helmet', chance: 0.08 }, { giftId: 'cap', chance: 0.019 }, { giftId: 'pepe', chance: 0.001 } ] }
@@ -910,14 +909,6 @@
       state.pendingCaseIndex = null;
       document.getElementById('caseModalTitle').textContent = c.name;
       document.getElementById('caseResultBox').style.display = 'none';
-      const oddsEl = document.getElementById('caseOdds');
-      oddsEl.innerHTML = '<div style="font-weight:900;color:var(--text-white);margin-bottom:6px;">Шансы выпадения</div>' +
-        c.drops.map((d) => {
-          const gift = getGift(d.giftId);
-          const chance = Number(d.chance || 0);
-          const formatted = chance < 0.01 ? chance.toFixed(3) : chance.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
-          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;"><span>' + gift.name + '</span><b style="color:var(--green-lime);white-space:nowrap;">' + formatted + '%</b></div>';
-        }).join('');
       const spinBtn = document.getElementById('spinCaseBtn');
       spinBtn.disabled = false;
       if (c.daily && !canOpenDailyFreeCase()) {
@@ -1262,14 +1253,35 @@
     function openTopupModal() { if (checkAccessBlock()) return; document.getElementById('topupModal').classList.add('open'); }
     function closeTopupModal() { document.getElementById('topupModal').classList.remove('open'); }
     function selectStarsPack(amount) { document.getElementById('topupStarsInput').value = intStars(amount); }
-    function requestStarsInvoiceFromBot() {
+    async function requestStarsInvoiceFromBot() {
       const stars = intStars(document.getElementById('topupStarsInput').value || 0);
-      if (stars < 1) return showToast('Введите количество звезд от 1');
-      if (tg && tg.sendData) {
-        tg.sendData(JSON.stringify({ action: 'buy_stars', stars }));
+      if (![100, 300, 500, 1000].includes(stars)) return showToast('Выберите пакет 100, 300, 500 или 1000');
+      if (!tg || !tg.initData || typeof tg.openInvoice !== 'function') {
+        return showToast('Откройте Mini App через кнопку бота в Telegram');
+      }
+      const btn = document.querySelector('#topupModal .btn-primary');
+      if (btn) btn.disabled = true;
+      try {
+        const response = await fetch('/api/create-invoice', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg.initData },
+          body: JSON.stringify({ stars })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.invoice_url) throw new Error(data.error || 'Не удалось создать счёт');
         closeTopupModal();
-      } else {
-        showToast('Откройте из Telegram');
+        tg.openInvoice(data.invoice_url, (status) => {
+          if (status === 'paid') {
+            showToast('Оплата подтверждена. Обновляю баланс.');
+            refreshCanonicalState();
+          } else if (status === 'failed') {
+            showToast('Платёж не прошёл');
+          }
+        });
+      } catch (error) {
+        showToast(error.message || 'Ошибка пополнения');
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
