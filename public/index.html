@@ -1016,7 +1016,7 @@
       } else {
         invGrid.innerHTML = inv.map((item, idx) => {
           const g = getGift(item.giftId);
-          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div>${g.marketGram ? `<div style="font-size:10px;color:var(--text-gray);margin:3px 0;">Telegifter: ~${g.marketGram} GRAM / ${g.marketUsd}</div>` : ''}<button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} зв.</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Запросить вывод</button></div>`;
+          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div>${g.marketGram ? `<div style="font-size:10px;color:var(--text-gray);margin:3px 0;">Telegifter: ~${g.marketGram} GRAM / $${g.marketUsd}</div>` : ''}<button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} зв.</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Запросить вывод</button></div>`;
         }).join('');
       }
 
@@ -1456,10 +1456,10 @@
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
       document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
-      document.getElementById('upgradeSourceMarket').textContent = source && source.marketGram ? `Telegifter ~${source.marketGram} GRAM / ${source.marketUsd}` : '';
+      document.getElementById('upgradeSourceMarket').textContent = source && source.marketGram ? `Telegifter ~${source.marketGram} GRAM / $${source.marketUsd}` : '';
       document.getElementById('upgradeTargetArt').innerHTML = renderGiftArt(target.art, 52);
       document.getElementById('upgradeTargetName').textContent = target.name;
-      document.getElementById('upgradeTargetMarket').textContent = target.marketGram ? `Telegifter ~${target.marketGram} GRAM / ${target.marketUsd}` : '';
+      document.getElementById('upgradeTargetMarket').textContent = target.marketGram ? `Telegifter ~${target.marketGram} GRAM / $${target.marketUsd}` : '';
       document.getElementById('upgradeChanceFill').style.width = pct + '%';
       document.getElementById('upgradeArrow').style.left = '0%';
     }
