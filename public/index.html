@@ -143,7 +143,7 @@
           <ellipse cx="62" cy="59" rx="11" ry="5" transform="rotate(-8 62 59)" fill="#88EF1B"/>
         </svg>
         <span class="brand-wordmark">BLUB</span>
-        <span class="online-pill"><span class="online-dot"></span><span>4 067</span></span>
+        <span class="online-pill" title="Симулируемая активность: 150 демонстрационных персонажей"><span class="online-dot"></span><span>ДЕМО 100–400</span></span>
       </div>
       <div class="header-right">
         <div class="balance-chip" onclick="openTopupModal()">
@@ -843,10 +843,10 @@
       }
       strip.innerHTML = `<div class="live-badge">LIVE</div>` + giftEntries.map((item) => `
         <div class="live-item">
-          ${renderGiftArt('star', 26)}
+          ${renderGiftArt(getGift(item.gift_id).art, 26)}
           <div class="live-item-info">
-            <span class="live-item-user">${item.user} • ${item.mode}</span>
-            <span class="live-item-stars">${item.gift}</span>
+            <span class="live-item-user">${item.user} ${item.is_bot ? '<b style="font-size:9px;color:var(--green-light);">BOT</b>' : ''} • ${item.mode}</span>
+            <span class="live-item-stars">${getGift(item.gift_id).name || item.gift}</span>
           </div>
         </div>
       `).join('');
