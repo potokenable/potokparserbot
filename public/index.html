@@ -1295,7 +1295,7 @@
       const bet = intStars(document.getElementById('minesBetInput').value);
       const minesCount = Math.floor(Number(document.getElementById('minesCountSelect').value));
       if (bet < 1) return showToast('Ставка должна быть не меньше 1');
-      if (minesCount < 1 || minesCount > 24) return showToast('Можно выбрать от 1 до 24 мин');
+      if (!Number.isFinite(minesCount) || minesCount < 1 || minesCount > 24) return showToast('Введите от 1 до 24 мин');
       const startBtn = document.getElementById('minesStartBtn');
       startBtn.disabled = true;
       try {
