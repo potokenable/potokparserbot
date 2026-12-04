@@ -168,7 +168,7 @@
       <div class="promo-banner" id="promoBanner">
         <span class="promo-tag">@blubnft_bot • NFT GIFTS</span>
         <h2 id="promoBannerTitle">BLUB: Кейсы, Краш, Мины и Апгрейды</h2>
-        <p id="promoBannerText">Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐</p>
+        <p id="promoBannerText">Бесплатный кейс раз в сутки • Приз: Мишка 15 зв.</p>
         <button class="btn-primary" onclick="switchTab('cases')">Открыть кейсы</button>
       </div>
 
@@ -190,7 +190,7 @@
         <div class="game-tile" id="tile-upgrades" onclick="selectGameMode('upgrades')">
           <div id="art-mode-upgrades"></div>
           <div class="game-tile-title">Апгрейды</div>
-          <div class="game-tile-badge">NFT & ⭐</div>
+          <div class="game-tile-badge">NFT & зв.</div>
         </div>
       </div>
 
@@ -201,7 +201,7 @@
         </div>
         <div class="crash-stage">
           <div class="crash-mult" id="crashMult">1.00x</div>
-          <div class="crash-sub" id="crashSub">Потенциальный выигрыш: 0 ⭐</div>
+          <div class="crash-sub" id="crashSub">Потенциальный выигрыш: 0 зв.</div>
           <canvas id="crashCanvas" width="440" height="195" style="width:100%;height:100%;display:block;"></canvas>
         </div>
         <div class="input-row">
@@ -213,9 +213,9 @@
           </label>
         </div>
         <div class="quick-pills">
-          <button class="pill-btn" onclick="setBet('crashBetInput', 10)">10 ⭐</button>
-          <button class="pill-btn" onclick="setBet('crashBetInput', 50)">50 ⭐</button>
-          <button class="pill-btn" onclick="setBet('crashBetInput', 100)">100 ⭐</button>
+          <button class="pill-btn" onclick="setBet('crashBetInput', 10)">10 зв.</button>
+          <button class="pill-btn" onclick="setBet('crashBetInput', 50)">50 зв.</button>
+          <button class="pill-btn" onclick="setBet('crashBetInput', 100)">100 зв.</button>
           <button class="pill-btn" onclick="halfOrDouble('crashBetInput', 2)">x2</button>
         </div>
         <button class="btn-primary" style="width:100%;" id="crashActionBtn" onclick="handleCrashAction()">Поставить и взлететь</button>
@@ -242,15 +242,15 @@
           </label>
         </div>
         <div class="quick-pills">
-          <button class="pill-btn" onclick="setBet('minesBetInput', 10)">10 ⭐</button>
-          <button class="pill-btn" onclick="setBet('minesBetInput', 25)">25 ⭐</button>
-          <button class="pill-btn" onclick="setBet('minesBetInput', 100)">100 ⭐</button>
+          <button class="pill-btn" onclick="setBet('minesBetInput', 10)">10 зв.</button>
+          <button class="pill-btn" onclick="setBet('minesBetInput', 25)">25 зв.</button>
+          <button class="pill-btn" onclick="setBet('minesBetInput', 100)">100 зв.</button>
           <button class="pill-btn" onclick="halfOrDouble('minesBetInput', 2)">x2</button>
         </div>
         <div class="mines-grid" id="minesGrid"></div>
         <div class="input-row" style="margin-bottom:0;">
           <button class="btn-primary" style="flex:1;" id="minesStartBtn" onclick="startMinesRound()">Начать игру</button>
-          <button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать 0 ⭐</button>
+          <button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать 0 зв.</button>
         </div>
       </div>
 
@@ -302,22 +302,22 @@
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-label">Рейкбек</div>
-          <div class="stat-val" id="rakebackVal">0 ⭐</div>
+          <div class="stat-val" id="rakebackVal">0 зв.</div>
           <button class="btn-secondary" style="width:100%;margin-top:8px;padding:7px;" onclick="claimBonus('rakeback')">Забрать</button>
         </div>
         <div class="stat-box">
           <div class="stat-label">Кэшбек</div>
-          <div class="stat-val" id="cashbackVal">0 ⭐</div>
+          <div class="stat-val" id="cashbackVal">0 зв.</div>
           <button class="btn-secondary" style="width:100%;margin-top:8px;padding:7px;" onclick="claimBonus('cashback')">Забрать</button>
         </div>
         <div class="stat-box">
           <div class="stat-label">Друзья</div>
-          <div class="stat-val" id="refEarningsVal">0 ⭐</div>
+          <div class="stat-val" id="refEarningsVal">0 зв.</div>
           <button class="btn-primary" style="width:100%;margin-top:8px;padding:7px;" onclick="shareReferral()">Пригласить</button>
         </div>
         <div class="stat-box">
           <div class="stat-label">Стейкинг</div>
-          <div class="stat-val" id="stakingVal">0 ⭐</div>
+          <div class="stat-val" id="stakingVal">0 зв.</div>
           <button class="btn-secondary" style="width:100%;margin-top:8px;padding:7px;" onclick="claimBonus('staking')">Собрать</button>
         </div>
       </div>
@@ -334,10 +334,10 @@
         </div>
         <div style="text-align:center;background:var(--bg-elevated);border-radius:14px;padding:12px;margin-bottom:10px;">
           <div style="font-size:11px;color:var(--text-gray);font-weight:700;">БАЛАНС</div>
-          <div style="font-size:26px;font-weight:900;color:var(--green-lime);" id="profileBalance">0 ⭐</div>
+          <div style="font-size:26px;font-weight:900;color:var(--green-lime);" id="profileBalance">0 зв.</div>
         </div>
         <div class="input-row" style="margin-bottom:0;">
-          <button class="btn-primary" style="flex:1;" onclick="openTopupModal()">Пополнить ⭐</button>
+          <button class="btn-primary" style="flex:1;" onclick="openTopupModal()">Пополнить зв.</button>
         </div>
         <button class="btn-primary" id="openAdminBtn" style="width:100%;margin-top:10px;display:none;" onclick="openAdminPanel()">Админ панель</button>
       </div>
@@ -351,14 +351,14 @@
           <div id="bestWinArt"></div>
           <div>
             <div style="font-size:11px;color:var(--text-gray);font-weight:700;">ЛУЧШИЙ ВЫИГРЫШ</div>
-            <div style="font-size:18px;font-weight:900;color:var(--green-lime);" id="statBestWin">0 ⭐</div>
+            <div style="font-size:18px;font-weight:900;color:var(--green-lime);" id="statBestWin">0 зв.</div>
             <div style="font-size:11px;color:var(--green-light);" id="statBestWinMeta">x0 • —</div>
           </div>
         </div>
         <div class="stats-grid" style="margin-bottom:0;">
           <div class="stat-box">
             <div class="stat-label">Оборот</div>
-            <div class="stat-val" id="statTurnover">0 ⭐</div>
+            <div class="stat-val" id="statTurnover">0 зв.</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Игр сыграно</div>
@@ -409,7 +409,7 @@
         <div id="caseResultSub" style="font-size:12px;color:var(--green-light);margin-bottom:8px;"></div>
         <div id="caseResultActions" style="display:flex;gap:8px;justify-content:center;">
           <button class="btn-primary" onclick="keepCasePrize()">Оставить в инвентаре</button>
-          <button class="btn-secondary" id="caseSellBtn" onclick="sellCasePrize()">Продать за ⭐</button>
+          <button class="btn-secondary" id="caseSellBtn" onclick="sellCasePrize()">Продать за зв.</button>
         </div>
       </div>
       <button class="btn-primary" style="width:100%;" id="spinCaseBtn" onclick="spinSelectedCase()">Открыть кейс</button>
@@ -426,15 +426,15 @@
         Пополнение в целых звёздах <b>Telegram Stars (XTR)</b> по курсу <b>1 Telegram Star = 1 звезда баланса</b>.
       </p>
       <div class="quick-pills" style="grid-template-columns:repeat(2,1fr);">
-        <button class="pill-btn" onclick="selectStarsPack(100)">100 ⭐</button>
-        <button class="pill-btn" onclick="selectStarsPack(300)">300 ⭐</button>
-        <button class="pill-btn" onclick="selectStarsPack(500)">500 ⭐</button>
-        <button class="pill-btn" onclick="selectStarsPack(1000)">1000 ⭐</button>
+        <button class="pill-btn" onclick="selectStarsPack(100)">100 зв.</button>
+        <button class="pill-btn" onclick="selectStarsPack(300)">300 зв.</button>
+        <button class="pill-btn" onclick="selectStarsPack(500)">500 зв.</button>
+        <button class="pill-btn" onclick="selectStarsPack(1000)">1000 зв.</button>
       </div>
       <div class="input-row">
         <input type="number" class="input-field" id="topupStarsInput" value="100" min="1" step="1" readonly />
       </div>
-      <button class="btn-primary" style="width:100%;" onclick="requestStarsInvoiceFromBot()">Оплатить звездами ⭐</button>
+      <button class="btn-primary" style="width:100%;" onclick="requestStarsInvoiceFromBot()">Оплатить звездами зв.</button>
     </div>
   </div>
 
@@ -482,7 +482,7 @@
               <div style="font-size:12px;color:var(--text-gray);" id="admDetailId">АЙДИ ТГ: —</div>
             </div>
           </div>
-          <div style="font-size:14px;font-weight:800;color:var(--green-lime);margin-bottom:4px;" id="admDetailBalance">БАЛАНС: 0 ⭐</div>
+          <div style="font-size:14px;font-weight:800;color:var(--green-lime);margin-bottom:4px;" id="admDetailBalance">БАЛАНС: 0 зв.</div>
           <div style="font-size:12px;color:var(--green-light);margin-bottom:6px;" id="admDetailActivity">РЕЖИМ: —</div>
           <div style="font-size:12px;font-weight:700;margin-bottom:4px;">НФТ ПОДАРКИ КОТОРЫЕ ВЫБИЛ:</div>
           <div id="admDetailGifts" style="font-size:12px;color:var(--text-white);">—</div>
@@ -491,7 +491,7 @@
         <div class="admin-block">
           <div class="admin-block-title">
             <span>Выдать / забрать звёзды</span>
-            <span id="admStarsPreview">100 ⭐</span>
+            <span id="admStarsPreview">100 зв.</span>
           </div>
           <input type="range" class="blub-slider" id="admStarsSlider" min="1" max="5000" step="1" value="100" oninput="syncAdmStarsFromSlider()" />
           <div class="input-row" style="margin:6px 0 0;">
@@ -564,7 +564,7 @@
     updateDemoOnlineCount();
 
     function intStars(v) { return Math.max(0, Math.round(Number(v || 0))); }
-    function formatStars(v) { return `${intStars(v)} ⭐`; }
+    function formatStars(v) { return `${intStars(v)} зв.`; }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -620,7 +620,7 @@
       { id: 'star_3', name: '3 Telegram Stars', stars: 3, art: 'star', rarity: 'Обычный', isStarReward: true },
       { id: 'star_5', name: '5 Telegram Stars', stars: 5, art: 'star', rarity: 'Редкий', isStarReward: true },
       { id: 'star_10', name: '10 Telegram Stars', stars: 10, art: 'star', rarity: 'Эпический', isStarReward: true },
-      { id: 'teddy_15', name: 'Мишка (15 ⭐)', stars: 15, art: 'bear', rarity: 'Легендарный', marketTon: 34.75, marketUsd: 46.2 },
+      { id: 'teddy_15', name: 'Мишка (15 зв.)', stars: 15, art: 'bear', rarity: 'Легендарный', marketTon: 34.75, marketUsd: 46.2 },
       { id: 'rose', name: 'Eternal Rose', stars: 73, art: 'rose', rarity: 'Редкий', marketTon: 23.4, marketUsd: 31.1 },
       { id: 'cake', name: 'Berry Cake', stars: 36, art: 'cake', rarity: 'Обычный', marketTon: 4.36, marketUsd: 5.8 },
       { id: 'diamond', name: 'Astral Diamond', stars: 145, art: 'diamond', rarity: 'Эпический', marketTon: 27.4, marketUsd: 36.4 },
@@ -746,7 +746,7 @@
       },
       playersDirectory: (initialBundle && initialBundle.players) ? initialBundle.players : {},
       selectedAdminPlayerId: null,
-      appConfig: { banner_title: 'BLUB: Кейсы, Краш, Мины и Апгрейды', banner_text: 'Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐', banner_color: '#18351f' },
+      appConfig: { banner_title: 'BLUB: Кейсы, Краш, Мины и Апгрейды', banner_text: 'Бесплатный кейс раз в сутки • Приз: Мишка 15 зв.', banner_color: '#18351f' },
       liveFeed: [],
       selectedCase: null,
       pendingCaseIndex: null,
@@ -1039,7 +1039,7 @@
       const g = getGift(item.giftId);
       try {
         await apiAction('sell_gift', { index, price: g.stars });
-        showToast(`Продано: ${g.name} (+${intStars(g.stars)} ⭐)`);
+        showToast(`Продано: ${g.name} (+${intStars(g.stars)} зв.)`);
       } catch (e) {}
     }
 
@@ -1048,7 +1048,7 @@
         <div class="case-card" onclick="openCaseModal('${c.id}')">
           <div class="case-art-wrap">${renderGiftArt(c.coverArt, 64)}</div>
           <div class="case-name">${c.name}</div>
-          <div class="case-price ${c.price === 0 ? 'free' : ''}">${c.price === 0 ? 'РАЗ В СУТКИ' : `${intStars(c.price)} ⭐`}</div>
+          <div class="case-price ${c.price === 0 ? 'free' : ''}">${c.price === 0 ? 'РАЗ В СУТКИ' : `${intStars(c.price)} зв.`}</div>
         </div>
       `).join('');
     }
@@ -1076,7 +1076,7 @@
         spinBtn.disabled = true;
         spinBtn.textContent = `Доступно через ~${hrs} ч.`;
       } else {
-        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} ⭐`;
+        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} зв.`;
       }
       buildRouletteStrip(c);
       document.getElementById('caseModal').classList.add('open');
@@ -1091,7 +1091,7 @@
       const items = [];
       for (let i = 0; i < 36; i++) items.push(getGift(c.drops[i % c.drops.length].giftId));
       if (winnerGiftId) items[28] = getGift(winnerGiftId);
-      track.innerHTML = items.map((g) => `<div class="roulette-item">${renderGiftArt(g.art, 42)}<div class="roulette-item-label">${g.name}</div><div class="roulette-item-val">${intStars(g.stars)} ⭐</div></div>`).join('');
+      track.innerHTML = items.map((g) => `<div class="roulette-item">${renderGiftArt(g.art, 42)}<div class="roulette-item-label">${g.name}</div><div class="roulette-item-val">${intStars(g.stars)} зв.</div></div>`).join('');
     }
 
     async function spinSelectedCase() {
@@ -1131,12 +1131,12 @@
 
         // The API has already charged the case and atomically stored the reward.
         if (isStarPrize) {
-          document.getElementById('caseResultSub').textContent = `Начислено на баланс: +${intStars(prize.stars)} ⭐`;
+          document.getElementById('caseResultSub').textContent = `Начислено на баланс: +${intStars(prize.stars)} зв.`;
           document.getElementById('caseResultActions').style.display = 'none';
         } else {
           document.getElementById('caseResultSub').textContent = 'NFT-подарок сохранён в инвентаре';
           document.getElementById('caseResultActions').style.display = 'flex';
-          document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} ⭐`;
+          document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} зв.`;
         }
 
         document.getElementById('caseResultBox').style.display = 'block';
@@ -1454,14 +1454,14 @@
       try {
         const r = await apiAction('promo', { code });
         document.getElementById('promoInput').value = '';
-        showToast(`+${r.credited} ⭐`);
+        showToast(`+${r.credited} зв.`);
       } catch (e) {}
     }
 
     async function claimBonus(type) {
       try {
         const r = await apiAction('claim_bonus', { type });
-        if (r.credited > 0) showToast(`+${r.credited} ⭐`);
+        if (r.credited > 0) showToast(`+${r.credited} зв.`);
         else showToast('Бонус пуст');
       } catch (e) {}
     }
@@ -1511,12 +1511,12 @@
     function syncAdmStarsFromSlider() {
       const v = intStars(document.getElementById('admStarsSlider').value);
       document.getElementById('admStarsInput').value = v;
-      document.getElementById('admStarsPreview').textContent = `${v} ⭐`;
+      document.getElementById('admStarsPreview').textContent = `${v} зв.`;
     }
     function syncAdmStarsFromInput() {
       const v = intStars(document.getElementById('admStarsInput').value);
       document.getElementById('admStarsSlider').value = Math.min(5000, Math.max(1, v));
-      document.getElementById('admStarsPreview').textContent = `${v} ⭐`;
+      document.getElementById('admStarsPreview').textContent = `${v} зв.`;
     }
     function syncAdmLuckFromSlider() {
       const v = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckSlider').value || 0))));
@@ -1575,7 +1575,7 @@
               <div style="font-size:11px;color:var(--green-light);">@${p.username || '—'} • ID: ${p.tg_id}</div>
             </div>
           </div>
-          <div style="font-size:13px;font-weight:900;color:var(--green-lime);">${intStars(p.balance_stars)} ⭐</div>
+          <div style="font-size:13px;font-weight:900;color:var(--green-lime);">${intStars(p.balance_stars)} зв.</div>
         </div>`;
       }).join('');
     }
@@ -1590,7 +1590,7 @@
       document.getElementById('admDetailNick').textContent = `НИК: ${p.first_name || 'Игрок'}`;
       document.getElementById('admDetailUser').textContent = `ЮЗЕР: @${p.username || '—'}`;
       document.getElementById('admDetailId').textContent = `АЙДИ ТГ: ${p.tg_id}`;
-      document.getElementById('admDetailBalance').textContent = `БАЛАНС: ${intStars(p.balance_stars)} ⭐`;
+      document.getElementById('admDetailBalance').textContent = `БАЛАНС: ${intStars(p.balance_stars)} зв.`;
       document.getElementById('admDetailActivity').textContent = `ИГРАЕТ СЕЙЧАС: ${p.active_mode || 'В сети'} • УДАЧА: ${Number(p.luck_offset || 0) > 0 ? `+${p.luck_offset}` : (p.luck_offset || 0)}%`;
       const gifts = Array.isArray(p.inventory) ? p.inventory : [];
       document.getElementById('admDetailGifts').textContent = gifts.length ? gifts.map((it) => getGift(it.giftId).name).join(', ') : 'Нет выбитых NFT подарков';
