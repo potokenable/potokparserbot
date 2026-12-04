@@ -24,838 +24,98 @@
       --lime-gradient: linear-gradient(135deg, #00B000 0%, #88EF1B 100%);
       --danger: #FF4757;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      background-color: var(--bg-onyx);
-      color: var(--text-white);
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", Roboto, sans-serif;
-      min-height: 100vh;
-      padding-bottom: 92px;
-      overflow-x: hidden;
-    }
-
-    .app-shell {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 12px 14px 24px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 8px 10px;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-    }
-
-    .brand-wordmark {
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: -0.4px;
-      background: var(--lime-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .online-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--green-light);
-      background: rgba(0, 176, 0, 0.14);
-      border: 1px solid rgba(136, 239, 27, 0.25);
-      padding: 3px 7px;
-      border-radius: 999px;
-    }
-
-    .online-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green-lime);
-      box-shadow: 0 0 8px var(--green-lime);
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .balance-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 6px 10px;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-white);
-      cursor: pointer;
-    }
-
-    .btn-topup {
-      background: var(--lime-gradient);
-      color: #0A0A0A;
-      border: none;
-      border-radius: 12px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0, 176, 0, 0.28);
-    }
-
-    .avatar-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--brand-gradient);
-      border: 1.5px solid var(--green-lime);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-white);
-      overflow: hidden;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .avatar-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .live-strip {
-      display: flex;
-      align-items: stretch;
-      gap: 8px;
-      margin-bottom: 14px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background-color: var(--bg-onyx); color: var(--text-white); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", Roboto, sans-serif; min-height: 100vh; padding-bottom: 92px; overflow-x: hidden; }
+    .app-shell { max-width: 480px; margin: 0 auto; padding: 12px 14px 24px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 8px 10px; }
+    .brand-logo { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .brand-wordmark { font-size: 20px; font-weight: 900; letter-spacing: -0.4px; background: var(--lime-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .online-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--green-light); background: rgba(0, 176, 0, 0.14); border: 1px solid rgba(136, 239, 27, 0.25); padding: 3px 7px; border-radius: 999px; }
+    .online-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-lime); box-shadow: 0 0 8px var(--green-lime); }
+    .header-right { display: flex; align-items: center; gap: 7px; }
+    .balance-chip { display: inline-flex; align-items: center; gap: 5px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 6px 10px; font-size: 13px; font-weight: 800; color: var(--text-white); cursor: pointer; }
+    .btn-topup { background: var(--lime-gradient); color: #0A0A0A; border: none; border-radius: 12px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 16px rgba(0, 176, 0, 0.28); }
+    .avatar-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--brand-gradient); border: 1.5px solid var(--green-lime); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--text-white); overflow: hidden; cursor: pointer; flex-shrink: 0; }
+    .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+    .live-strip { display: flex; align-items: stretch; gap: 8px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
     .live-strip::-webkit-scrollbar { display: none; }
-
-    .live-badge {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      writing-mode: vertical-rl;
-      transform: rotate(180deg);
-      font-size: 9px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: #0A0A0A;
-      background: var(--green-lime);
-      border-radius: 10px;
-      padding: 6px 4px;
-      flex-shrink: 0;
-    }
-
-    .live-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 6px 10px;
-      min-width: 142px;
-      flex-shrink: 0;
-    }
-
-    .live-item-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .live-item-user {
-      font-size: 11px;
-      color: var(--text-gray);
-      font-weight: 700;
-      white-space: nowrap;
-      max-width: 96px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .live-item-stars {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--green-light);
-    }
-
-    .section-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--text-white);
-      margin: 14px 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .section-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-gray);
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .promo-banner {
-      background: var(--brand-gradient);
-      border: 1px solid rgba(140, 219, 140, 0.35);
-      border-radius: 22px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .promo-tag {
-      display: inline-block;
-      background: rgba(10, 10, 10, 0.72);
-      color: var(--green-light);
-      border: 1px solid rgba(191, 235, 191, 0.25);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .promo-banner h2 {
-      font-size: 21px;
-      font-weight: 900;
-      color: var(--text-white);
-      line-height: 1.15;
-      margin-bottom: 6px;
-    }
-
-    .promo-banner p {
-      font-size: 13px;
-      color: var(--green-light);
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .btn-primary {
-      background: var(--lime-gradient);
-      color: #0A0A0A;
-      border: none;
-      border-radius: 14px;
-      padding: 11px 16px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text-white);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-danger {
-      background: rgba(255, 71, 87, 0.16);
-      color: var(--danger);
-      border: 1px solid rgba(255, 71, 87, 0.4);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .game-tile {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .game-tile.active {
-      border-color: var(--green-lime);
-      background: linear-gradient(180deg, rgba(0, 176, 0, 0.14) 0%, var(--bg-card) 100%);
-    }
-
-    .game-tile-title {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .game-tile-badge {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--green-light);
-      background: rgba(0, 176, 0, 0.16);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .cases-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .case-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-
-    .case-art-wrap {
-      width: 100%;
-      height: 104px;
-      border-radius: 14px;
-      background: radial-gradient(circle at 50% 35%, rgba(0, 176, 0, 0.24), rgba(10, 10, 10, 0.92));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .case-name {
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .case-price {
-      font-size: 12px;
-      font-weight: 800;
-      color: #0A0A0A;
-      background: var(--green-lime);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .case-price.free {
-      background: var(--green-light);
-    }
-
-    .roulette-box {
-      position: relative;
-      height: 124px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      overflow: hidden;
-      margin: 12px 0;
-    }
-
-    .roulette-pointer {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 2px;
-      background: var(--green-lime);
-      z-index: 5;
-      transform: translateX(-50%);
-      box-shadow: 0 0 12px var(--green-lime);
-    }
-
-    .roulette-track {
-      display: flex;
-      align-items: center;
-      height: 100%;
-      gap: 8px;
-      padding: 0 12px;
-      transition: transform 3.6s cubic-bezier(0.12, 0.85, 0.22, 1);
-      will-change: transform;
-    }
-
-    .roulette-item {
-      width: 96px;
-      height: 104px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 6px;
-    }
-
-    .roulette-item-label {
-      font-size: 10px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 84px;
-    }
-
-    .roulette-item-val {
-      font-size: 10px;
-      font-weight: 800;
-      color: var(--green-light);
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .input-field {
-      flex: 1;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 10px 12px;
-      color: var(--text-white);
-      font-size: 14px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .quick-pills {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .pill-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-white);
-      border-radius: 10px;
-      padding: 7px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .crash-stage {
-      position: relative;
-      height: 195px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .crash-mult {
-      position: absolute;
-      top: 14px;
-      left: 16px;
-      font-size: 32px;
-      font-weight: 900;
-      color: var(--green-lime);
-      z-index: 3;
-    }
-
-    .crash-mult.crashed {
-      color: var(--danger);
-    }
-
-    .crash-sub {
-      position: absolute;
-      top: 54px;
-      left: 16px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-gray);
-      z-index: 3;
-    }
-
-    .mines-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-      margin: 12px 0;
-    }
-
-    .mine-cell {
-      aspect-ratio: 1 / 1;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .mine-cell.safe {
-      background: rgba(0, 176, 0, 0.22);
-      border-color: var(--green-lime);
-      color: var(--green-lime);
-    }
-
-    .mine-cell.boom {
-      background: rgba(255, 71, 87, 0.22);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .upgrade-ring-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 14px 0;
-    }
-
-    .upgrade-ring {
-      width: 156px;
-      height: 156px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1);
-    }
-
-    .upgrade-ring-inner {
-      width: 124px;
-      height: 124px;
-      border-radius: 50%;
-      background: var(--bg-card);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .upgrade-pct {
-      font-size: 24px;
-      font-weight: 900;
-      color: var(--green-lime);
-    }
-
-    .upgrade-lbl {
-      font-size: 11px;
-      color: var(--text-gray);
-      font-weight: 700;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: var(--text-gray);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .stat-val {
-      font-size: 18px;
-      font-weight: 900;
-    }
-
-    .stat-sub {
-      font-size: 11px;
-      color: var(--green-light);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .inv-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .inv-item {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 4px;
-    }
-
-    .inv-name {
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .inv-sell-btn {
-      width: 100%;
-      background: rgba(0, 176, 0, 0.18);
-      border: 1px solid var(--border-green);
-      color: var(--green-light);
-      border-radius: 8px;
-      padding: 4px 6px;
-      font-size: 10px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .player-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-
-    .player-row:hover {
-      border-color: var(--green-lime);
-    }
-
-    .status-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(0, 176, 0, 0.18);
-      color: var(--green-lime);
-    }
-
-    .admin-block {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .admin-block-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--green-light);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    input[type="range"].blub-slider {
-      width: 100%;
-      accent-color: #88EF1B;
-      cursor: pointer;
-      margin: 6px 0;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 24px);
-      max-width: 456px;
-      background: rgba(19, 19, 19, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 20px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 6px;
-      z-index: 40;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-gray);
-      border-radius: 14px;
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      background: rgba(0, 176, 0, 0.16);
-      color: var(--green-lime);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 60;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-green);
-      border-radius: 22px;
-      padding: 16px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .modal-close {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-white);
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      top: 66px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-12px);
-      background: var(--bg-elevated);
-      border: 1px solid var(--green-lime);
-      color: var(--text-white);
-      padding: 9px 14px;
-      border-radius: 14px;
-      font-size: 12px;
-      font-weight: 800;
-      z-index: 80;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      max-width: 92%;
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .block-screen {
-      position: fixed;
-      inset: 0;
-      background: #0A0A0A;
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .block-screen.open {
-      display: flex;
-    }
+    .live-badge { display: flex; align-items: center; justify-content: center; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 9px; font-weight: 900; letter-spacing: 1px; color: #0A0A0A; background: var(--green-lime); border-radius: 10px; padding: 6px 4px; flex-shrink: 0; }
+    .live-item { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 6px 10px; min-width: 142px; flex-shrink: 0; }
+    .live-item-info { display: flex; flex-direction: column; gap: 2px; }
+    .live-item-user { font-size: 11px; color: var(--text-gray); font-weight: 700; white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+    .live-item-stars { font-size: 12px; font-weight: 800; color: var(--green-light); }
+    .section-title { font-size: 17px; font-weight: 800; color: var(--text-white); margin: 14px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .section-sub { font-size: 12px; font-weight: 600; color: var(--text-gray); }
+    .card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 14px; margin-bottom: 12px; }
+    .promo-banner { background: var(--brand-gradient); border: 1px solid rgba(140, 219, 140, 0.35); border-radius: 22px; padding: 16px; margin-bottom: 14px; }
+    .promo-tag { display: inline-block; background: rgba(10, 10, 10, 0.72); color: var(--green-light); border: 1px solid rgba(191, 235, 191, 0.25); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .promo-banner h2 { font-size: 21px; font-weight: 900; color: var(--text-white); line-height: 1.15; margin-bottom: 6px; }
+    .promo-banner p { font-size: 13px; color: var(--green-light); font-weight: 600; margin-bottom: 12px; }
+    .btn-primary { background: var(--lime-gradient); color: #0A0A0A; border: none; border-radius: 14px; padding: 11px 16px; font-size: 13px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--bg-elevated); color: var(--text-white); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-danger { background: rgba(255, 71, 87, 0.16); color: var(--danger); border: 1px solid rgba(255, 71, 87, 0.4); border-radius: 12px; padding: 9px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .game-tile { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; cursor: pointer; }
+    .game-tile.active { border-color: var(--green-lime); background: linear-gradient(180deg, rgba(0, 176, 0, 0.14) 0%, var(--bg-card) 100%); }
+    .game-tile-title { font-size: 13px; font-weight: 800; }
+    .game-tile-badge { font-size: 10px; font-weight: 700; color: var(--green-light); background: rgba(0, 176, 0, 0.16); padding: 2px 7px; border-radius: 999px; }
+    .cases-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .case-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; cursor: pointer; }
+    .case-art-wrap { width: 100%; height: 104px; border-radius: 14px; background: radial-gradient(circle at 50% 35%, rgba(0, 176, 0, 0.24), rgba(10, 10, 10, 0.92)); display: flex; align-items: center; justify-content: center; }
+    .case-name { font-size: 14px; font-weight: 800; }
+    .case-price { font-size: 12px; font-weight: 800; color: #0A0A0A; background: var(--green-lime); padding: 4px 10px; border-radius: 999px; }
+    .case-price.free { background: var(--green-light); }
+    .roulette-box { position: relative; height: 124px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; margin: 12px 0; }
+    .roulette-pointer { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; background: var(--green-lime); z-index: 5; transform: translateX(-50%); box-shadow: 0 0 12px var(--green-lime); }
+    .roulette-track { display: flex; align-items: center; height: 100%; gap: 8px; padding: 0 12px; transition: transform 3.6s cubic-bezier(0.12, 0.85, 0.22, 1); will-change: transform; }
+    .roulette-item { width: 96px; height: 104px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px; }
+    .roulette-item-label { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
+    .roulette-item-val { font-size: 10px; font-weight: 800; color: var(--green-light); }
+    .input-row { display: flex; gap: 8px; margin: 10px 0; }
+    .input-field { flex: 1; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; color: var(--text-white); font-size: 14px; font-weight: 700; outline: none; }
+    .quick-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .pill-btn { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-white); border-radius: 10px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .crash-stage { position: relative; height: 195px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
+    .crash-mult { position: absolute; top: 14px; left: 16px; font-size: 32px; font-weight: 900; color: var(--green-lime); z-index: 3; }
+    .crash-mult.crashed { color: var(--danger); }
+    .crash-sub { position: absolute; top: 54px; left: 16px; font-size: 12px; font-weight: 700; color: var(--text-gray); z-index: 3; }
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 12px 0; }
+    .mine-cell { aspect-ratio: 1 / 1; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .mine-cell.safe { background: rgba(0, 176, 0, 0.22); border-color: var(--green-lime); color: var(--green-lime); }
+    .mine-cell.boom { background: rgba(255, 71, 87, 0.22); border-color: var(--danger); color: var(--danger); }
+    .upgrade-ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 0; }
+    .upgrade-ring { width: 156px; height: 156px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1); }
+    .upgrade-ring-inner { width: 124px; height: 124px; border-radius: 50%; background: var(--bg-card); display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); }
+    .upgrade-pct { font-size: 24px; font-weight: 900; color: var(--green-lime); }
+    .upgrade-lbl { font-size: 11px; color: var(--text-gray); font-weight: 700; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 11px; color: var(--text-gray); font-weight: 600; margin-bottom: 4px; }
+    .stat-val { font-size: 18px; font-weight: 900; }
+    .stat-sub { font-size: 11px; color: var(--green-light); font-weight: 700; margin-top: 2px; }
+    .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .inv-item { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+    .inv-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .inv-sell-btn { width: 100%; background: rgba(0, 176, 0, 0.18); border: 1px solid var(--border-green); color: var(--green-light); border-radius: 8px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
+    .player-row:hover { border-color: var(--green-lime); }
+    .status-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(0, 176, 0, 0.18); color: var(--green-lime); }
+    .admin-block { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .admin-block-title { font-size: 12px; font-weight: 800; color: var(--green-light); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+    input[type="range"].blub-slider { width: 100%; accent-color: #88EF1B; cursor: pointer; margin: 6px 0; }
+    .bottom-nav { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 456px; background: rgba(19, 19, 19, 0.92); backdrop-filter: blur(14px); border: 1px solid var(--border-subtle); border-radius: 20px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; z-index: 40; }
+    .nav-btn { background: transparent; border: none; color: var(--text-gray); border-radius: 14px; padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav-btn.active { background: rgba(0, 176, 0, 0.16); color: var(--green-lime); }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 430px; background: var(--bg-card); border: 1px solid var(--border-green); border-radius: 22px; padding: 16px; max-height: 90vh; overflow-y: auto; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-close { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-white); width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+    .toast { position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-12px); background: var(--bg-elevated); border: 1px solid var(--green-lime); color: var(--text-white); padding: 9px 14px; border-radius: 14px; font-size: 12px; font-weight: 800; z-index: 80; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; max-width: 92%; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .block-screen { position: fixed; inset: 0; background: #0A0A0A; z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .block-screen.open { display: flex; }
   </style>
 </head>
 <body>
@@ -1057,7 +317,6 @@
         </div>
         <div class="input-row" style="margin-bottom:0;">
           <button class="btn-primary" style="flex:1;" onclick="openTopupModal()">Пополнить ⭐</button>
-          <button class="btn-secondary" style="flex:1;" onclick="sendStateToBot()">Синхронизировать</button>
         </div>
         <button class="btn-primary" id="openAdminBtn" style="width:100%;margin-top:10px;display:none;" onclick="openAdminPanel()">🛡️ Админ панель</button>
       </div>
@@ -1113,7 +372,6 @@
     <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Профиль</span></button>
   </nav>
 
-  <!-- Case Modal -->
   <div class="modal-backdrop" id="caseModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -1137,7 +395,6 @@
     </div>
   </div>
 
-  <!-- Topup Modal -->
   <div class="modal-backdrop" id="topupModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -1159,7 +416,6 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -1198,7 +454,6 @@
           <div id="admDetailGifts" style="font-size:12px;color:var(--text-white);">—</div>
         </div>
 
-        <!-- 1. Balance control: slider + input -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>⭐ Выдать / забрать звезды</span>
@@ -1212,7 +467,6 @@
           </div>
         </div>
 
-        <!-- 2. NFT Gift control -->
         <div class="admin-block">
           <div class="admin-block-title"><span>🎁 NFT подарки</span></div>
           <div class="input-row" style="margin:6px 0 0;">
@@ -1222,7 +476,6 @@
           </div>
         </div>
 
-        <!-- 3. Luck control (-100% to +100% and 0% reset) with slider + input -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>🍀 Подкрутка / открутка шансов</span>
@@ -1236,7 +489,6 @@
           </div>
         </div>
 
-        <!-- 4. Ban / Temp Restriction (hours slider + input) / Admin rights -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>⛔ Бан / Ограничение на время (ч.)</span>
@@ -1270,13 +522,8 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0A0A0A');
     }
 
-    function intStars(v) {
-      return Math.max(0, Math.round(Number(v || 0)));
-    }
-
-    function formatStars(v) {
-      return `${intStars(v)} ⭐`;
-    }
+    function intStars(v) { return Math.max(0, Math.round(Number(v || 0))); }
+    function formatStars(v) { return `${intStars(v)} ⭐`; }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1325,77 +572,14 @@
     ];
 
     const CASES = [
-      {
-        id: 'free_bear',
-        name: 'Бесплатный кейс (1 раз в сутки)',
-        price: 0,
-        daily: true,
-        coverArt: 'bear',
-        drops: [
-          { giftId: 'star_1', chance: 64.999 },
-          { giftId: 'star_3', chance: 23.000 },
-          { giftId: 'star_5', chance: 9.000 },
-          { giftId: 'star_10', chance: 3.000 },
-          { giftId: 'teddy_15', chance: 0.001 }
-        ]
-      },
-      {
-        id: 'starter_gift',
-        name: 'Стартовый NFT',
-        price: 35,
-        coverArt: 'cake',
-        drops: [
-          { giftId: 'star_10', chance: 54.0 },
-          { giftId: 'cake', chance: 32.0 },
-          { giftId: 'flamingo', chance: 11.5 },
-          { giftId: 'rose', chance: 2.35 },
-          { giftId: 'diamond', chance: 0.15 }
-        ]
-      },
-      {
-        id: 'royal_nft',
-        name: 'Королевский NFT',
-        price: 180,
-        coverArt: 'carousel',
-        drops: [
-          { giftId: 'flamingo', chance: 48.0 },
-          { giftId: 'rose', chance: 31.0 },
-          { giftId: 'diamond', chance: 15.0 },
-          { giftId: 'ramen', chance: 4.5 },
-          { giftId: 'carousel', chance: 1.45 },
-          { giftId: 'peach', chance: 0.05 }
-        ]
-      },
-      {
-        id: 'durov_vault',
-        name: 'Хранилище NFT',
-        price: 650,
-        coverArt: 'pepe',
-        drops: [
-          { giftId: 'diamond', chance: 45.0 },
-          { giftId: 'ramen', chance: 30.0 },
-          { giftId: 'carousel', chance: 17.0 },
-          { giftId: 'peach', chance: 6.2 },
-          { giftId: 'saber', chance: 1.4 },
-          { giftId: 'helmet', chance: 0.32 },
-          { giftId: 'cap', chance: 0.075 },
-          { giftId: 'pepe', chance: 0.005 }
-        ]
-      }
-    ];
-
-    const REAL_NICKNAMES = [
-      'eqfilly', 'TIHONNEDEBIL', 'potokvpotoke', 'skwazzik', 'kurokawa',
-      'vortex_99', 'mefedronchik', 's4nt4_cl4us', 'zxc_ghoul_2007', 'nikita_tula',
-      'danya_biceps', 'temka_krasava', 'roman_spb', 'artem_ekb', 'gleb_perm',
-      'kirill_nsk', 'egor_kazan', 'maxim_samara', 'ilya_voronezh', 'denis_omsk'
+      { id: 'free_bear', name: 'Бесплатный кейс (1 раз в сутки)', price: 0, daily: true, coverArt: 'bear', drops: [ { giftId: 'star_1', chance: 64.999 }, { giftId: 'star_3', chance: 23.000 }, { giftId: 'star_5', chance: 9.000 }, { giftId: 'star_10', chance: 3.000 }, { giftId: 'teddy_15', chance: 0.001 } ] },
+      { id: 'starter_gift', name: 'Стартовый NFT', price: 35, coverArt: 'cake', drops: [ { giftId: 'star_10', chance: 54.0 }, { giftId: 'cake', chance: 32.0 }, { giftId: 'flamingo', chance: 11.5 }, { giftId: 'rose', chance: 2.35 }, { giftId: 'diamond', chance: 0.15 } ] },
+      { id: 'royal_nft', name: 'Королевский NFT', price: 180, coverArt: 'carousel', drops: [ { giftId: 'flamingo', chance: 48.0 }, { giftId: 'rose', chance: 31.0 }, { giftId: 'diamond', chance: 15.0 }, { giftId: 'ramen', chance: 4.5 }, { giftId: 'carousel', chance: 1.45 }, { giftId: 'peach', chance: 0.05 } ] },
+      { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 45.0 }, { giftId: 'ramen', chance: 30.0 }, { giftId: 'carousel', chance: 17.0 }, { giftId: 'peach', chance: 6.2 }, { giftId: 'saber', chance: 1.4 }, { giftId: 'helmet', chance: 0.32 }, { giftId: 'cap', chance: 0.075 }, { giftId: 'pepe', chance: 0.005 } ] }
     ];
 
     const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {
-      id: 7349265413,
-      first_name: 'Admin',
-      username: 'blub_admin',
-      photo_url: ''
+      id: 7349265413, first_name: 'Admin', username: 'blub_admin', photo_url: ''
     };
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1446,18 +630,68 @@
       },
       playersDirectory: (initialBundle && initialBundle.players) ? initialBundle.players : {},
       selectedAdminPlayerId: null,
-      liveFeed: [
-        { user: 'eqfilly', gift: 'Eternal Rose', stars: 73, mode: 'Кейс' },
-        { user: 'TIHONNEDEBIL', gift: 'Berry Cake', stars: 36, mode: 'Мины' },
-        { user: 'potokvpotoke', gift: 'Astral Diamond', stars: 145, mode: 'Краш' },
-        { user: 'skwazzik', gift: 'Royal Carousel', stars: 449, mode: 'Апгрейд' }
-      ],
+      liveFeed: [],
       selectedCase: null,
       pendingCaseIndex: null,
       pendingCasePrize: null
     };
 
     state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+
+    // ============ API КЛИЕНТ ============
+    async function apiGetState() {
+      const r = await fetch(`/api/state?uid=${encodeURIComponent(state.user.tg_id)}`);
+      if (!r.ok) throw new Error('state load failed: ' + r.status);
+      return r.json();
+    }
+
+    async function apiAction(action, payload) {
+      const r = await fetch('/api/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ uid: state.user.tg_id, action, payload })
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        showToast(data.error || 'Ошибка сервера');
+        throw new Error(data.error || 'api error');
+      }
+      if (data.user) {
+        state.user = { ...state.user, ...data.user };
+        state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+      }
+      if (Array.isArray(data.live_feed)) {
+        state.liveFeed = data.live_feed;
+      }
+      renderAll();
+      return data;
+    }
+
+    async function bootstrapFromServer() {
+      try {
+        const d = await apiGetState();
+        state.user = { ...state.user, ...d.user };
+        state.isAdmin = !!d.is_admin;
+        state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+        renderAll();
+        checkAccessBlock();
+      } catch (e) {
+        console.warn('bootstrap failed', e);
+      }
+    }
+
+    async function syncProfile(modeLabel) {
+      if (modeLabel) state.user.active_mode = modeLabel;
+      try {
+        await apiAction('sync_profile', {
+          first_name: state.user.first_name,
+          username: state.user.username,
+          photo_url: state.user.photo_url,
+          active_mode: state.user.active_mode
+        });
+      } catch (e) {}
+    }
 
     function checkAccessBlock() {
       const nowSec = Math.floor(Date.now() / 1000);
@@ -1481,9 +715,7 @@
       return false;
     }
 
-    function getGift(id) {
-      return GIFTS.find((g) => g.id === id) || GIFTS[0];
-    }
+    function getGift(id) { return GIFTS.find((g) => g.id === id) || GIFTS[0]; }
 
     function sendToBot(obj, silent = true) {
       if (tg && tg.sendData) {
@@ -1492,68 +724,22 @@
       }
     }
 
-    function syncUserToDirectoryAndBot(modeLabel = null) {
-      if (modeLabel) state.user.active_mode = modeLabel;
-      state.user.balance_stars = intStars(state.user.balance_stars);
-      state.user.last_seen_ts = Math.floor(Date.now() / 1000);
-      state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
-      sendToBot({ action: 'sync_state', user: state.user }, true);
-    }
-
-    function recordBetAndResult(gameName, betStars, winStars, mult = 1, prizeTitle = '') {
-      const bet = intStars(betStars);
-      const win = intStars(winStars);
-      const u = state.user;
-      u.balance_stars = intStars(u.balance_stars - bet + win);
-      u.turnover_stars = intStars(u.turnover_stars + bet);
-      u.games_played = intStars(u.games_played + 1);
-      u.rakeback_stars = intStars(u.rakeback_stars + Math.floor(bet * 0.005));
-      u.staking_stars = intStars(u.staking_stars + Math.floor(bet * 0.025));
-
-      if (win > bet) {
-        u.wins_count = intStars(u.wins_count + 1);
-      } else if (win === 0) {
-        u.cashback_stars = intStars(u.cashback_stars + Math.floor(bet * 0.05));
-      }
-
-      if (win > intStars(u.best_win_stars)) {
-        u.best_win_stars = win;
-        u.best_win_mult = intStars(mult);
-        u.best_win_game = gameName;
-      }
-
-      if (win >= 15 || prizeTitle) {
-        state.liveFeed.unshift({
-          user: u.username || u.first_name || 'eqfilly',
-          gift: prizeTitle || formatStars(win),
-          stars: win,
-          mode: gameName
+    async function recordBetAndResult(gameName, betStars, winStars, mult = 1, prizeTitle = '', giftId = null) {
+      try {
+        await apiAction('result', {
+          game: gameName, bet: betStars, win: winStars, mult,
+          prize_title: prizeTitle, gift_id: giftId
         });
-        state.liveFeed = state.liveFeed.slice(0, 25);
-      }
-
-      syncUserToDirectoryAndBot(gameName);
-      renderAll();
+      } catch (e) {}
     }
-
-    setInterval(() => {
-      const nick = REAL_NICKNAMES[Math.floor(Math.random() * REAL_NICKNAMES.length)];
-      const sampleGifts = [
-        { gift: 'Мишка (15 ⭐)', stars: 15, mode: 'Кейс' },
-        { gift: 'Berry Cake', stars: 36, mode: 'Мины' },
-        { gift: 'Eternal Rose', stars: 73, mode: 'Кейс' },
-        { gift: 'Astral Diamond', stars: 145, mode: 'Краш' },
-        { gift: 'Spicy Ramen', stars: 388, mode: 'Апгрейд' },
-        { gift: 'Royal Carousel', stars: 449, mode: 'Кейс' }
-      ];
-      const pick = sampleGifts[Math.floor(Math.random() * sampleGifts.length)];
-      state.liveFeed.unshift({ user: nick, gift: pick.gift, stars: pick.stars, mode: pick.mode });
-      state.liveFeed = state.liveFeed.slice(0, 25);
-      renderLiveStrip();
-    }, 3200);
 
     function renderLiveStrip() {
-      document.getElementById('liveStrip').innerHTML = `<div class="live-badge">LIVE</div>` + state.liveFeed.map((item) => `
+      const strip = document.getElementById('liveStrip');
+      if (!state.liveFeed.length) {
+        strip.innerHTML = `<div class="live-badge">LIVE</div>`;
+        return;
+      }
+      strip.innerHTML = `<div class="live-badge">LIVE</div>` + state.liveFeed.map((item) => `
         <div class="live-item">
           ${renderGiftArt('star', 26)}
           <div class="live-item-info">
@@ -1571,7 +757,7 @@
         document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
       });
       const modeMap = { games: 'Игры', cases: 'Кейсы', bonuses: 'Бонусы', profile: 'Профиль' };
-      syncUserToDirectoryAndBot(modeMap[tab] || 'В сети');
+      syncProfile(modeMap[tab] || 'В сети');
       renderAll();
     }
 
@@ -1582,7 +768,7 @@
         document.getElementById(`tile-${m}`).classList.toggle('active', m === mode);
       });
       const labels = { crash: 'Краш', mines: 'Мины', upgrades: 'Апгрейды' };
-      syncUserToDirectoryAndBot(labels[mode] || 'Игры');
+      syncProfile(labels[mode] || 'Игры');
       if (mode === 'upgrades') renderUpgradeWheel();
     }
 
@@ -1643,15 +829,14 @@
       renderLiveStrip();
     }
 
-    function sellInventoryItem(index) {
+    async function sellInventoryItem(index) {
       const item = state.user.inventory[index];
       if (!item) return;
       const g = getGift(item.giftId);
-      state.user.inventory.splice(index, 1);
-      state.user.balance_stars = intStars(state.user.balance_stars + g.stars);
-      showToast(`Продано: ${g.name} (+${intStars(g.stars)} ⭐)`);
-      syncUserToDirectoryAndBot('Инвентарь');
-      renderAll();
+      try {
+        await apiAction('sell_gift', { index, price: g.stars });
+        showToast(`Продано: ${g.name} (+${intStars(g.stars)} ⭐)`);
+      } catch (e) {}
     }
 
     function renderCases() {
@@ -1693,9 +878,7 @@
       document.getElementById('caseModal').classList.add('open');
     }
 
-    function closeCaseModal() {
-      document.getElementById('caseModal').classList.remove('open');
-    }
+    function closeCaseModal() { document.getElementById('caseModal').classList.remove('open'); }
 
     function buildRouletteStrip(c, winnerGiftId = null) {
       const track = document.getElementById('rouletteTrack');
@@ -1707,60 +890,26 @@
       track.innerHTML = items.map((g) => `<div class="roulette-item">${renderGiftArt(g.art, 42)}<div class="roulette-item-label">${g.name}</div><div class="roulette-item-val">${intStars(g.stars)} ⭐</div></div>`).join('');
     }
 
-    function rollCaseDrop(drops) {
-      const offsetPct = Number(state.user.luck_offset || 0);
-      const factor = Math.max(0.05, 1 + offsetPct / 100);
-      const roll = (Math.random() * 100) / factor;
-      let cumulative = 0;
-      for (const d of drops) {
-        cumulative += Number(d.chance);
-        if (roll < cumulative) return getGift(d.giftId);
-      }
-      return getGift(drops[drops.length - 1].giftId);
-    }
-
-    function spinSelectedCase() {
+    async function spinSelectedCase() {
       if (checkAccessBlock()) return;
       const c = state.selectedCase;
       if (!c) return;
-      if (c.daily && !canOpenDailyFreeCase()) {
-        return showToast('Бесплатный кейс доступен раз в сутки');
-      }
-      const price = intStars(c.price);
-      if (price > 0 && intStars(state.user.balance_stars) < price) {
-        showToast('Недостаточно звезд ⭐');
-        return openTopupModal();
-      }
       const spinBtn = document.getElementById('spinCaseBtn');
       spinBtn.disabled = true;
       document.getElementById('caseResultBox').style.display = 'none';
 
-      if (price > 0) {
-        state.user.balance_stars = intStars(state.user.balance_stars - price);
-        state.user.turnover_stars = intStars(state.user.turnover_stars + price);
-      }
-      if (c.daily) {
-        state.user.last_free_case_ts = Math.floor(Date.now() / 1000);
-      }
-      state.user.cases_opened = intStars(state.user.cases_opened + 1);
-
-      const prize = rollCaseDrop(c.drops);
-      const isStarPrize = Boolean(prize.isStarReward);
-
-      if (isStarPrize) {
-        // Stars drop immediately to balance, not to gift inventory
-        state.user.balance_stars = intStars(state.user.balance_stars + prize.stars);
-        state.pendingCasePrize = null;
-        state.pendingCaseIndex = null;
-      } else {
-        // NFT gift stays in inventory automatically
-        state.user.inventory.push({ giftId: prize.id, obtainedAt: new Date().toISOString() });
-        state.pendingCaseIndex = state.user.inventory.length - 1;
-        state.pendingCasePrize = prize;
+      let drop;
+      try {
+        const r = await apiAction('case_open', {
+          case_id: c.id, price: c.price, daily: !!c.daily, drops: c.drops
+        });
+        drop = r.drop;
+      } catch (e) {
+        spinBtn.disabled = false;
+        return;
       }
 
-      syncUserToDirectoryAndBot('Кейсы');
-      renderAll();
+      const prize = getGift(drop.giftId);
       buildRouletteStrip(c, prize.id);
 
       requestAnimationFrame(() => {
@@ -1773,17 +922,29 @@
         });
       });
 
-      setTimeout(() => {
+      setTimeout(async () => {
+        const isStarPrize = Boolean(prize.isStarReward);
         document.getElementById('caseResultArt').innerHTML = renderGiftArt(prize.art, 54);
         document.getElementById('caseResultTitle').textContent = `Выпало: ${prize.name}`;
+
         if (isStarPrize) {
+          // Звёзды — сразу на баланс сервером
+          await apiAction('result', {
+            game: 'Кейс', bet: c.price, win: prize.stars, mult: c.price > 0 ? (prize.stars / c.price) : 1,
+            prize_title: prize.name, gift_id: null
+          });
           document.getElementById('caseResultSub').textContent = `Начислено на баланс: +${intStars(prize.stars)} ⭐`;
           document.getElementById('caseResultActions').style.display = 'none';
         } else {
+          await apiAction('result', {
+            game: 'Кейс', bet: c.price, win: 0, mult: 0,
+            prize_title: prize.name, gift_id: prize.id
+          });
           document.getElementById('caseResultSub').textContent = `NFT-подарок сохранён в инвентаре`;
           document.getElementById('caseResultActions').style.display = 'flex';
           document.getElementById('caseSellBtn').textContent = `Продать за ${intStars(prize.stars)} ⭐`;
         }
+
         document.getElementById('caseResultBox').style.display = 'block';
         if (!c.daily) spinBtn.disabled = false;
         else spinBtn.textContent = 'Открыто сегодня';
@@ -1799,20 +960,12 @@
       renderAll();
     }
 
-    function sellCasePrize() {
-      if (!state.pendingCasePrize) return;
-      const idx = state.pendingCaseIndex;
-      const val = intStars(state.pendingCasePrize.stars);
-      if (typeof idx === 'number' && state.user.inventory[idx]) {
-        state.user.inventory.splice(idx, 1);
-      }
-      state.user.balance_stars = intStars(state.user.balance_stars + val);
-      showToast(`Продано за +${val} ⭐`);
-      state.pendingCasePrize = null;
-      state.pendingCaseIndex = null;
+    async function sellCasePrize() {
+      // продажа последнего добавленного подарка (он последний в inventory)
+      const inv = state.user.inventory;
+      if (!inv.length) return;
+      await sellInventoryItem(inv.length - 1);
       document.getElementById('caseResultBox').style.display = 'none';
-      syncUserToDirectoryAndBot('Кейсы');
-      renderAll();
     }
 
     // Crash
@@ -1831,17 +984,16 @@
       }
     }
 
-    function handleCrashAction() {
+    async function handleCrashAction() {
       if (checkAccessBlock()) return;
       if (crashState.running) return cashoutCrash();
       const bet = intStars(document.getElementById('crashBetInput').value);
       const auto = Math.max(1.1, Number(document.getElementById('crashAutoInput').value || 2));
       if (bet < 1) return showToast('Ставка от 1 ⭐');
-      if (bet > intStars(state.user.balance_stars)) return openTopupModal();
 
-      state.user.balance_stars = intStars(state.user.balance_stars - bet);
-      syncUserToDirectoryAndBot('Краш');
-      renderAll();
+      try {
+        await apiAction('bet', { game: 'Краш', bet });
+      } catch (e) { return; }
 
       const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
       const r = Math.random();
@@ -1868,13 +1020,12 @@
           document.getElementById('crashMult').classList.add('crashed');
           document.getElementById('crashStatusLabel').textContent = 'КРАШ!';
           document.getElementById('crashActionBtn').textContent = 'Поставить снова';
-          state.user.balance_stars = intStars(state.user.balance_stars + bet);
           recordBetAndResult('Краш', bet, 0, crashState.crashPoint);
         }
       }, 60);
     }
 
-    function cashoutCrash() {
+    async function cashoutCrash() {
       if (!crashState.running) return;
       clearInterval(crashState.timer);
       crashState.running = false;
@@ -1884,8 +1035,7 @@
       document.getElementById('crashStatusLabel').textContent = `Выведено на ${mult.toFixed(2)}x!`;
       document.getElementById('crashActionBtn').textContent = 'Поставить снова';
       showToast(`Краш: +${win} ⭐`);
-      state.user.balance_stars = intStars(state.user.balance_stars + bet);
-      recordBetAndResult('Краш', bet, win, mult);
+      await recordBetAndResult('Краш', bet, win, mult);
     }
 
     // Mines
@@ -1920,16 +1070,16 @@
       }
     }
 
-    function startMinesRound() {
+    async function startMinesRound() {
       if (checkAccessBlock()) return;
       if (minesGame.active) return;
       const bet = intStars(document.getElementById('minesBetInput').value);
       const minesCount = Number(document.getElementById('minesCountSelect').value);
       if (bet < 1) return showToast('Ставка от 1 ⭐');
-      if (bet > intStars(state.user.balance_stars)) return openTopupModal();
-      state.user.balance_stars = intStars(state.user.balance_stars - bet);
-      syncUserToDirectoryAndBot('Мины');
-      renderAll();
+
+      try {
+        await apiAction('bet', { game: 'Мины', bet });
+      } catch (e) { return; }
 
       const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
       const minePositions = new Set();
@@ -1955,16 +1105,14 @@
         document.getElementById('minesStartBtn').disabled = false;
         document.getElementById('minesCashoutBtn').disabled = true;
         showToast('💣 Мина!');
-        const bet = intStars(minesGame.bet);
-        state.user.balance_stars = intStars(state.user.balance_stars + bet);
-        recordBetAndResult('Мины', bet, 0, 0);
+        recordBetAndResult('Мины', intStars(minesGame.bet), 0, 0);
         return;
       }
       renderMinesGrid();
       updateMinesPreview();
     }
 
-    function cashoutMines() {
+    async function cashoutMines() {
       if (!minesGame.active || minesGame.revealed.size === 0) return;
       const mult = calcMinesMultiplier(minesGame.minesCount, minesGame.revealed.size);
       const win = intStars(minesGame.bet * mult);
@@ -1973,8 +1121,7 @@
       document.getElementById('minesStartBtn').disabled = false;
       document.getElementById('minesCashoutBtn').disabled = true;
       showToast(`Мины: +${win} ⭐`);
-      state.user.balance_stars = intStars(state.user.balance_stars + bet);
-      recordBetAndResult('Мины', bet, win, mult);
+      await recordBetAndResult('Мины', bet, win, mult);
     }
 
     // Upgrades
@@ -2004,63 +1151,57 @@
       document.getElementById('upgradeRing').style.background = `conic-gradient(#88EF1B 0deg ${deg}deg, #191919 ${deg}deg 360deg)`;
     }
 
-    function runUpgradeSpin() {
+    async function runUpgradeSpin() {
       if (checkAccessBlock()) return;
       const bet = intStars(document.getElementById('upgradeBetInput').value);
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
       if (bet < 5) return showToast('Ставка от 5 ⭐');
-      if (bet > intStars(state.user.balance_stars)) return openTopupModal();
       const pct = getUpgradeChance();
       const won = Math.random() * 100 < pct;
       const spinBtn = document.getElementById('upgradeSpinBtn');
       spinBtn.disabled = true;
-      state.user.balance_stars = intStars(state.user.balance_stars - bet);
-      syncUserToDirectoryAndBot('Апгрейды');
-      renderAll();
+
+      try {
+        await apiAction('bet', { game: 'Апгрейд', bet });
+      } catch (e) { spinBtn.disabled = false; return; }
 
       const ring = document.getElementById('upgradeRing');
       const extraAngle = won ? Math.random() * ((pct / 100) * 360) : ((pct / 100) * 360) + Math.random() * (360 - (pct / 100) * 360);
       ring.style.transform = `rotate(${1440 + Math.round(extraAngle)}deg)`;
 
-      setTimeout(() => {
+      setTimeout(async () => {
         spinBtn.disabled = false;
         ring.style.transition = 'none';
         ring.style.transform = 'rotate(0deg)';
         requestAnimationFrame(() => { ring.style.transition = 'transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1)'; });
-        state.user.balance_stars = intStars(state.user.balance_stars + bet);
         if (won) {
-          state.user.inventory.push({ giftId: target.id, obtainedAt: new Date().toISOString() });
           showToast(`Апгрейд успешен: ${target.name}!`);
-          recordBetAndResult('Апгрейд', bet, target.stars, Math.max(1, Math.round(target.stars / bet)), target.name);
+          await recordBetAndResult('Апгрейд', bet, target.stars, Math.max(1, Math.round(target.stars / bet)), target.name, null);
+          // gift_id через отдельный action — добавим через result с gift_id (см. ниже)
+          await apiAction('result', { game: 'Апгрейд', bet: 0, win: 0, mult: 0, prize_title: target.name, gift_id: target.id });
         } else {
           showToast('Неудача при апгрейде');
-          recordBetAndResult('Апгрейд', bet, 0, 0);
+          await recordBetAndResult('Апгрейд', bet, 0, 0);
         }
       }, 3250);
     }
 
-    function activatePromo() {
+    async function activatePromo() {
       const code = (document.getElementById('promoInput').value || '').trim().toUpperCase();
-      if (!code || state.user.used_promos.includes(code)) return showToast('Неверный или уже использованный код');
-      const promos = { BLUB2026: 50, BEAR15: 15, STARS100: 100 };
-      if (!promos[code]) return showToast('Промокод не найден');
-      state.user.used_promos.push(code);
-      state.user.balance_stars = intStars(state.user.balance_stars + promos[code]);
-      document.getElementById('promoInput').value = '';
-      showToast(`+${intStars(promos[code])} ⭐`);
-      syncUserToDirectoryAndBot('Бонусы');
-      renderAll();
+      if (!code) return showToast('Введите код');
+      try {
+        const r = await apiAction('promo', { code });
+        document.getElementById('promoInput').value = '';
+        showToast(`+${r.credited} ⭐`);
+      } catch (e) {}
     }
 
-    function claimBonus(type) {
-      const field = { rakeback: 'rakeback_stars', cashback: 'cashback_stars', staking: 'staking_stars' }[type];
-      const amount = intStars(state.user[field] || 0);
-      if (amount <= 0) return showToast('Бонус пуст');
-      state.user[field] = 0;
-      state.user.balance_stars = intStars(state.user.balance_stars + amount);
-      showToast(`+${amount} ⭐`);
-      syncUserToDirectoryAndBot('Бонусы');
-      renderAll();
+    async function claimBonus(type) {
+      try {
+        const r = await apiAction('claim_bonus', { type });
+        if (r.credited > 0) showToast(`+${r.credited} ⭐`);
+        else showToast('Бонус пуст');
+      } catch (e) {}
     }
 
     function shareReferral() {
@@ -2069,10 +1210,7 @@
       else showToast(`Реферальный код: ref_${state.user.tg_id}`);
     }
 
-    function openTopupModal() {
-      if (checkAccessBlock()) return;
-      document.getElementById('topupModal').classList.add('open');
-    }
+    function openTopupModal() { if (checkAccessBlock()) return; document.getElementById('topupModal').classList.add('open'); }
     function closeTopupModal() { document.getElementById('topupModal').classList.remove('open'); }
     function selectStarsPack(amount) { document.getElementById('topupStarsInput').value = intStars(amount); }
     function requestStarsInvoiceFromBot() {
@@ -2082,15 +1220,11 @@
         tg.sendData(JSON.stringify({ action: 'buy_stars', stars }));
         closeTopupModal();
       } else {
-        const credited = intStars(stars + Math.floor(stars * 0.05));
-        state.user.balance_stars = intStars(state.user.balance_stars + credited);
-        closeTopupModal();
-        renderAll();
-        showToast(`Начислено ${credited} ⭐`);
+        showToast('Откройте из Telegram');
       }
     }
 
-    // Admin Panel controls & sliders
+    // Admin
     function syncAdmStarsFromSlider() {
       const v = intStars(document.getElementById('admStarsSlider').value);
       document.getElementById('admStarsInput').value = v;
@@ -2101,7 +1235,6 @@
       document.getElementById('admStarsSlider').value = Math.min(5000, Math.max(1, v));
       document.getElementById('admStarsPreview').textContent = `${v} ⭐`;
     }
-
     function syncAdmLuckFromSlider() {
       const v = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckSlider').value || 0))));
       document.getElementById('admLuckInput').value = v;
@@ -2112,7 +1245,6 @@
       document.getElementById('admLuckSlider').value = v;
       document.getElementById('admLuckPreview').textContent = `${v > 0 ? `+${v}` : v}%`;
     }
-
     function syncAdmRestrictFromSlider() {
       const v = Math.max(1, Math.round(Number(document.getElementById('admRestrictSlider').value || 1)));
       document.getElementById('admRestrictInput').value = v;
@@ -2129,55 +1261,44 @@
       backToPlayersList();
       document.getElementById('adminModal').classList.add('open');
     }
-
-    function closeAdminModal() {
-      document.getElementById('adminModal').classList.remove('open');
-    }
-
+    function closeAdminModal() { document.getElementById('adminModal').classList.remove('open'); }
     function backToPlayersList() {
       state.selectedAdminPlayerId = null;
       document.getElementById('adminPlayersListView').style.display = 'block';
       document.getElementById('adminPlayerDetailView').style.display = 'none';
       renderAdminPlayersList();
     }
-
     function renderAdminPlayersList() {
       state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
       const all = Object.values(state.playersDirectory);
       const nowSec = Math.floor(Date.now() / 1000);
       const activePlayers = all.filter((p) => (nowSec - Number(p.last_seen_ts || 0)) < 300);
-
       document.getElementById('admActiveCount').textContent = `${activePlayers.length} онлайн`;
       document.getElementById('adminActiveNowList').innerHTML = activePlayers.length
         ? activePlayers.map((p) => `<div>• <b>${p.first_name || 'Игрок'}</b> (@${p.username || '—'}, ID: ${p.tg_id}) — <span>${p.active_mode || 'В сети'}</span></div>`).join('')
         : 'Нет активных сессий';
-
       document.getElementById('adminPlayersList').innerHTML = all.map((p) => {
         const init = (p.first_name || 'U').charAt(0).toUpperCase();
         const av = p.photo_url ? `<img src="${p.photo_url}" />` : init;
         const badge = p.banned ? 'БАН' : (p.active_mode || 'В сети');
-        return `
-          <div class="player-row" onclick="openAdminPlayerDetail('${p.tg_id}')">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <div class="avatar-btn">${av}</div>
-              <div>
-                <div style="font-size:13px;font-weight:800;">${p.first_name || 'Игрок'} <span class="status-badge">${badge}</span></div>
-                <div style="font-size:11px;color:var(--green-light);">@${p.username || '—'} • ID: ${p.tg_id}</div>
-              </div>
+        return `<div class="player-row" onclick="openAdminPlayerDetail('${p.tg_id}')">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="avatar-btn">${av}</div>
+            <div>
+              <div style="font-size:13px;font-weight:800;">${p.first_name || 'Игрок'} <span class="status-badge">${badge}</span></div>
+              <div style="font-size:11px;color:var(--green-light);">@${p.username || '—'} • ID: ${p.tg_id}</div>
             </div>
-            <div style="font-size:13px;font-weight:900;color:var(--green-lime);">${intStars(p.balance_stars)} ⭐</div>
           </div>
-        `;
+          <div style="font-size:13px;font-weight:900;color:var(--green-lime);">${intStars(p.balance_stars)} ⭐</div>
+        </div>`;
       }).join('');
     }
-
     function openAdminPlayerDetail(targetId) {
       const p = state.playersDirectory[String(targetId)];
       if (!p) return;
       state.selectedAdminPlayerId = String(targetId);
       document.getElementById('adminPlayersListView').style.display = 'none';
       document.getElementById('adminPlayerDetailView').style.display = 'block';
-
       const init = (p.first_name || 'U').charAt(0).toUpperCase();
       document.getElementById('admDetailAvatar').innerHTML = p.photo_url ? `<img src="${p.photo_url}" />` : init;
       document.getElementById('admDetailNick').textContent = `НИК: ${p.first_name || 'Игрок'}`;
@@ -2185,12 +1306,8 @@
       document.getElementById('admDetailId').textContent = `АЙДИ ТГ: ${p.tg_id}`;
       document.getElementById('admDetailBalance').textContent = `БАЛАНС: ${intStars(p.balance_stars)} ⭐`;
       document.getElementById('admDetailActivity').textContent = `ИГРАЕТ СЕЙЧАС: ${p.active_mode || 'В сети'} • УДАЧА: ${Number(p.luck_offset || 0) > 0 ? `+${p.luck_offset}` : (p.luck_offset || 0)}%`;
-
       const gifts = Array.isArray(p.inventory) ? p.inventory : [];
-      document.getElementById('admDetailGifts').textContent = gifts.length
-        ? gifts.map((it) => getGift(it.giftId).name).join(', ')
-        : 'Нет выбитых NFT подарков';
-
+      document.getElementById('admDetailGifts').textContent = gifts.length ? gifts.map((it) => getGift(it.giftId).name).join(', ') : 'Нет выбитых NFT подарков';
       const curLuck = Math.max(-100, Math.min(100, Math.round(Number(p.luck_offset || 0))));
       document.getElementById('admLuckSlider').value = curLuck;
       document.getElementById('admLuckInput').value = curLuck;
@@ -2209,46 +1326,22 @@
       const nowSec = Math.floor(Date.now() / 1000);
 
       let botPayload = { action: 'admin_update_user', target_uid: targetId, op };
-
-      if (op === 'give_stars') {
-        p.balance_stars = intStars(p.balance_stars) + starsAmt;
-        botPayload.amount = starsAmt;
-      } else if (op === 'take_stars') {
-        p.balance_stars = Math.max(0, intStars(p.balance_stars) - starsAmt);
-        botPayload.amount = starsAmt;
-      } else if (op === 'give_gift') {
-        p.inventory = Array.isArray(p.inventory) ? p.inventory : [];
-        p.inventory.push({ giftId, obtainedAt: new Date().toISOString() });
-        botPayload.gift_id = giftId;
-      } else if (op === 'take_gifts') {
-        p.inventory = [];
-      } else if (op === 'ban') {
-        p.banned = true;
-      } else if (op === 'unban') {
-        p.banned = false;
-        p.restricted_until = 0;
-      } else if (op === 'restrict') {
-        p.restricted_until = nowSec + hoursVal * 3600;
-        botPayload.hours = hoursVal;
-      } else if (op === 'set_luck_custom') {
-        p.luck_offset = luckVal;
-        botPayload.op = 'set_luck_offset';
-        botPayload.luck_offset = luckVal;
-      } else if (op === 'reset_luck') {
-        p.luck_offset = 0;
-        botPayload.op = 'set_luck_offset';
-        botPayload.luck_offset = 0;
-      } else if (op === 'grant_admin') {
-        if (!state.admins.includes(targetId)) state.admins.push(targetId);
-      } else if (op === 'revoke_admin') {
-        if (targetId !== ROOT_ADMIN_ID) state.admins = state.admins.filter((x) => x !== targetId);
-      }
+      if (op === 'give_stars') { p.balance_stars = intStars(p.balance_stars) + starsAmt; botPayload.amount = starsAmt; }
+      else if (op === 'take_stars') { p.balance_stars = Math.max(0, intStars(p.balance_stars) - starsAmt); botPayload.amount = starsAmt; }
+      else if (op === 'give_gift') { p.inventory = Array.isArray(p.inventory) ? p.inventory : []; p.inventory.push({ giftId, obtainedAt: new Date().toISOString() }); botPayload.gift_id = giftId; }
+      else if (op === 'take_gifts') { p.inventory = []; }
+      else if (op === 'ban') { p.banned = true; }
+      else if (op === 'unban') { p.banned = false; p.restricted_until = 0; }
+      else if (op === 'restrict') { p.restricted_until = nowSec + hoursVal * 3600; botPayload.hours = hoursVal; }
+      else if (op === 'set_luck_custom') { p.luck_offset = luckVal; botPayload.op = 'set_luck_offset'; botPayload.luck_offset = luckVal; }
+      else if (op === 'reset_luck') { p.luck_offset = 0; botPayload.op = 'set_luck_offset'; botPayload.luck_offset = 0; }
+      else if (op === 'grant_admin') { if (!state.admins.includes(targetId)) state.admins.push(targetId); }
+      else if (op === 'revoke_admin') { if (targetId !== ROOT_ADMIN_ID) state.admins = state.admins.filter((x) => x !== targetId); }
 
       if (String(state.user.tg_id) === String(targetId)) {
         state.user = Object.assign({}, p);
         renderAll();
       }
-
       sendToBot(botPayload, true);
       openAdminPlayerDetail(targetId);
       showToast('Применено');
@@ -2264,6 +1357,7 @@
     updateMinesPreview();
     drawCrashCanvas();
     renderAll();
+    bootstrapFromServer();
   </script>
 </body>
 </html>
