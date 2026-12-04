@@ -1678,18 +1678,20 @@
         const response = await fetch('/api/gifts');
         if (!response.ok) return;
         const data = await response.json();
+        const artToGiftId = { bear:'teddy_15', rose:'rose', cake:'cake', diamond:'diamond', flamingo:'flamingo', ramen:'ramen', carousel:'carousel', peach:'peach', saber:'saber', helmet:'helmet', cap:'cap', pepe:'pepe' };
         for (const gift of (data.gifts || [])) {
-          const art = starCountToArt[Number(gift.star_count)];
-          if (art && gift.image_file_id && !telegramGiftImageByArt[art]) {
-            telegramGiftImageByArt[art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
-          }
+          const officialPrice = Number(gift.star_count || 0);
+          const art = starCountToArt[officialPrice];
+          if (art && gift.image_file_id && !telegramGiftImageByArt[art]) telegramGiftImageByArt[art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
+          if (gift.image_file_id) telegramGiftImageByArt[String(gift.id)] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
+          const knownId = artToGiftId[art];
+          const knownGift = knownId ? GIFTS.find((item) => item.id === knownId) : null;
+          if (knownGift && officialPrice > 0) knownGift.stars = officialPrice;
+          if (gift.id && officialPrice > 0 && !GIFTS.some((item) => item.id === String(gift.id))) GIFTS.push({ id:String(gift.id), name:gift.emoji ? ('Подарок ' + gift.emoji) : 'Подарок Telegram', stars:officialPrice, art:String(gift.id), rarity:'Telegram' });
         }
-        if (Object.keys(telegramGiftImageByArt).length) {
-          document.getElementById('art-mode-crash').innerHTML = renderGiftArt('saber', 38);
-          document.getElementById('art-mode-mines').innerHTML = renderGiftArt('diamond', 38);
-          document.getElementById('art-mode-upgrades').innerHTML = renderGiftArt('helmet', 38);
-          renderAll();
-        }
+        populateUpgradeTargets();
+        renderUpgradeWheel();
+        renderAll();
       } catch (error) {
         console.warn('Telegram gift images unavailable', error);
       }
