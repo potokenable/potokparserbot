@@ -314,6 +314,15 @@ def _verify_internal_signature(body_bytes: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, signature or "")
 
 
+def _mines_multiplier(mines_count: int, safe_revealed: int) -> float:
+    if safe_revealed <= 0:
+        return 1.0
+    multiplier = 0.97
+    for step in range(safe_revealed):
+        multiplier *= (25 - step) / (25 - mines_count - step)
+    return round(multiplier, 4)
+
+
 def _append_live_feed(db: dict, entry: dict) -> None:
     feed = db.setdefault("live_feed", [])
     feed.insert(0, entry)
@@ -394,6 +403,10 @@ async def api_state(request: web.Request) -> web.Response:
         if refunded:
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + refunded
         user["pending_bets"] = active
+        active_mines = user.get("active_mines")
+        if isinstance(active_mines, dict) and now - int(active_mines.get("created_at", 0) or 0) > 900:
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(active_mines.get("bet", 0))
+            user.pop("active_mines", None)
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
         await asyncio.to_thread(save_db_sync, db)
@@ -615,6 +628,76 @@ async def api_action(request: web.Request) -> web.Response:
             user[field] = 0
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + amount
             result["credited"] = amount
+
+        elif action == "mines_start":
+            p = data.get("payload") or {}
+            bet = _to_int_stars(p.get("bet", 0))
+            mines_count = int(p.get("mines_count", 5))
+            if bet < 1 or not 1 <= mines_count <= 24:
+                return web.json_response({"error": "Ставка должна быть от 1, количество мин — от 1 до 24."}, status=400)
+            if isinstance(user.get("active_mines"), dict):
+                return web.json_response({"error": "У вас уже идёт раунд Mines."}, status=409)
+            if _to_int_stars(user.get("balance_stars", 0)) < bet:
+                return web.json_response({"error": "no money"}, status=400)
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - bet
+            user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + bet
+            user["rakeback_stars"] = _to_int_stars(user.get("rakeback_stars", 0)) + bet // 200
+            user["staking_stars"] = _to_int_stars(user.get("staking_stars", 0)) + bet // 40
+            mine_positions = random.SystemRandom().sample(range(25), mines_count)
+            game_id = str(time.time_ns())
+            user["active_mines"] = {
+                "game_id": game_id, "bet": bet, "mines_count": mines_count,
+                "mine_positions": mine_positions, "revealed": [],
+                "created_at": now_ts
+            }
+            result["mines"] = {"game_id": game_id, "bet": bet, "mines_count": mines_count, "revealed": []}
+
+        elif action == "mines_reveal":
+            p = data.get("payload") or {}
+            game = user.get("active_mines")
+            if not isinstance(game, dict) or str(p.get("game_id")) != str(game.get("game_id")):
+                return web.json_response({"error": "Раунд Mines не найден."}, status=409)
+            index = int(p.get("index", -1))
+            if not 0 <= index < 25:
+                return web.json_response({"error": "Некорректная клетка."}, status=400)
+            revealed = list(game.get("revealed") or [])
+            if index in revealed:
+                return web.json_response({"error": "Эта клетка уже открыта."}, status=409)
+            if index in [int(v) for v in game.get("mine_positions", [])]:
+                user.pop("active_mines", None)
+                user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+                db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+                result["mines"] = {"hit": True, "mine_positions": game.get("mine_positions", []), "revealed": revealed + [index], "win": 0}
+            else:
+                revealed.append(index)
+                game["revealed"] = revealed
+                multiplier = _mines_multiplier(int(game["mines_count"]), len(revealed))
+                result["mines"] = {
+                    "hit": False, "revealed": revealed, "multiplier": multiplier,
+                    "win_preview": int(int(game["bet"]) * multiplier)
+                }
+
+        elif action == "mines_cashout":
+            p = data.get("payload") or {}
+            game = user.get("active_mines")
+            if not isinstance(game, dict) or str(p.get("game_id")) != str(game.get("game_id")):
+                return web.json_response({"error": "Раунд Mines не найден."}, status=409)
+            safe_count = len(game.get("revealed") or [])
+            if safe_count < 1:
+                return web.json_response({"error": "Сначала откройте безопасную клетку."}, status=400)
+            multiplier = _mines_multiplier(int(game["mines_count"]), safe_count)
+            win = int(int(game["bet"]) * multiplier)
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + win
+            user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+            db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+            if win > int(game["bet"]):
+                user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
+            if win > _to_int_stars(user.get("best_win_stars", 0)):
+                user["best_win_stars"] = win
+                user["best_win_mult"] = int(round(multiplier))
+                user["best_win_game"] = "Мины"
+            result["mines"] = {"hit": False, "cashed_out": True, "win": win, "multiplier": multiplier, "revealed": game.get("revealed", [])}
+            user.pop("active_mines", None)
 
         elif action == "admin_update_user":
             if not is_user_admin_sync(db, uid):
