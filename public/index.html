@@ -647,7 +647,10 @@
 
     // ============ API КЛИЕНТ ============
     async function apiGetState() {
-      const r = await fetch(`/api/state?uid=${encodeURIComponent(state.user.tg_id)}`);
+      const r = await fetch(`/api/state?uid=${encodeURIComponent(state.user.tg_id)}`, {
+        headers: { 'X-Telegram-Init-Data': (tg && tg.initData) || '' },
+        cache: 'no-store'
+      });
       if (!r.ok) throw new Error('state load failed: ' + r.status);
       return r.json();
     }
@@ -655,7 +658,10 @@
     async function apiAction(action, payload) {
       const r = await fetch('/api/action', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Telegram-Init-Data': (tg && tg.initData) || ''
+        },
         body: JSON.stringify({ uid: state.user.tg_id, action, payload })
       });
       const data = await r.json().catch(() => ({}));
@@ -667,9 +673,9 @@
         state.user = { ...state.user, ...data.user };
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
       }
-      if (Array.isArray(data.live_feed)) {
-        state.liveFeed = data.live_feed;
-      }
+      if (Array.isArray(data.live_feed)) state.liveFeed = data.live_feed;
+      if (data.players && typeof data.players === 'object') state.playersDirectory = { ...data.players };
+      if (Array.isArray(data.admins)) state.admins = data.admins.map(String);
       renderAll();
       return data;
     }
@@ -681,12 +687,40 @@
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+        if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
+        if (Array.isArray(d.admins)) state.admins = d.admins.map(String);
         renderAll();
         checkAccessBlock();
       } catch (e) {
         console.warn('bootstrap failed', e);
       }
     }
+
+    // Re-fetch canonical server state after returning to the app and periodically,
+    // so another device/session or bot-side balance change is reflected without reload.
+    let stateRefreshInFlight = false;
+    async function refreshCanonicalState() {
+      if (stateRefreshInFlight || document.visibilityState === 'hidden') return;
+      stateRefreshInFlight = true;
+      try {
+        const d = await apiGetState();
+        state.user = { ...state.user, ...d.user };
+        state.isAdmin = !!d.is_admin;
+        state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
+        if (Array.isArray(d.admins)) state.admins = d.admins.map(String);
+        renderAll();
+      } catch (e) {
+        console.warn('state refresh failed', e);
+      } finally {
+        stateRefreshInFlight = false;
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshCanonicalState();
+    });
+    window.addEventListener('focus', refreshCanonicalState);
+    setInterval(refreshCanonicalState, 5000);
 
     async function syncProfile(modeLabel) {
       if (modeLabel) state.user.active_mode = modeLabel;
