@@ -382,6 +382,7 @@
         <div class="roulette-pointer"></div>
         <div class="roulette-track" id="rouletteTrack"></div>
       </div>
+      <div id="caseOdds" style="max-height:150px;overflow:auto;background:var(--bg-elevated);border-radius:12px;padding:10px;margin:10px 0;font-size:11px;color:var(--text-gray);"></div>
       <div id="caseResultBox" style="display:none;background:var(--bg-elevated);border:1px solid var(--green-lime);border-radius:14px;padding:12px;margin-bottom:10px;text-align:center;">
         <div id="caseResultArt" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
         <div id="caseResultTitle" style="font-size:15px;font-weight:900;color:var(--green-lime);"></div>
@@ -909,6 +910,14 @@
       state.pendingCaseIndex = null;
       document.getElementById('caseModalTitle').textContent = c.name;
       document.getElementById('caseResultBox').style.display = 'none';
+      const oddsEl = document.getElementById('caseOdds');
+      oddsEl.innerHTML = '<div style="font-weight:900;color:var(--text-white);margin-bottom:6px;">Шансы выпадения</div>' +
+        c.drops.map((d) => {
+          const gift = getGift(d.giftId);
+          const chance = Number(d.chance || 0);
+          const formatted = chance < 0.01 ? chance.toFixed(3) : chance.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+          return '<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;"><span>' + gift.name + '</span><b style="color:var(--green-lime);white-space:nowrap;">' + formatted + '%</b></div>';
+        }).join('');
       const spinBtn = document.getElementById('spinCaseBtn');
       spinBtn.disabled = false;
       if (c.daily && !canOpenDailyFreeCase()) {
