@@ -1070,8 +1070,6 @@ async def api_gift_image(request: web.Request) -> web.Response:
         return web.json_response({"error": "Unable to download gift image"}, status=502)
 
 
-def create_api_app() -> web.Application:
-    app = web.Application()
 async def api_crash_state(request: web.Request) -> web.Response:
     uid = request.query.get("uid", "").strip()
     verified_user = _verified_telegram_user(request)
@@ -1099,6 +1097,8 @@ async def api_crash_state(request: web.Request) -> web.Response:
         })
 
 
+def create_api_app() -> web.Application:
+    app = web.Application()
     app.router.add_get("/api/state", api_state)
     app.router.add_get("/api/crash-state", api_crash_state)
     app.router.add_get("/api/gifts", api_gifts)
