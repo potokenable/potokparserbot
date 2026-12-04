@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import random
+import shutil
 import time
 import urllib.parse
 from datetime import datetime, timezone
@@ -25,7 +26,7 @@ from aiogram.types import (
 from aiohttp import web
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("BLUB_DATA_DIR", str(BASE_DIR / "data"))).expanduser()
 TOKEN_PATH = DATA_DIR / "token.txt"
 DB_PATH = DATA_DIR / "blub_db.json"
 
@@ -122,17 +123,28 @@ def load_db_sync() -> dict:
         data = _default_db()
         save_db_sync(data)
         return data
+
     try:
         raw = DB_PATH.read_text(encoding="utf-8").strip()
         if not raw:
-            data = _default_db()
-            save_db_sync(data)
-            return data
+            raise ValueError("database file is empty")
         data = json.loads(raw)
         if not isinstance(data, dict):
-            data = _default_db()
-    except Exception:
-        data = _default_db()
+            raise ValueError("database root must be a JSON object")
+    except Exception as exc:
+        # Never replace an unreadable database with a fresh one: that silently
+        # resets every player's balance and inventory. Keep a recoverable copy.
+        backup_path = DB_PATH.with_name(
+            f"{DB_PATH.name}.corrupt-{int(time.time())}-{os.getpid()}.bak"
+        )
+        try:
+            shutil.copy2(DB_PATH, backup_path)
+            print(f"[db] ERROR: database unreadable ({exc}); backup saved to {backup_path}")
+        except Exception as backup_exc:
+            print(f"[db] ERROR: database unreadable ({exc}); backup failed ({backup_exc})")
+        raise RuntimeError(
+            f"Database {DB_PATH} is unreadable; refusing to initialize an empty database"
+        ) from exc
 
     if not isinstance(data.get("admins"), dict):
         data["admins"] = {ROOT_ADMIN_ID: True}
