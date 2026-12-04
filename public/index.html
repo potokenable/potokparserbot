@@ -250,10 +250,10 @@
         <div class="mines-topline"><span class="mines-live-dot"></span><span>МИНЫ</span><b id="minesMultLabel">x1.00</b></div>
         <div class="mines-grid" id="minesGrid"></div>
         <div class="mines-control-panel">
-          <div class="mines-mode-tabs"><button class="mines-mode-tab active" type="button" onclick="setMinesBetMode('balance',this)">Баланс</button><button class="mines-mode-tab" type="button" onclick="setMinesBetMode('gift',this)">Подарком</button></div>
+          <div class="mines-mode-tabs"><button class="mines-mode-tab active" type="button" onclick="setMinesBetMode('balance',this)">Баланс</button><button class="mines-mode-tab" type="button" disabled title="Ставки подарками пока недоступны">Подарком</button></div>
           <label class="mines-bet-label">Ставка</label>
           <div class="mines-bet-row"><span class="mines-star">★</span><input type="number" class="input-field mines-bet-input" id="minesBetInput" value="50" min="1" step="1" /><button class="mines-mini-btn" type="button" onclick="halfOrDouble('minesBetInput',0.5)">½</button><button class="mines-mini-btn" type="button" onclick="halfOrDouble('minesBetInput',2)">2×</button><button class="mines-mini-btn" type="button" onclick="document.getElementById('minesBetInput').value=state.user.balance_stars;updateMinesPreview()">МАКС</button></div>
-          <div class="mines-bet-row mines-count-row"><span class="mines-bomb">✹</span><input type="number" class="input-field mines-count-input" id="minesCountSelect" value="3" min="1" max="24" step="1" oninput="updateMinesPreview()" /><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(-1)">−</button><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(1)">+</button><button class="mines-mode-tab active" type="button" id="minesManualMode" onclick="setMinesPlayMode('manual')">Ручная</button><button class="mines-mode-tab" type="button" id="minesAutoMode" onclick="setMinesPlayMode('auto')">Авто</button></div>
+          <div class="mines-bet-row mines-count-row"><span class="mines-bomb">✹</span><input type="number" class="input-field mines-count-input" id="minesCountSelect" value="3" min="1" max="24" step="1" oninput="updateMinesPreview()" /><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(-1)">−</button><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(1)">+</button><button class="mines-mode-tab active" type="button" id="minesManualMode" onclick="setMinesPlayMode('manual')">Ручная</button><button class="mines-mode-tab" type="button" id="minesAutoMode" disabled title="Авто-режим пока не подключён">Авто</button></div>
           <div class="mines-mult-caption" id="minesMultCaption">Первый безопасный шаг · x1.09</div>
           <div class="mines-actions"><button class="btn-primary" style="flex:1;" id="minesStartBtn" onclick="startMinesRound()">Начать игру</button><button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать</button></div>
         </div>
@@ -1278,8 +1278,9 @@
       const minesCount = Math.max(1, Math.min(24, Math.floor(Number(document.getElementById('minesCountSelect').value || 5))));
       const bet = minesGame.bet || intStars(document.getElementById('minesBetInput').value || 0);
       const mult = minesGame.active ? calcMinesMultiplier(minesGame.minesCount, minesGame.revealed.size) : calcMinesMultiplier(minesCount, 1);
-      document.getElementById('minesMultLabel').textContent = minesGame.active ? `Множитель: ${mult.toFixed(2)}x` : `Первый безопасный шаг: ${mult.toFixed(2)}x`;
-      document.getElementById('minesCashoutBtn').textContent = minesGame.active ? `Забрать примерно ${intStars(bet * mult)}` : 'Забрать выигрыш';
+      document.getElementById('minesMultLabel').textContent = `x${mult.toFixed(2)}`;
+      document.getElementById('minesMultCaption').textContent = minesGame.active ? `Можно забрать · ${intStars(bet * mult)} ★` : `Первый безопасный шаг · x${mult.toFixed(2)}`;
+      document.getElementById('minesCashoutBtn').textContent = minesGame.active ? `Забрать ${intStars(bet * mult)} ★` : 'Забрать';
     }
 
     function renderMinesGrid() {
@@ -1296,7 +1297,7 @@
             cell.innerHTML = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="32" cy="34" r="17" fill="#ff5364"/><path d="M32 8v9M20 14l5 7M44 14l-5 7M13 34H7M57 34h-6M20 51l-5 6M44 51l5 6" stroke="#ff5364" stroke-width="5" stroke-linecap="round"/></svg>';
           } else {
             cell.classList.add('safe');
-            cell.innerHTML = renderGiftArt('star', 28);
+            cell.innerHTML = '<svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><path d="M13 33L26 46L52 18" fill="none" stroke="#b9ffdf" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
           }
         }
         cell.addEventListener('click', () => clickMineCell(i));
@@ -1428,6 +1429,7 @@
     function selectUpgradeTarget(giftId) {
       document.getElementById('upgradeTargetSelect').value = giftId;
       renderUpgradeWheel();
+      toggleUpgradePicker(false);
     }
 
     function getUpgradeChance() {
