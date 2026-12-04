@@ -1062,9 +1062,18 @@ async def api_gifts(request: web.Request) -> web.Response:
             image_file_id = thumbnail.file_id if thumbnail else None
             if not image_file_id and not getattr(sticker, "is_animated", False) and not getattr(sticker, "is_video", False):
                 image_file_id = sticker.file_id
-            TELEGRAM_GIFT_VALUES[str(gift.id)] = int(gift.star_count)
+            gift_id = str(gift.id)
+            star_price = int(gift.star_count)
+            TELEGRAM_GIFT_VALUES[gift_id] = star_price
+            if star_price > 0 and gift_id not in GIFT_VALUES:
+                for case_cfg in CASE_CATALOG.values():
+                    if case_cfg.get("daily") or star_price > int(case_cfg.get("price", 0)):
+                        continue
+                    drops = case_cfg.setdefault("drops", [])
+                    if not any(str(drop.get("giftId")) == gift_id for drop in drops):
+                        drops.append({"giftId": gift_id, "chance": 0.1})
             gifts.append({
-                "id": str(gift.id),
+                "id": gift_id,
                 "star_count": int(gift.star_count),
                 "emoji": getattr(sticker, "emoji", "") or "",
                 "image_file_id": image_file_id,
@@ -1279,7 +1288,7 @@ async def on_successful_payment(message: Message) -> None:
         inline_kb = build_webapp_inline_kb_sync(db, uid)
 
     await message.answer(
-        f"Оплата прошла. На ваш баланс зачислено <b>{total_credit} звёзд</b> (курс 1:1).",
+        f"Оплата прошла. На ваш баланс зачислено <b>{total_credit} звёзд</b>.",
         parse_mode="HTML",
         reply_markup=inline_kb,
     )
