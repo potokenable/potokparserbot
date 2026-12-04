@@ -1419,7 +1419,12 @@
       const index = Number(document.getElementById('upgradeSourceSelect').value);
       const sourceItem = (state.user.inventory || [])[index];
       const source = sourceItem ? getGift(sourceItem.giftId) : null;
-      const target = getGift(document.getElementById('upgradeTargetSelect').value);
+      const targetSelect = document.getElementById('upgradeTargetSelect');
+      const previousTarget = targetSelect.value;
+      const eligibleTargets = GIFTS.filter((gift) => !gift.isStarReward && (!source || gift.stars > source.stars));
+      targetSelect.innerHTML = eligibleTargets.map((gift) => `<option value="${gift.id}">${gift.name} (${intStars(gift.stars)} зв.)</option>`).join('');
+      if (eligibleTargets.some((gift) => gift.id === previousTarget)) targetSelect.value = previousTarget;
+      const target = getGift(targetSelect.value);
       const pct = getUpgradeChance();
       document.getElementById('upgradeChanceBadge').textContent = source ? `Шанс успеха: ${pct}%` : 'Нет подарков для апгрейда';
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
