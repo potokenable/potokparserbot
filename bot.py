@@ -785,11 +785,11 @@ async def api_action(request: web.Request) -> web.Response:
                     await API_BOT.send_message(
                         chat_id=int(ROOT_ADMIN_ID),
                         text=(
-                            "Новая заявка на вывод подарка BLUB\\n"
-                            f"Игрок: {user.get('first_name') or 'Игрок'} (@{user.get('username') or '—'})\\n"
-                            f"Telegram ID: {uid}\\n"
-                            f"Подарок: {request_item['gift_id']}\\n"
-                            f"Заявка: {request_id}\\n"
+                            "Новая заявка на вывод подарка BLUB\n"
+                            f"Игрок: {user.get('first_name') or 'Игрок'} (@{user.get('username') or '—'})\n"
+                            f"Telegram ID: {uid}\n"
+                            f"Подарок: {request_item['gift_id']}\n"
+                            f"Заявка: {request_id}\n"
                             "Статус: ожидает ручной проверки"
                         )
                     )
@@ -1386,13 +1386,18 @@ async def demo_live_activity_loop() -> None:
     """Clearly marked demo actors; never represented as real Telegram users."""
     rng = random.SystemRandom()
     gift_ids = [gift_id for gift_id in GIFT_VALUES if gift_id not in STAR_REWARDS]
+    bot_queue = list(DEMO_BOT_NAMES)
+    rng.shuffle(bot_queue)
     while True:
         await asyncio.sleep(rng.randint(25, 110))
         try:
+            if not bot_queue:
+                bot_queue = list(DEMO_BOT_NAMES)
+                rng.shuffle(bot_queue)
+            bot_name = bot_queue.pop()
             async with DB_LOCK:
                 db = await asyncio.to_thread(load_db_sync)
                 gift_id = rng.choice(gift_ids)
-                bot_name = rng.choice(DEMO_BOT_NAMES)
                 _append_live_feed(db, {
                     "user": bot_name,
                     "gift": gift_id,
