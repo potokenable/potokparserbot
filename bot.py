@@ -352,7 +352,7 @@ def _verified_telegram_user(request: web.Request):
         received_hash = pairs.pop("hash", "")
         if not received_hash:
             return None
-        check_string = "\\n".join(f"{key}={value}" for key, value in sorted(pairs.items()))
+        check_string = "\n".join(f"{key}={value}" for key, value in sorted(pairs.items()))
         secret_key = hmac.new(b"WebAppData", API_BOT_TOKEN.encode("utf-8"), hashlib.sha256).digest()
         expected_hash = hmac.new(secret_key, check_string.encode("utf-8"), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected_hash, received_hash):
