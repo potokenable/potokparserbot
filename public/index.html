@@ -868,11 +868,22 @@
       } else {
         invGrid.innerHTML = inv.map((item, idx) => {
           const g = getGift(item.giftId);
-          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div><button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} ⭐</button></div>`;
+          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div><button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} ⭐</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Запросить вывод</button></div>`;
         }).join('');
       }
 
       renderLiveStrip();
+    }
+
+    async function requestGiftWithdrawal(index) {
+      const item = state.user.inventory[index];
+      if (!item) return;
+      const gift = getGift(item.giftId);
+      if (!confirm(`Отправить заявку на вывод подарка «${gift.name}»? Подарок будет временно зарезервирован до проверки.`)) return;
+      try {
+        await apiAction('withdraw_gift', { index });
+        showToast('Заявка на вывод отправлена администратору');
+      } catch (e) {}
     }
 
     async function sellInventoryItem(index) {
