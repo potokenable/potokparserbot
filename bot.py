@@ -480,11 +480,23 @@ async def main() -> None:
     bot_token = load_bot_token(TOKEN_PATH)
     if not bot_token:
         raise RuntimeError(f"Впишите токен бота в файл {TOKEN_PATH}")
+
+    bot = Bot(token=bot_token)
+
+    # ✅ КЛЮЧЕВОЙ ФИКС: сбрасываем webhook, иначе polling молча не получает апдейты
+    try:
+        await bot.delete_webhook(drop_pending_updates=False)
+    except Exception as e:
+        print(f"[warn] delete_webhook failed: {e}")
+
+    me = await bot.get_me()
+    print(f"[boot] Bot @{me.username} (id={me.id}) — polling started")
+
     async with DB_LOCK:
         db = await asyncio.to_thread(load_db_sync)
         await asyncio.to_thread(save_db_sync, db)
+
     asyncio.create_task(background_heartbeat_loop())
-    bot = Bot(token=bot_token)
     await dp.start_polling(bot)
 
 
