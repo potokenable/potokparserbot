@@ -4,7 +4,7 @@
   "description": "BLUB Telegram Mini App + Bot (single container)",
   "main": "app.js",
   "scripts": {
-    "start": "concurrently --kill-others --names \"BOT,WEB\" --prefix-colors \"green,cyan\" \"python3 bot.py\" \"node app.js\""
+    "start": "concurrently --names \"BOT,WEB\" --prefix-colors \"green,cyan\" \"python3 bot.py\" \"node app.js\""
   },
   "dependencies": {
     "concurrently": "^8.2.2"
