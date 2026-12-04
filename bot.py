@@ -1,11 +1,12 @@
 import asyncio
 import base64
+import hashlib
+import hmac
 import json
 import os
+import random
 import time
 import urllib.parse
-import hmac
-import hashlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,7 +22,6 @@ from aiogram.types import (
     ReplyKeyboardMarkup,
     WebAppInfo,
 )
-
 from aiohttp import web
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,12 +32,14 @@ DB_PATH = DATA_DIR / "blub_db.json"
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://blubminiapp.bothost.tech").strip()
 ROOT_ADMIN_ID = os.getenv("ROOT_ADMIN_ID", "7349265413").strip()
 
-API_HOST = os.getenv("API_HOST", "0.0.0.0")
+API_HOST = os.getenv("API_HOST", "127.0.0.1")
 API_PORT = int(os.getenv("API_PORT", "8080"))
-API_SECRET = os.getenv("API_SECRET", "").strip()
+# Единый секрет по умолчанию, чтобы app.js и bot.py не отклоняли запросы при пустом env
+API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 
 DB_LOCK = asyncio.Lock()
 LIVE_FEED_MAX = 30
+DAILY_CASE_COOLDOWN_SEC = 86400
 
 
 def load_bot_token(path: Path) -> str:
@@ -107,6 +109,13 @@ def _default_db() -> dict:
     }
 
 
+def save_db_sync(data: dict) -> None:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_path = DB_PATH.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(tmp_path, DB_PATH)
+
+
 def load_db_sync() -> dict:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if not DB_PATH.exists():
@@ -146,13 +155,6 @@ def load_db_sync() -> dict:
     return data
 
 
-def save_db_sync(data: dict) -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    tmp_path = DB_PATH.with_suffix(".json.tmp")
-    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp_path, DB_PATH)
-
-
 def get_admins_list_sync(db: dict) -> list:
     admins_obj = db.get("admins") or {}
     ids = {ROOT_ADMIN_ID}
@@ -170,6 +172,39 @@ def is_user_admin_sync(db: dict, uid: str) -> bool:
     return bool((db.get("admins") or {}).get(uid))
 
 
+def _public_user_view(user: dict) -> dict:
+    now_ts = int(time.time())
+    last_free = int(user.get("last_free_case_ts", 0) or 0)
+    free_case_rem = max(0, DAILY_CASE_COOLDOWN_SEC - (now_ts - last_free))
+    return {
+        "tg_id": str(user.get("tg_id", "")),
+        "first_name": user.get("first_name", "Игрок"),
+        "username": user.get("username", ""),
+        "photo_url": user.get("photo_url", ""),
+        "balance_stars": _to_int_stars(user.get("balance_stars", 0)),
+        "turnover_stars": _to_int_stars(user.get("turnover_stars", 0)),
+        "games_played": _to_int_stars(user.get("games_played", 0)),
+        "wins_count": _to_int_stars(user.get("wins_count", 0)),
+        "best_win_stars": _to_int_stars(user.get("best_win_stars", 0)),
+        "best_win_mult": _to_int_stars(user.get("best_win_mult", 0)),
+        "best_win_game": user.get("best_win_game", "—"),
+        "cases_opened": _to_int_stars(user.get("cases_opened", 0)),
+        "last_free_case_ts": last_free,
+        "free_case_cooldown_sec": free_case_rem,
+        "cashback_stars": _to_int_stars(user.get("cashback_stars", 0)),
+        "rakeback_stars": _to_int_stars(user.get("rakeback_stars", 0)),
+        "staking_stars": _to_int_stars(user.get("staking_stars", 0)),
+        "ref_earnings_stars": _to_int_stars(user.get("ref_earnings_stars", 0)),
+        "used_promos": list(user.get("used_promos") or []),
+        "inventory": list(user.get("inventory") or []),
+        "banned": bool(user.get("banned", False)),
+        "restricted_until": int(user.get("restricted_until", 0) or 0),
+        "luck_offset": int(user.get("luck_offset", 0) or 0),
+        "active_mode": user.get("active_mode", "В сети"),
+        "last_seen_ts": int(user.get("last_seen_ts", 0) or 0),
+    }
+
+
 def build_webapp_url_sync(db: dict, uid: str) -> str:
     uid = str(uid)
     users_obj = db.get("users") or {}
@@ -184,38 +219,13 @@ def build_webapp_url_sync(db: dict, uid: str) -> str:
     for k, u in users_obj.items():
         if not isinstance(u, dict):
             continue
-        compact_users[str(k)] = {
-            "tg_id": str(u.get("tg_id", k)),
-            "first_name": u.get("first_name", "Игрок"),
-            "username": u.get("username", ""),
-            "photo_url": u.get("photo_url", ""),
-            "balance_stars": _to_int_stars(u.get("balance_stars", 0)),
-            "turnover_stars": _to_int_stars(u.get("turnover_stars", 0)),
-            "games_played": _to_int_stars(u.get("games_played", 0)),
-            "wins_count": _to_int_stars(u.get("wins_count", 0)),
-            "best_win_stars": _to_int_stars(u.get("best_win_stars", 0)),
-            "best_win_mult": _to_int_stars(u.get("best_win_mult", 0)),
-            "best_win_game": u.get("best_win_game", "—"),
-            "cases_opened": _to_int_stars(u.get("cases_opened", 0)),
-            "last_free_case_ts": int(u.get("last_free_case_ts", 0) or 0),
-            "cashback_stars": _to_int_stars(u.get("cashback_stars", 0)),
-            "rakeback_stars": _to_int_stars(u.get("rakeback_stars", 0)),
-            "staking_stars": _to_int_stars(u.get("staking_stars", 0)),
-            "ref_earnings_stars": _to_int_stars(u.get("ref_earnings_stars", 0)),
-            "used_promos": list(u.get("used_promos") or []),
-            "inventory": list(u.get("inventory") or []),
-            "banned": bool(u.get("banned", False)),
-            "restricted_until": int(u.get("restricted_until", 0) or 0),
-            "luck_offset": int(u.get("luck_offset", 0) or 0),
-            "active_mode": u.get("active_mode", "В сети"),
-            "last_seen_ts": int(u.get("last_seen_ts", 0) or 0),
-        }
+        compact_users[str(k)] = _public_user_view(u)
 
     bundle = {
         "uid": uid,
         "is_admin": is_adm,
         "admins": admins,
-        "user": compact_users.get(uid, user),
+        "user": compact_users.get(uid, _public_user_view(user)),
         "players": compact_users if is_adm else {},
     }
     raw_json = json.dumps(bundle, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -260,44 +270,11 @@ async def send_stars_invoice(bot: Bot, chat_id: int, user_id: int, stars: int) -
     )
 
 
-# ============================================================
-# HTTP API ДЛЯ MINI APP
-# ============================================================
-
 def _verify_internal_signature(body_bytes: bytes, signature: str) -> bool:
     if not API_SECRET:
         return False
-    expected = hmac.new(API_SECRET.encode(), body_bytes, hashlib.sha256).hexdigest()
+    expected = hmac.new(API_SECRET.encode("utf-8"), body_bytes, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature or "")
-
-
-def _public_user_view(user: dict) -> dict:
-    return {
-        "tg_id": str(user.get("tg_id", "")),
-        "first_name": user.get("first_name", "Игрок"),
-        "username": user.get("username", ""),
-        "photo_url": user.get("photo_url", ""),
-        "balance_stars": _to_int_stars(user.get("balance_stars", 0)),
-        "turnover_stars": _to_int_stars(user.get("turnover_stars", 0)),
-        "games_played": _to_int_stars(user.get("games_played", 0)),
-        "wins_count": _to_int_stars(user.get("wins_count", 0)),
-        "best_win_stars": _to_int_stars(user.get("best_win_stars", 0)),
-        "best_win_mult": _to_int_stars(user.get("best_win_mult", 0)),
-        "best_win_game": user.get("best_win_game", "—"),
-        "cases_opened": _to_int_stars(user.get("cases_opened", 0)),
-        "last_free_case_ts": int(user.get("last_free_case_ts", 0) or 0),
-        "cashback_stars": _to_int_stars(user.get("cashback_stars", 0)),
-        "rakeback_stars": _to_int_stars(user.get("rakeback_stars", 0)),
-        "staking_stars": _to_int_stars(user.get("staking_stars", 0)),
-        "ref_earnings_stars": _to_int_stars(user.get("ref_earnings_stars", 0)),
-        "used_promos": list(user.get("used_promos") or []),
-        "inventory": list(user.get("inventory") or []),
-        "banned": bool(user.get("banned", False)),
-        "restricted_until": int(user.get("restricted_until", 0) or 0),
-        "luck_offset": int(user.get("luck_offset", 0) or 0),
-        "active_mode": user.get("active_mode", "В сети"),
-        "last_seen_ts": int(user.get("last_seen_ts", 0) or 0),
-    }
 
 
 def _append_live_feed(db: dict, entry: dict) -> None:
@@ -307,7 +284,6 @@ def _append_live_feed(db: dict, entry: dict) -> None:
 
 
 def _roll_case_drop(drops: list, luck_offset: int) -> dict:
-    import random
     factor = max(0.05, 1 + luck_offset / 100)
     roll = (random.random() * 100) / factor
     cumulative = 0.0
@@ -318,6 +294,15 @@ def _roll_case_drop(drops: list, luck_offset: int) -> dict:
     return drops[-1] if drops else {}
 
 
+def _get_or_create_user(db: dict, uid: str) -> dict:
+    users = db.setdefault("users", {})
+    user = users.get(uid)
+    if not isinstance(user, dict):
+        user = _default_user(uid)
+        users[uid] = user
+    return user
+
+
 async def api_state(request: web.Request) -> web.Response:
     uid = request.query.get("uid", "").strip()
     if not uid:
@@ -325,17 +310,18 @@ async def api_state(request: web.Request) -> web.Response:
 
     async with DB_LOCK:
         db = await asyncio.to_thread(load_db_sync)
-        user = db["users"].get(uid)
-        if not isinstance(user, dict):
-            return web.json_response({"error": "not found"}, status=404)
+        user = _get_or_create_user(db, uid)
         now = int(time.time())
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
         await asyncio.to_thread(save_db_sync, db)
+        is_adm = is_user_admin_sync(db, uid)
+        players_map = {k: _public_user_view(v) for k, v in (db.get("users") or {}).items() if isinstance(v, dict)} if is_adm else {}
         return web.json_response({
             "user": _public_user_view(user),
             "live_feed": db.get("live_feed", []),
-            "is_admin": is_user_admin_sync(db, uid),
+            "is_admin": is_adm,
+            "players": players_map,
         })
 
 
@@ -359,10 +345,7 @@ async def api_action(request: web.Request) -> web.Response:
 
     async with DB_LOCK:
         db = await asyncio.to_thread(load_db_sync)
-        users = db["users"]
-        user = users.get(uid)
-        if not isinstance(user, dict):
-            return web.json_response({"error": "user not found"}, status=404)
+        user = _get_or_create_user(db, uid)
         if user.get("banned"):
             return web.json_response({"error": "banned"}, status=403)
         if int(user.get("restricted_until", 0) or 0) > now_ts:
@@ -379,7 +362,7 @@ async def api_action(request: web.Request) -> web.Response:
 
         elif action == "bet":
             p = data.get("payload") or {}
-            game = p.get("game", "")
+            game = str(p.get("game", ""))
             bet = _to_int_stars(p.get("bet", 0))
             if bet < 1:
                 return web.json_response({"error": "bet too small"}, status=400)
@@ -394,19 +377,22 @@ async def api_action(request: web.Request) -> web.Response:
 
         elif action == "result":
             p = data.get("payload") or {}
-            game = p.get("game", "")
+            game = str(p.get("game", ""))
             bet = _to_int_stars(p.get("bet", 0))
             win = _to_int_stars(p.get("win", 0))
             mult = float(p.get("mult", 1) or 1)
             prize_title = str(p.get("prize_title", "") or "")
             gift_id = p.get("gift_id")
+            count_round = bool(p.get("count_round", True))
 
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + win
-            user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
-            if win > bet:
-                user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
-            elif win == 0:
-                user["cashback_stars"] = _to_int_stars(user.get("cashback_stars", 0)) + bet // 20
+            if count_round:
+                user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+                db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+                if win > bet:
+                    user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
+                elif win == 0 and bet > 0:
+                    user["cashback_stars"] = _to_int_stars(user.get("cashback_stars", 0)) + bet // 20
 
             if win > _to_int_stars(user.get("best_win_stars", 0)):
                 user["best_win_stars"] = win
@@ -435,8 +421,9 @@ async def api_action(request: web.Request) -> web.Response:
 
             if is_daily:
                 last = int(user.get("last_free_case_ts", 0) or 0)
-                if now_ts - last < 86400:
-                    return web.json_response({"error": "daily cooldown"}, status=400)
+                if now_ts - last < DAILY_CASE_COOLDOWN_SEC:
+                    rem = DAILY_CASE_COOLDOWN_SEC - (now_ts - last)
+                    return web.json_response({"error": f"daily cooldown: {rem}s left"}, status=400)
                 user["last_free_case_ts"] = now_ts
             else:
                 if _to_int_stars(user.get("balance_stars", 0)) < price:
@@ -446,6 +433,7 @@ async def api_action(request: web.Request) -> web.Response:
 
             drop = _roll_case_drop(drops, int(user.get("luck_offset", 0) or 0))
             user["cases_opened"] = _to_int_stars(user.get("cases_opened", 0)) + 1
+            db["global_stats"]["total_cases_opened"] = _to_int_stars(db["global_stats"].get("total_cases_opened", 0)) + 1
             user["last_seen_ts"] = now_ts
             result["drop"] = drop
 
@@ -465,14 +453,14 @@ async def api_action(request: web.Request) -> web.Response:
         elif action == "promo":
             p = data.get("payload") or {}
             code = str(p.get("code", "")).strip().upper()
-            PROMOS = {"BLUB2026": 50, "BEAR15": 15, "STARS100": 100}
+            promos = {"BLUB2026": 50, "BEAR15": 15, "STARS100": 100}
             used = list(user.get("used_promos") or [])
-            if not code or code in used or code not in PROMOS:
+            if not code or code in used or code not in promos:
                 return web.json_response({"error": "bad promo"}, status=400)
             used.append(code)
             user["used_promos"] = used
-            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + PROMOS[code]
-            result["credited"] = PROMOS[code]
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + promos[code]
+            result["credited"] = promos[code]
 
         elif action == "claim_bonus":
             p = data.get("payload") or {}
@@ -484,6 +472,50 @@ async def api_action(request: web.Request) -> web.Response:
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + amount
             result["credited"] = amount
 
+        elif action == "admin_update_user":
+            if not is_user_admin_sync(db, uid):
+                return web.json_response({"error": "forbidden"}, status=403)
+            p = data.get("payload") or {}
+            target_uid = str(p.get("target_uid") or "")
+            op = p.get("op")
+            target = db.get("users", {}).get(target_uid)
+            if not isinstance(target, dict):
+                return web.json_response({"error": "target not found"}, status=404)
+
+            target["updated_at"] = datetime.now(timezone.utc).isoformat()
+            if op == "give_stars":
+                amt = _to_int_stars(p.get("amount", 0))
+                target["balance_stars"] = _to_int_stars(target.get("balance_stars", 0)) + amt
+            elif op == "take_stars":
+                amt = _to_int_stars(p.get("amount", 0))
+                target["balance_stars"] = max(0, _to_int_stars(target.get("balance_stars", 0)) - amt)
+            elif op == "give_gift":
+                gift_id = p.get("gift_id")
+                if gift_id:
+                    inv = list(target.get("inventory") or [])
+                    inv.append({"giftId": gift_id, "obtainedAt": datetime.now(timezone.utc).isoformat()})
+                    target["inventory"] = inv
+            elif op == "take_gifts":
+                target["inventory"] = []
+            elif op == "ban":
+                target["banned"] = True
+            elif op == "unban":
+                target["banned"] = False
+                target["restricted_until"] = 0
+            elif op == "restrict":
+                hours = max(1, int(p.get("hours", 1)))
+                target["restricted_until"] = now_ts + hours * 3600
+            elif op == "set_luck_offset":
+                offset = max(-100, min(100, int(p.get("luck_offset", 0))))
+                target["luck_offset"] = offset
+            elif op == "grant_admin":
+                db["admins"][target_uid] = True
+            elif op == "revoke_admin":
+                if target_uid != ROOT_ADMIN_ID:
+                    db["admins"][target_uid] = False
+            else:
+                return web.json_response({"error": "unknown admin op"}, status=400)
+
         else:
             return web.json_response({"error": f"unknown action: {action}"}, status=400)
 
@@ -491,6 +523,8 @@ async def api_action(request: web.Request) -> web.Response:
         await asyncio.to_thread(save_db_sync, db)
         result["user"] = _public_user_view(user)
         result["live_feed"] = db.get("live_feed", [])
+        if is_user_admin_sync(db, uid):
+            result["players"] = {k: _public_user_view(v) for k, v in (db.get("users") or {}).items() if isinstance(v, dict)}
 
     return web.json_response(result)
 
@@ -510,10 +544,6 @@ async def run_api_server() -> None:
     await site.start()
     print(f"[api] listening on {API_HOST}:{API_PORT}")
 
-
-# ============================================================
-# TELEGRAM BOT
-# ============================================================
 
 dp = Dispatcher()
 
@@ -615,7 +645,6 @@ async def on_successful_payment(message: Message) -> None:
 
 @dp.message(F.web_app_data)
 async def on_webapp_data(message: Message, bot: Bot) -> None:
-    """Оставляем для совместимости: buy_stars и admin_update_user."""
     raw = message.web_app_data.data
     try:
         payload = json.loads(raw)
@@ -639,8 +668,7 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
 
             target_uid = str(payload.get("target_uid") or "")
             op = payload.get("op")
-            users_obj = db["users"]
-            target = users_obj.get(target_uid)
+            target = db.get("users", {}).get(target_uid)
             if not isinstance(target, dict):
                 return
 
