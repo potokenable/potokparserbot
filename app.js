@@ -127,40 +127,48 @@ let botProcess = null;
 let stopping = false;
 
 function startPythonBot() {
-  console.log('[boot] Installing Python dependencies from requirements.txt');
-  // Some minimal hosting images ship Python without pip. Bootstrap pip
-  // with ensurepip first, then fall back to the OS package manager if needed.
-  const bootstrap = [
-    'python3 -m pip --version >/dev/null 2>&1 || python3 -m ensurepip --upgrade',
-    'python3 -m pip --version >/dev/null 2>&1 || (command -v apt-get >/dev/null 2>&1 && apt-get update && apt-get install -y python3-pip)',
-    'python3 -m pip install --disable-pip-version-check --break-system-packages -r requirements.txt'
-  ].join(' && ');
-  const installer = spawn('sh', ['-lc', bootstrap], {
-    cwd: __dirname,
-    env: process.env,
-    stdio: 'inherit'
-  });
+  // Alpine marks its system Python as externally managed (PEP 668).
+  // Keep all third-party packages inside an application-local venv.
+  const venvPython = path.join(__dirname, '.venv', 'bin', 'python');
+  console.log('[boot] Creating Python virtual environment and installing requirements');
+  const installer = spawn('python3', [
+    '-m', 'venv', path.join(__dirname, '.venv')
+  ], { cwd: __dirname, env: process.env, stdio: 'inherit' });
 
   installer.on('error', (error) => {
-    console.error('[boot] Could not start pip installer:', error);
+    console.error('[boot] Could not create Python virtual environment:', error);
   });
   installer.on('exit', (code, signal) => {
     if (stopping) return;
     if (code !== 0) {
-      console.error(`[boot] Python dependency installation failed (code=${code}, signal=${signal || 'none'}). Check that pip is available and the host allows package downloads.`);
+      console.error(`[boot] Python venv creation failed (code=${code}, signal=${signal || 'none'}).`);
       return;
     }
-    console.log('[boot] Python dependencies installed; starting Telegram bot/API');
-    botProcess = spawn('python3', [path.join(__dirname, 'bot.py')], {
-      cwd: __dirname,
-      env: process.env,
-      stdio: 'inherit'
+    const pip = spawn(venvPython, [
+      '-m', 'pip', 'install', '--disable-pip-version-check',
+      '-r', path.join(__dirname, 'requirements.txt')
+    ], { cwd: __dirname, env: process.env, stdio: 'inherit' });
+    pip.on('error', (error) => {
+      console.error('[boot] Could not install Python requirements:', error);
     });
-    botProcess.on('error', (error) => {
-      console.error('[boot] Failed to start Python bot:', error);
-    });
-    botProcess.on('exit', (botCode, botSignal) => {
-      console.error(`[boot] Python bot exited (code=${botCode}, signal=${botSignal || 'none'}). Web server remains available.`);
+    pip.on('exit', (pipCode, pipSignal) => {
+      if (stopping) return;
+      if (pipCode !== 0) {
+        console.error(`[boot] Python dependency installation failed (code=${pipCode}, signal=${pipSignal || 'none'}).`);
+        return;
+      }
+      console.log('[boot] Python dependencies installed in .venv; starting Telegram bot/API');
+      botProcess = spawn(venvPython, [path.join(__dirname, 'bot.py')], {
+        cwd: __dirname,
+        env: process.env,
+        stdio: 'inherit'
+      });
+      botProcess.on('error', (error) => {
+        console.error('[boot] Failed to start Python bot:', error);
+      });
+      botProcess.on('exit', (botCode, botSignal) => {
+        console.error(`[boot] Python bot exited (code=${botCode}, signal=${botSignal || 'none'}). Web server remains available.`);
+      });
     });
   });
 }
