@@ -724,6 +724,10 @@ async def main() -> None:
         raise RuntimeError(f"Впишите токен бота в файл {TOKEN_PATH}")
 
     bot = Bot(token=bot_token)
+
+    # Keep the Mini App API available even if Telegram is temporarily unreachable.
+    await run_api_server()
+
     try:
         await bot.delete_webhook(drop_pending_updates=False)
     except Exception as e:
@@ -738,7 +742,6 @@ async def main() -> None:
         await asyncio.to_thread(save_db_sync, db)
 
     asyncio.create_task(background_heartbeat_loop())
-    asyncio.create_task(run_api_server())
     await dp.start_polling(bot)
 
 
