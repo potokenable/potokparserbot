@@ -674,7 +674,11 @@
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
       }
       if (Array.isArray(data.live_feed)) state.liveFeed = data.live_feed;
-      if (data.players && typeof data.players === 'object') state.playersDirectory = { ...data.players };
+      if (data.players && typeof data.players === 'object') {
+        state.playersDirectory = { ...data.players };
+        const canonicalSelf = state.playersDirectory[state.user.tg_id];
+        if (canonicalSelf) state.user = { ...state.user, ...canonicalSelf };
+      }
       if (Array.isArray(data.admins)) state.admins = data.admins.map(String);
       renderAll();
       return data;
