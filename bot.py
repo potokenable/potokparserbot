@@ -805,6 +805,8 @@ async def api_action(request: web.Request) -> web.Response:
             target_value = GIFT_VALUES.get(target_gift_id)
             if source_value is None or target_value is None or source_gift_id in STAR_REWARDS:
                 return web.json_response({"error": "Исходный предмет нельзя улучшить."}, status=400)
+            if target_value <= source_value:
+                return web.json_response({"error": "Целевой подарок должен быть дороже исходного."}, status=400)
             chance = min(95.0, max(1.0, round((source_value / target_value) * 90.0, 2)))
             roll = random.SystemRandom().random() * 100.0
             won = roll < chance
