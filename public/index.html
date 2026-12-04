@@ -284,6 +284,7 @@
         </div>
         <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"></div><svg id="upgradeArrow" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M20 2L29 31L20 25L11 31Z" fill="#fff" stroke="#101820" stroke-width="2" stroke-linejoin="round"/></svg></div></div>
         <div class="upgrade-pct" id="upgradePctText">—</div>
+        <div style="font-size:10px;color:var(--text-gray);text-align:center;margin:0 0 8px;">Цены подарков — официальный номинал Telegram Stars, а не цена перепродажи.</div>
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
       </div>
     </section>
@@ -1486,7 +1487,7 @@
       try {
         const r = await apiAction('promo', { code });
         document.getElementById('promoInput').value = '';
-        showToast(`+${r.credited} ★`);
+        showToast(r.deposit_bonus_percent ? `Промокод активирован: +${r.deposit_bonus_percent}% к следующему пополнению` : `+${r.credited} ★`);
       } catch (e) {}
     }
 
