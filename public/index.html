@@ -836,7 +836,12 @@
         strip.innerHTML = `<div class="live-badge">LIVE</div>`;
         return;
       }
-      strip.innerHTML = `<div class="live-badge">LIVE</div>` + state.liveFeed.map((item) => `
+      const giftEntries = state.liveFeed.filter((item) => item && item.gift_id && !item.stars);
+      if (!giftEntries.length) {
+        strip.innerHTML = `<div class="live-badge">LIVE</div>`;
+        return;
+      }
+      strip.innerHTML = `<div class="live-badge">LIVE</div>` + giftEntries.map((item) => `
         <div class="live-item">
           ${renderGiftArt('star', 26)}
           <div class="live-item-info">
