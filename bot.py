@@ -380,6 +380,17 @@ async def api_state(request: web.Request) -> web.Response:
         db = await asyncio.to_thread(load_db_sync)
         user = _get_or_create_user(db, uid)
         now = int(time.time())
+        pending = list(user.get("pending_bets") or [])
+        active = []
+        refunded = 0
+        for item in pending:
+            if now - int(item.get("created_at", 0) or 0) > 900:
+                refunded += _to_int_stars(item.get("bet", 0))
+            else:
+                active.append(item)
+        if refunded:
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + refunded
+        user["pending_bets"] = active
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
         await asyncio.to_thread(save_db_sync, db)
