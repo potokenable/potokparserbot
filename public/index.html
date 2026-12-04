@@ -598,7 +598,7 @@
       } catch (e) {}
     }
 
-    const activeUid = String((initialBundle && initialBundle.uid) || (telegramUser && telegramUser.id) || uidFromUrl);
+    const activeUid = String((telegramUser && telegramUser.id) || (initialBundle && initialBundle.uid) || uidFromUrl);
     const loadedSelf = (initialBundle && initialBundle.user) || {};
 
     const state = {
