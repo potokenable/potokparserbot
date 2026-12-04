@@ -239,28 +239,15 @@
       </div>
 
       <div class="card" id="mode-mines" style="display:none;">
-        <div class="section-title" style="margin-top:0;">
-          <span>Мины</span>
-          <span class="section-sub" id="minesMultLabel">Множитель: 1.00x</span>
-        </div>
-        <div class="input-row">
-          <label style="flex:1;font-size:11px;color:var(--text-gray);">Ставка (★ы)
-            <input type="number" class="input-field" id="minesBetInput" value="20" min="1" step="1" />
-          </label>
-          <label style="flex:1;font-size:11px;color:var(--text-gray);">Количество мин
-            <input type="number" class="input-field" id="minesCountSelect" value="5" min="1" max="24" step="1" oninput="updateMinesPreview()" />
-          </label>
-        </div>
-        <div class="quick-pills">
-          <button class="pill-btn" onclick="setBet('minesBetInput', 10)">10 ★</button>
-          <button class="pill-btn" onclick="setBet('minesBetInput', 25)">25 ★</button>
-          <button class="pill-btn" onclick="setBet('minesBetInput', 100)">100 ★</button>
-          <button class="pill-btn" onclick="halfOrDouble('minesBetInput', 2)">x2</button>
-        </div>
+        <div class="mines-topline"><span class="mines-live-dot"></span><span>МИНЫ</span><b id="minesMultLabel">x1.00</b></div>
         <div class="mines-grid" id="minesGrid"></div>
-        <div class="input-row" style="margin-bottom:0;">
-          <button class="btn-primary" style="flex:1;" id="minesStartBtn" onclick="startMinesRound()">Начать игру</button>
-          <button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать 0 ★</button>
+        <div class="mines-control-panel">
+          <div class="mines-mode-tabs"><button class="mines-mode-tab active" type="button" onclick="setMinesBetMode('balance',this)">Баланс</button><button class="mines-mode-tab" type="button" onclick="setMinesBetMode('gift',this)">Подарком</button></div>
+          <label class="mines-bet-label">Ставка</label>
+          <div class="mines-bet-row"><span class="mines-star">★</span><input type="number" class="input-field mines-bet-input" id="minesBetInput" value="50" min="1" step="1" /><button class="mines-mini-btn" type="button" onclick="halfOrDouble('minesBetInput',0.5)">½</button><button class="mines-mini-btn" type="button" onclick="halfOrDouble('minesBetInput',2)">2×</button><button class="mines-mini-btn" type="button" onclick="document.getElementById('minesBetInput').value=state.user.balance_stars;updateMinesPreview()">МАКС</button></div>
+          <div class="mines-bet-row mines-count-row"><span class="mines-bomb">✹</span><input type="number" class="input-field mines-count-input" id="minesCountSelect" value="3" min="1" max="24" step="1" oninput="updateMinesPreview()" /><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(-1)">−</button><button class="mines-mini-btn" type="button" onclick="adjustMinesCount(1)">+</button><button class="mines-mode-tab active" type="button" id="minesManualMode" onclick="setMinesPlayMode('manual')">Ручная</button><button class="mines-mode-tab" type="button" id="minesAutoMode" onclick="setMinesPlayMode('auto')">Авто</button></div>
+          <div class="mines-mult-caption" id="minesMultCaption">Первый безопасный шаг · x1.09</div>
+          <div class="mines-actions"><button class="btn-primary" style="flex:1;" id="minesStartBtn" onclick="startMinesRound()">Начать игру</button><button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать</button></div>
         </div>
       </div>
 
@@ -271,19 +258,27 @@
         </div>
         <select class="input-field" id="upgradeSourceSelect" onchange="renderUpgradeWheel()" style="display:none;"></select>
         <select class="input-field" id="upgradeTargetSelect" onchange="renderUpgradeWheel()" style="display:none;"></select>
-        <div class="upgrade-picker-section">
-          <div class="upgrade-picker-title">Выбери подарок из инвентаря</div>
-          <div id="upgradeSourcePicker" class="upgrade-picker-grid"></div>
-          <div class="upgrade-picker-title" style="margin-top:12px;">Выбери цель дороже исходного</div>
-          <div id="upgradeTargetPicker" class="upgrade-picker-grid"></div>
+        <div class="upgrade-picker-trigger-row">
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
         </div>
-        <div class="upgrade-preview-grid">
-          <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourceName">Выбери подарок</b><small id="upgradeSourceMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
+        <div class="upgrade-picker-sheet-backdrop" id="upgradePickerBackdrop" onclick="toggleUpgradePicker(false)">
+          <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
+            <div class="upgrade-sheet-head"><b>Мои предметы</b><button type="button" onclick="toggleUpgradePicker(false)">×</button></div>
+            <div class="upgrade-picker-title">Выберите исходный подарок</div>
+            <div id="upgradeSourcePicker" class="upgrade-picker-grid"></div>
+            <div class="upgrade-picker-title" style="margin-top:14px;">Выберите цель</div>
+            <div id="upgradeTargetPicker" class="upgrade-picker-grid"></div>
+            <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="toggleUpgradePicker(false)">Готово</button>
+          </div>
+        </div>
+        <div class="upgrade-preview-grid" style="display:none;">
+          <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourcePreviewName">Выбери подарок</b><small id="upgradeSourceMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
           <svg viewBox="0 0 64 40" width="54" height="38" aria-hidden="true"><path d="M4 20H48M36 7L50 20L36 33" fill="none" stroke="#88EF1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="upgrade-preview-card"><div id="upgradeTargetArt"></div><b id="upgradeTargetName">Цель</b><small id="upgradeTargetMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
+          <div class="upgrade-preview-card"><div id="upgradeTargetArt"></div><b id="upgradeTargetPreviewName">Цель</b><small id="upgradeTargetMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
         </div>
-        <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"></div><svg id="upgradeArrow" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><path d="M20 2L29 31L20 25L11 31Z" fill="#fff" stroke="#101820" stroke-width="2" stroke-linejoin="round"/></svg></div></div>
-        <div class="upgrade-pct" id="upgradePctText">—</div>
+        <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-ticks"></div><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"><span>+</span><small>Выберите цель</small></div><div class="upgrade-wheel-pointer"></div><div class="upgrade-wheel-pin"></div></div></div>
+        <div class="upgrade-pct" id="upgradePctText">0%</div><div class="upgrade-chance-caption">Шанс улучшения</div>
         <div style="font-size:10px;color:var(--text-gray);text-align:center;">Зелёный сектор — победа. Стрелка вращается и останавливается на результате.</div>
         <div style="font-size:10px;color:var(--text-gray);text-align:center;margin:0 0 8px;">Цены подарков — официальный номинал Telegram Stars, а не цена перепродажи.</div>
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
@@ -291,9 +286,7 @@
     </section>
 
     <section id="tab-cases" style="display:none;">
-      <div class="section-title">
-        <span>Кейсы с NFT-подарками</span>
-      </div>
+      <div class="section-title cases-heading"><span>КЕЙСЫ</span><small>Выбери свою коллекцию</small></div>
       <div class="quick-pills" id="caseCategoryFilters" style="flex-wrap:wrap;margin-bottom:12px;"></div>
       <div class="cases-grid" id="casesGrid"></div>
     </section>
@@ -1032,17 +1025,25 @@
     }
 
     let selectedCaseCategory = 'Все';
-    function renderCaseArt(caseId) {
-      const color = caseId==='case_40'?'#c99a61':caseId==='case_41'?'#df849d':caseId==='case_42'?'#43d7e8':'#88EF1B';
-      return '<svg viewBox="0 0 120 90" width="82" height="70" aria-hidden="true"><path d="M22 30L60 12L98 30V72L60 88L22 72Z" fill="'+color+'" stroke="#fff" stroke-opacity=".65" stroke-width="2"/><path d="M22 30L60 48L98 30M60 48V88" fill="none" stroke="#25352c" stroke-width="4"/><path d="M51 40H69V56H51Z" fill="#101820" stroke="#fff" stroke-width="2"/></svg>';
+    function renderCaseArt(caseId){
+      const art={
+        case_40:'<svg viewBox="0 0 360 220" class="case-illustration"><defs><linearGradient id="jbg" x2="0" y2="1"><stop stop-color="#ff58a6"/><stop offset="1" stop-color="#261c5d"/></linearGradient></defs><rect width="360" height="220" fill="url(#jbg)"/><circle cx="278" cy="56" r="37" fill="#ffd36a"/><path d="M0 148L48 92L82 148L122 72L164 148L208 96L254 148L300 82L360 150V220H0Z" fill="#211b4b"/><path d="M0 178H360" stroke="#55e9ff" stroke-width="5"/><path d="M20 220L60 160L95 220M270 220L300 162L340 220" stroke="#ff70c2" stroke-width="6" fill="none"/><text x="18" y="34" fill="white" font-size="19" font-weight="900">JASON</text><text x="18" y="58" fill="#ffe58c" font-size="11">VICE CITY STORIES</text></svg>',
+        case_41:'<svg viewBox="0 0 360 220" class="case-illustration"><defs><linearGradient id="lbg" x2="0" y2="1"><stop stop-color="#ff9b83"/><stop offset=".55" stop-color="#8d3c86"/><stop offset="1" stop-color="#201b48"/></linearGradient></defs><rect width="360" height="220" fill="url(#lbg)"/><circle cx="282" cy="57" r="40" fill="#ffdf9a" opacity=".9"/><path d="M0 152L45 95L90 152L130 86L175 152L218 107L270 152L310 82L360 152V220H0Z" fill="#25204e"/><path d="M42 220Q70 118 105 220M285 220Q310 124 344 220" stroke="#43e7d2" stroke-width="8" fill="none"/><path d="M165 220Q154 167 178 140Q202 166 190 220" fill="#17182d"/><text x="18" y="34" fill="white" font-size="19" font-weight="900">LUCIA</text><text x="18" y="58" fill="#ffe58c" font-size="11">VICE CITY STORIES</text></svg>',
+        case_42:'<svg viewBox="0 0 360 220" class="case-illustration"><defs><linearGradient id="vbg" x2="0" y2="1"><stop stop-color="#34d8e9"/><stop offset=".52" stop-color="#fd78b8"/><stop offset="1" stop-color="#262052"/></linearGradient></defs><rect width="360" height="220" fill="url(#vbg)"/><circle cx="278" cy="60" r="42" fill="#ffe59a"/><path d="M0 146L40 100L80 146L130 70L170 146L210 95L250 146L300 78L360 146V220H0Z" fill="#22204f"/><path d="M0 182H360" stroke="#ffde8a" stroke-width="4"/><path d="M28 202L110 202L128 172L220 172L252 202H326" fill="#131a34" stroke="#51e8f4" stroke-width="4"/><circle cx="132" cy="204" r="13" fill="#090e1f" stroke="#fff" stroke-width="3"/><circle cx="273" cy="204" r="13" fill="#090e1f" stroke="#fff" stroke-width="3"/><text x="18" y="34" fill="white" font-size="24" font-weight="900">VICE CITY</text><text x="18" y="58" fill="#fff1a7" font-size="11">NEON NIGHT COLLECTION</text></svg>'
+      };
+      if(art[caseId])return art[caseId];
+      const palettes=['#e3a34f','#9b78e8','#39c5bd','#e96e95','#57a7e8'];const n=Math.max(0,parseInt(String(caseId).replace('case_',''),10)||0);const col=palettes[n%palettes.length];
+      return '<svg viewBox="0 0 360 220" class="case-illustration"><defs><linearGradient id="cbg'+n+'" x2="0" y2="1"><stop stop-color="'+col+'" stop-opacity=".85"/><stop offset="1" stop-color="#151b35"/></linearGradient></defs><rect width="360" height="220" fill="url(#cbg'+n+')"/><circle cx="286" cy="50" r="54" fill="#fff" opacity=".12"/><path d="M0 174L56 120L104 160L168 86L228 160L286 104L360 176V220H0Z" fill="#11182f"/><path d="M82 220L98 142L180 112L262 142L278 220Z" fill="#252e50" stroke="'+col+'" stroke-width="4"/><path d="M98 142L180 164L262 142M180 164V220" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none"/><text x="20" y="34" fill="white" font-size="18" font-weight="900">BLUB CASE</text><text x="20" y="55" fill="#fff" font-size="10">SPECIAL DROP</text></svg>';
     }
-    function renderCases() {
-      const cats=['Все','Бесплатные','Старт','Премиум','Vice City']; const filters=document.getElementById('caseCategoryFilters');
-      if(filters)filters.innerHTML=cats.map(function(cat){return '<button class="pill-btn '+(selectedCaseCategory===cat?'active':'')+'" onclick="selectCaseCategory(\''+cat+'\')">'+cat+'</button>';}).join('');
-      const shown=CASES.filter(function(c){return selectedCaseCategory==='Все'||(selectedCaseCategory==='Бесплатные'&&c.daily)||(selectedCaseCategory==='Старт'&&!c.daily&&c.price<=199)||(selectedCaseCategory==='Премиум'&&!c.daily&&c.price>199&&c.category!=='Vice City')||(selectedCaseCategory==='Vice City'&&c.category==='Vice City');});
-      document.getElementById('casesGrid').innerHTML=shown.map(function(c){return '<div class="case-card" onclick="openCaseModal(\''+c.id+'\')"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'РАЗ В СУТКИ':intStars(c.price)+' ★')+'</div></div>';}).join('');
+    function renderCases(){
+      const cats=['Все','GTA VI','На сдачу','Сопротивление','50/50','Премиум','Бесплатные'];
+      const filters=document.getElementById('caseCategoryFilters');
+      if(filters)filters.innerHTML=cats.map(function(cat){return '<button class="case-category '+(selectedCaseCategory===cat?'active':'')+'" onclick="selectCaseCategory(\''+cat+'\')">'+cat+'</button>';}).join('');
+      const shown=CASES.filter(function(c){return selectedCaseCategory==='Все'||(selectedCaseCategory==='GTA VI'&&c.category==='Vice City')||(selectedCaseCategory==='На сдачу'&&!c.daily&&c.price<=199)||(selectedCaseCategory==='Сопротивление'&&!c.daily&&c.price>199&&c.price<=799)||(selectedCaseCategory==='50/50'&&!c.daily&&c.price>=800&&c.price<1600)||(selectedCaseCategory==='Премиум'&&!c.daily&&c.price>=1600)||(selectedCaseCategory==='Бесплатные'&&c.daily);});
+      document.getElementById('casesGrid').innerHTML=shown.map(function(c){return '<div class="case-card" onclick="openCaseModal(\''+c.id+'\')"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-card-footer"><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'БЕСПЛАТНО':intStars(c.price)+' ★')+'</div></div></div>';}).join('');
     }
     function selectCaseCategory(category){selectedCaseCategory=category;renderCases();}
+
     function canOpenDailyFreeCase() {
       const last = Number(state.user.last_free_case_ts || 0);
       const nowSec = Math.floor(Date.now() / 1000);
