@@ -196,7 +196,7 @@
 
       <div class="card" id="mode-crash">
         <div class="section-title" style="margin-top:0;">
-          <span>🚀 Краш</span>
+          <span>Краш</span>
           <span class="section-sub" id="crashStatusLabel">Готов к раунду</span>
         </div>
         <div class="crash-stage">
@@ -223,19 +223,23 @@
 
       <div class="card" id="mode-mines" style="display:none;">
         <div class="section-title" style="margin-top:0;">
-          <span>💣 Мины</span>
+          <span>Мины</span>
           <span class="section-sub" id="minesMultLabel">Множитель: 1.00x</span>
         </div>
         <div class="input-row">
-          <input type="number" class="input-field" id="minesBetInput" value="20" min="1" step="1" />
-          <select class="input-field" id="minesCountSelect" onchange="updateMinesPreview()">
-            <option value="3">3 мины</option>
-            <option value="5" selected>5 мин</option>
-            <option value="10">10 мин</option>
-            <option value="15">15 мин</option>
-            <option value="20">20 мин</option>
-            <option value="24">24 мины</option>
-          </select>
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Ставка (звёзды)
+            <input type="number" class="input-field" id="minesBetInput" value="20" min="1" step="1" />
+          </label>
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Количество мин
+            <select class="input-field" id="minesCountSelect" onchange="updateMinesPreview()">
+              <option value="3">3 мины</option>
+              <option value="5" selected>5 мин</option>
+              <option value="10">10 мин</option>
+              <option value="15">15 мин</option>
+              <option value="20">20 мин</option>
+              <option value="24">24 мины</option>
+            </select>
+          </label>
         </div>
         <div class="quick-pills">
           <button class="pill-btn" onclick="setBet('minesBetInput', 10)">10 ⭐</button>
@@ -252,7 +256,7 @@
 
       <div class="card" id="mode-upgrades" style="display:none;">
         <div class="section-title" style="margin-top:0;">
-          <span>🧪 Апгрейд NFT-подарков</span>
+          <span>Апгрейд NFT-подарков</span>
           <span class="section-sub" id="upgradeChanceBadge">Шанс: 50%</span>
         </div>
         <div class="input-row">
@@ -289,7 +293,7 @@
         <span>Промокод и бонусы</span>
       </div>
       <div class="card">
-        <div style="font-size:15px;font-weight:800;margin-bottom:6px;">🎁 Активировать промокод</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:6px;">Активировать промокод</div>
         <div class="input-row" style="margin-bottom:0;">
           <input type="text" class="input-field" id="promoInput" placeholder="Введите промокод" />
           <button class="btn-primary" onclick="activatePromo()">Активировать</button>
@@ -437,7 +441,7 @@
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 style="font-size:17px;font-weight:900;">🛡️ Админ панель BLUB</h3>
+        <h3 style="font-size:17px;font-weight:900;">Админ панель BLUB</h3>
         <button class="modal-close" onclick="closeAdminModal()">✕</button>
       </div>
 
