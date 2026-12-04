@@ -122,6 +122,7 @@ CRASH_ROUND = {
     "crash_point": 0.0,
     "players": 0,
     "participants": {},
+    "checked_users": set(),
     "crashed_at": 0.0,
 }
 
@@ -761,6 +762,7 @@ async def api_action(request: web.Request) -> web.Response:
             }
             CRASH_ROUND["players"] = int(CRASH_ROUND.get("players", 0)) + 1
             CRASH_ROUND.setdefault("participants", {})[uid] = {"auto_cashout": auto, "bet": bet}
+            CRASH_ROUND.setdefault("checked_users", set()).add(uid)
             result["crash"] = {"joined": True, "round_id": CRASH_ROUND["round_id"], "bet": bet}
 
         elif action == "crash_cashout":
@@ -1065,26 +1067,31 @@ async def api_crash_state(request: web.Request) -> web.Response:
     verified_user = _verified_telegram_user(request)
     if not uid or not verified_user or str(verified_user.get("id")) != uid:
         return web.json_response({"error": "unauthorized Telegram session"}, status=401)
-    async with DB_LOCK:
-        db = await asyncio.to_thread(load_db_sync)
-        user = _get_or_create_user(db, uid)
-        active = user.get("active_crash")
-        if isinstance(active, dict) and active.get("round_id") != CRASH_ROUND["round_id"]:
-            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(active.get("bet", 0))
-            user.pop("active_crash", None)
-            await asyncio.to_thread(save_db_sync, db)
-            active = None
-        now = time.time()
-        multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now) if CRASH_ROUND["phase"] == "running" else 1.0
-        return web.json_response({
-            "round_id": CRASH_ROUND["round_id"],
-            "phase": CRASH_ROUND["phase"],
-            "betting_seconds": max(0, round(float(CRASH_ROUND["betting_ends"]) - now, 1)) if CRASH_ROUND["phase"] == "betting" else 0,
-            "multiplier": multiplier,
-            "crash_point": CRASH_ROUND["crash_point"] if CRASH_ROUND["phase"] == "crashed" else None,
-            "players": int(CRASH_ROUND.get("players", 0)),
-            "active_bet": active if isinstance(active, dict) else None,
-        })
+    checked = CRASH_ROUND.setdefault("checked_users", set())
+    if uid not in checked:
+        async with DB_LOCK:
+            db = await asyncio.to_thread(load_db_sync)
+            user = _get_or_create_user(db, uid)
+            active = user.get("active_crash")
+            if isinstance(active, dict) and active.get("round_id") != CRASH_ROUND["round_id"]:
+                user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(active.get("bet", 0))
+                user.pop("active_crash", None)
+                await asyncio.to_thread(save_db_sync, db)
+            checked.add(uid)
+    now = time.time()
+    multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now) if CRASH_ROUND["phase"] == "running" else 1.0
+    active_bet = (CRASH_ROUND.get("participants") or {}).get(uid)
+    if active_bet:
+        active_bet = {**active_bet, "round_id": CRASH_ROUND["round_id"]}
+    return web.json_response({
+        "round_id": CRASH_ROUND["round_id"],
+        "phase": CRASH_ROUND["phase"],
+        "betting_seconds": max(0, round(float(CRASH_ROUND["betting_ends"]) - now, 1)) if CRASH_ROUND["phase"] == "betting" else 0,
+        "multiplier": multiplier,
+        "crash_point": CRASH_ROUND["crash_point"] if CRASH_ROUND["phase"] == "crashed" else None,
+        "players": int(CRASH_ROUND.get("players", 0)),
+        "active_bet": active_bet,
+    })
 
 
 def create_api_app() -> web.Application:
