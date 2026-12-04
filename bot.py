@@ -854,7 +854,8 @@ async def api_action(request: web.Request) -> web.Response:
             if source_value is None or target_value is None or source_gift_id in STAR_REWARDS:
                 return web.json_response({"error": "Исходный предмет нельзя улучшить."}, status=400)
             chance = min(95.0, max(1.0, round((source_value / target_value) * 90.0, 2)))
-            won = random.SystemRandom().random() * 100.0 < chance
+            roll = random.SystemRandom().random() * 100.0
+            won = roll < chance
             inventory.pop(inventory_index)
             if won:
                 inventory.append({
@@ -868,7 +869,7 @@ async def api_action(request: web.Request) -> web.Response:
             if won:
                 user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
             result["upgrade"] = {
-                "won": won, "chance": chance,
+                "won": won, "chance": chance, "roll": round(roll, 3),
                 "source_gift_id": source_gift_id,
                 "target_gift_id": target_gift_id,
             }
