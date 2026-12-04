@@ -429,10 +429,12 @@ async def api_action(request: web.Request) -> web.Response:
 
         elif action == "case_open":
             p = data.get("payload") or {}
-            price = _to_int_stars(p.get("price", 0))
-            drops = p.get("drops") or []
-            is_daily = bool(p.get("daily", False))
-
+            case_id = str(p.get("case_id", ""))
+            case_cfg = CASE_CATALOG.get(case_id)
+            if not case_cfg:
+                return web.json_response({"error": "unknown case"}, status=400)
+            price = int(case_cfg["price"])
+            is_daily = bool(case_cfg["daily"])
             if is_daily:
                 last = int(user.get("last_free_case_ts", 0) or 0)
                 if now_ts - last < DAILY_CASE_COOLDOWN_SEC:
@@ -442,14 +444,26 @@ async def api_action(request: web.Request) -> web.Response:
             else:
                 if _to_int_stars(user.get("balance_stars", 0)) < price:
                     return web.json_response({"error": "no money"}, status=400)
-                user["balance_stars"] = _to_int_stars(user["balance_stars"]) - price
+                user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - price
                 user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + price
-
-            drop = _roll_case_drop(drops, int(user.get("luck_offset", 0) or 0))
+                user["rakeback_stars"] = _to_int_stars(user.get("rakeback_stars", 0)) + price // 200
+                user["staking_stars"] = _to_int_stars(user.get("staking_stars", 0)) + price // 40
+            drop = _roll_case_drop(case_cfg["drops"], int(user.get("luck_offset", 0) or 0))
+            gift_id = str(drop.get("giftId", ""))
+            if gift_id in STAR_REWARDS:
+                reward = GIFT_VALUES[gift_id]
+                user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + reward
+                result["credited"] = reward
+            elif gift_id in GIFT_VALUES:
+                inv = list(user.get("inventory") or [])
+                inv.append({"giftId": gift_id, "obtainedAt": datetime.now(timezone.utc).isoformat()})
+                user["inventory"] = inv
+                result["gift_added"] = True
             user["cases_opened"] = _to_int_stars(user.get("cases_opened", 0)) + 1
             db["global_stats"]["total_cases_opened"] = _to_int_stars(db["global_stats"].get("total_cases_opened", 0)) + 1
             user["last_seen_ts"] = now_ts
             result["drop"] = drop
+            result["case_id"] = case_id
 
         elif action == "sell_gift":
             p = data.get("payload") or {}
