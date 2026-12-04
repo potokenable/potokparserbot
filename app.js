@@ -128,10 +128,18 @@ let stopping = false;
 
 function startPythonBot() {
   console.log('[boot] Installing Python dependencies from requirements.txt');
-  const installer = spawn('python3', [
-    '-m', 'pip', 'install', '--disable-pip-version-check',
-    '--break-system-packages', '-r', path.join(__dirname, 'requirements.txt')
-  ], { cwd: __dirname, env: process.env, stdio: 'inherit' });
+  // Some minimal hosting images ship Python without pip. Bootstrap pip
+  // with ensurepip first, then fall back to the OS package manager if needed.
+  const bootstrap = [
+    'python3 -m pip --version >/dev/null 2>&1 || python3 -m ensurepip --upgrade',
+    'python3 -m pip --version >/dev/null 2>&1 || (command -v apt-get >/dev/null 2>&1 && apt-get update && apt-get install -y python3-pip)',
+    'python3 -m pip install --disable-pip-version-check --break-system-packages -r requirements.txt'
+  ].join(' && ');
+  const installer = spawn('sh', ['-lc', bootstrap], {
+    cwd: __dirname,
+    env: process.env,
+    stdio: 'inherit'
+  });
 
   installer.on('error', (error) => {
     console.error('[boot] Could not start pip installer:', error);
