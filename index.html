@@ -1198,6 +1198,7 @@
           <div id="admDetailGifts" style="font-size:12px;color:var(--text-white);">—</div>
         </div>
 
+        <!-- 1. Balance control: slider + input -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>⭐ Выдать / забрать звезды</span>
@@ -1211,6 +1212,7 @@
           </div>
         </div>
 
+        <!-- 2. NFT Gift control -->
         <div class="admin-block">
           <div class="admin-block-title"><span>🎁 NFT подарки</span></div>
           <div class="input-row" style="margin:6px 0 0;">
@@ -1220,6 +1222,7 @@
           </div>
         </div>
 
+        <!-- 3. Luck control (-100% to +100% and 0% reset) with slider + input -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>🍀 Подкрутка / открутка шансов</span>
@@ -1233,6 +1236,7 @@
           </div>
         </div>
 
+        <!-- 4. Ban / Temp Restriction (hours slider + input) / Admin rights -->
         <div class="admin-block">
           <div class="admin-block-title">
             <span>⛔ Бан / Ограничение на время (ч.)</span>
@@ -1744,10 +1748,12 @@
       const isStarPrize = Boolean(prize.isStarReward);
 
       if (isStarPrize) {
+        // Stars drop immediately to balance, not to gift inventory
         state.user.balance_stars = intStars(state.user.balance_stars + prize.stars);
         state.pendingCasePrize = null;
         state.pendingCaseIndex = null;
       } else {
+        // NFT gift stays in inventory automatically
         state.user.inventory.push({ giftId: prize.id, obtainedAt: new Date().toISOString() });
         state.pendingCaseIndex = state.user.inventory.length - 1;
         state.pendingCasePrize = prize;
@@ -1809,6 +1815,7 @@
       renderAll();
     }
 
+    // Crash
     let crashState = { running: false, mult: 1.0, crashPoint: 1.0, bet: 0, auto: 2.0, points: [], timer: null };
     function drawCrashCanvas() {
       const canvas = document.getElementById('crashCanvas');
@@ -1881,6 +1888,7 @@
       recordBetAndResult('Краш', bet, win, mult);
     }
 
+    // Mines
     let minesGame = { active: false, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
     function calcMinesMultiplier(minesCount, safeRevealed) {
       if (safeRevealed === 0) return 1.0;
@@ -1969,6 +1977,7 @@
       recordBetAndResult('Мины', bet, win, mult);
     }
 
+    // Upgrades
     function populateUpgradeTargets() {
       const sel = document.getElementById('upgradeTargetSelect');
       sel.innerHTML = GIFTS.filter((g) => !g.isStarReward).map((g) => `<option value="${g.id}">${g.name} (${intStars(g.stars)} ⭐)</option>`).join('');
@@ -2081,6 +2090,7 @@
       }
     }
 
+    // Admin Panel controls & sliders
     function syncAdmStarsFromSlider() {
       const v = intStars(document.getElementById('admStarsSlider').value);
       document.getElementById('admStarsInput').value = v;
