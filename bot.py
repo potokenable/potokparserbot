@@ -344,7 +344,7 @@ def build_webapp_inline_kb_sync(db: dict, uid: str) -> InlineKeyboardMarkup:
     url = build_webapp_url_sync(db, uid)
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="🧪 Открыть BLUB Mini App", web_app=WebAppInfo(url=url))],
+            [InlineKeyboardButton(text="Открыть BLUB Mini App", web_app=WebAppInfo(url=url))],
         ]
     )
 
@@ -353,7 +353,7 @@ def build_webapp_reply_kb_sync(db: dict, uid: str) -> ReplyKeyboardMarkup:
     url = build_webapp_url_sync(db, uid)
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text="🧪 Запустить BLUB Mini App", web_app=WebAppInfo(url=url))],
+            [KeyboardButton(text="Запустить BLUB Mini App", web_app=WebAppInfo(url=url))],
         ],
         resize_keyboard=True,
     )
@@ -1243,7 +1243,7 @@ async def on_successful_payment(message: Message) -> None:
     sp = message.successful_payment
     paid_stars = int(sp.total_amount)
     if sp.currency != "XTR" or paid_stars < 1:
-        await message.answer("❌ Не удалось подтвердить платёж Telegram Stars.")
+        await message.answer("Не удалось подтвердить платёж Telegram Stars.")
         return
     total_credit = paid_stars  # strict 1:1, no deposit bonus
     payment_id = str(sp.telegram_payment_charge_id or "")
@@ -1285,7 +1285,7 @@ async def on_successful_payment(message: Message) -> None:
         inline_kb = build_webapp_inline_kb_sync(db, uid)
 
     await message.answer(
-        f"✅ Оплата прошла! На ваш баланс зачислено <b>{total_credit} ⭐️</b> (курс 1:1).",
+        f"Оплата прошла. На ваш баланс зачислено <b>{total_credit} ⭐️</b> (курс 1:1).",
         parse_mode="HTML",
         reply_markup=inline_kb,
     )
