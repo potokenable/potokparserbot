@@ -150,7 +150,7 @@
           <ellipse cx="62" cy="59" rx="11" ry="5" transform="rotate(-8 62 59)" fill="#88EF1B"/>
         </svg>
         <span class="brand-wordmark">BLUB</span>
-        <span class="online-pill" title="Симулируемая активность: 150 демонстрационных персонажей"><span class="online-dot"></span><span>ДЕМО 100–400</span></span>
+        <span class="online-pill" title="Демонстрационный счётчик активности, не число реальных игроков"><span class="online-dot"></span><span id="demoOnlineCount">ДЕМО 100</span></span>
       </div>
       <div class="header-right">
         <div class="balance-chip" onclick="openTopupModal()">
@@ -555,6 +555,13 @@
       if (tg.setHeaderColor) tg.setHeaderColor('#0A0A0A');
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0A0A0A');
     }
+
+    function updateDemoOnlineCount() {
+      const el = document.getElementById('demoOnlineCount');
+      if (el) el.textContent = 'ДЕМО ' + (100 + Math.floor(Math.random() * 301));
+    }
+    setInterval(updateDemoOnlineCount, 12000);
+    updateDemoOnlineCount();
 
     function intStars(v) { return Math.max(0, Math.round(Number(v || 0))); }
     function formatStars(v) { return `${intStars(v)} ⭐`; }
