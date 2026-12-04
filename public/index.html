@@ -1457,14 +1457,12 @@
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
       document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
-      document.getElementById('upgradeSourceMarket').textContent = source && source.marketGram ? ` ~${source.marketGram} GRAM / $${source.marketUsd}` : '';
+      document.getElementById('upgradeSourceMarket').textContent = '';
       document.getElementById('upgradeTargetArt').innerHTML = target ? renderGiftArt(target.art, 52) : '';
-      document.getElementById('upgradeTargetName').textContent = target.name;
+      document.getElementById('upgradeTargetName').textContent = target ? target.name : 'Выбрать';
       document.getElementById('upgradeTargetMarket').textContent = '';
       const sector=document.getElementById('upgradeWheelSector');
       if(sector){sector.style.transition='none';sector.style.transform='rotate(0deg)';sector.style.background='conic-gradient(from 0deg,#8cf21b 0deg '+(pct*3.6)+'deg,#303a57 '+(pct*3.6)+'deg 360deg)';}
-      const sourceName=document.getElementById('upgradeSourceName');if(sourceName)sourceName.textContent=source?source.name:'Выбрать';
-      const targetName=document.getElementById('upgradeTargetName');if(targetName)targetName.textContent=target?target.name:'Выбрать';
       const sourcePreview=document.getElementById('upgradeSourcePreviewName');if(sourcePreview)sourcePreview.textContent=source?source.name:'Выбери подарок';
       const targetPreview=document.getElementById('upgradeTargetPreviewName');if(targetPreview)targetPreview.textContent=target?target.name:'Цель';
     }
