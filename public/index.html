@@ -577,11 +577,62 @@
       { id: 'pepe', name: 'Plush Pepe', stars: 8500, art: 'pepe', rarity: 'Божественный' }
     ];
 
+    const CASE_DEFS = [
+      { id: 'case_01', name: 'Стартовый', price: 9, coverArt: 'cake' },
+      { id: 'case_02', name: 'Базовый', price: 25, coverArt: 'cake' },
+      { id: 'case_03', name: 'Неон', price: 39, coverArt: 'flamingo' },
+      { id: 'case_04', name: 'Серебро', price: 55, coverArt: 'rose' },
+      { id: 'case_05', name: 'Золото', price: 75, coverArt: 'diamond' },
+      { id: 'case_06', name: 'Платина', price: 99, coverArt: 'diamond' },
+      { id: 'case_07', name: 'Изумруд', price: 129, coverArt: 'flamingo' },
+      { id: 'case_08', name: 'Рубин', price: 159, coverArt: 'rose' },
+      { id: 'case_09', name: 'Сапфир', price: 199, coverArt: 'diamond' },
+      { id: 'case_10', name: 'Королевский', price: 249, coverArt: 'carousel' },
+      { id: 'case_11', name: 'Магнат', price: 299, coverArt: 'peach' },
+      { id: 'case_12', name: 'Космос', price: 349, coverArt: 'ramen' },
+      { id: 'case_13', name: 'Галактика', price: 399, coverArt: 'carousel' },
+      { id: 'case_14', name: 'Орбита', price: 449, coverArt: 'peach' },
+      { id: 'case_15', name: 'Лунный', price: 499, coverArt: 'peach' },
+      { id: 'case_16', name: 'Солнечный', price: 549, coverArt: 'saber' },
+      { id: 'case_17', name: 'Комета', price: 599, coverArt: 'saber' },
+      { id: 'case_18', name: 'Сверхновая', price: 649, coverArt: 'helmet' },
+      { id: 'case_19', name: 'Квантовый', price: 699, coverArt: 'helmet' },
+      { id: 'case_20', name: 'Кибер', price: 749, coverArt: 'cap' },
+      { id: 'case_21', name: 'Матрица', price: 799, coverArt: 'cap' },
+      { id: 'case_22', name: 'Феникс', price: 849, coverArt: 'pepe' },
+      { id: 'case_23', name: 'Дракон', price: 899, coverArt: 'pepe' },
+      { id: 'case_24', name: 'Титан', price: 949, coverArt: 'helmet' },
+      { id: 'case_25', name: 'Бессмертный', price: 999, coverArt: 'pepe' },
+      { id: 'case_26', name: 'Император', price: 1099, coverArt: 'cap' },
+      { id: 'case_27', name: 'Легенда', price: 1199, coverArt: 'pepe' },
+      { id: 'case_28', name: 'Мифический', price: 1299, coverArt: 'pepe' },
+      { id: 'case_29', name: 'Артефакт', price: 1399, coverArt: 'peach' },
+      { id: 'case_30', name: 'Астрал', price: 1499, coverArt: 'peach' },
+      { id: 'case_31', name: 'Вечность', price: 1599, coverArt: 'saber' },
+      { id: 'case_32', name: 'Парадокс', price: 1699, coverArt: 'helmet' },
+      { id: 'case_33', name: 'Омега', price: 1799, coverArt: 'cap' },
+      { id: 'case_34', name: 'Абсолют', price: 1899, coverArt: 'pepe' },
+      { id: 'case_35', name: 'Божественный', price: 1999, coverArt: 'pepe' },
+      { id: 'case_36', name: 'Плюшевый', price: 2199, coverArt: 'pepe' },
+      { id: 'case_37', name: 'Дуров', price: 2399, coverArt: 'cap' },
+      { id: 'case_38', name: 'Genesis', price: 2599, coverArt: 'pepe' },
+      { id: 'case_39', name: 'BLUB Elite', price: 2999, coverArt: 'pepe' }
+    ];
+    const CASE_DROP_POOLS = [
+      [{ giftId: 'cake', chance: 70 }, { giftId: 'flamingo', chance: 20 }, { giftId: 'rose', chance: 8 }, { giftId: 'diamond', chance: 1.8 }, { giftId: 'ramen', chance: 0.2 }],
+      [{ giftId: 'flamingo', chance: 50 }, { giftId: 'rose', chance: 30 }, { giftId: 'diamond', chance: 15 }, { giftId: 'ramen', chance: 4 }, { giftId: 'carousel', chance: 1 }],
+      [{ giftId: 'rose', chance: 35 }, { giftId: 'diamond', chance: 35 }, { giftId: 'ramen', chance: 20 }, { giftId: 'carousel', chance: 8 }, { giftId: 'peach', chance: 2 }],
+      [{ giftId: 'diamond', chance: 30 }, { giftId: 'ramen', chance: 30 }, { giftId: 'carousel', chance: 20 }, { giftId: 'peach', chance: 12 }, { giftId: 'saber', chance: 7 }, { giftId: 'helmet', chance: 1 }],
+      [{ giftId: 'ramen', chance: 25 }, { giftId: 'carousel', chance: 25 }, { giftId: 'peach', chance: 20 }, { giftId: 'saber', chance: 15 }, { giftId: 'helmet', chance: 10 }, { giftId: 'cap', chance: 4 }, { giftId: 'pepe', chance: 1 }],
+      [{ giftId: 'peach', chance: 25 }, { giftId: 'saber', chance: 25 }, { giftId: 'helmet', chance: 20 }, { giftId: 'cap', chance: 15 }, { giftId: 'pepe', chance: 10 }, { giftId: 'carousel', chance: 5 }],
+      [{ giftId: 'saber', chance: 20 }, { giftId: 'helmet', chance: 20 }, { giftId: 'cap', chance: 20 }, { giftId: 'pepe', chance: 20 }, { giftId: 'peach', chance: 20 }]
+    ];
     const CASES = [
-      { id: 'free_bear', name: 'Бесплатный кейс (раз в сутки)', price: 0, daily: true, coverArt: 'bear', drops: [ { giftId: 'teddy_15', chance: 100.0 } ] },
-      { id: 'starter_gift', name: 'Стартовый NFT', price: 35, coverArt: 'cake', drops: [ { giftId: 'star_10', chance: 70.0 }, { giftId: 'cake', chance: 27.5 }, { giftId: 'flamingo', chance: 2.0 }, { giftId: 'rose', chance: 0.49 }, { giftId: 'diamond', chance: 0.01 } ] },
-      { id: 'royal_nft', name: 'Королевский NFT', price: 180, coverArt: 'carousel', drops: [ { giftId: 'flamingo', chance: 65.0 }, { giftId: 'rose', chance: 28.0 }, { giftId: 'diamond', chance: 5.5 }, { giftId: 'ramen', chance: 1.2 }, { giftId: 'carousel', chance: 0.29 }, { giftId: 'peach', chance: 0.01 } ] },
-      { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 65.0 }, { giftId: 'ramen', chance: 25.0 }, { giftId: 'carousel', chance: 8.0 }, { giftId: 'peach', chance: 1.5 }, { giftId: 'saber', chance: 0.4 }, { giftId: 'helmet', chance: 0.08 }, { giftId: 'cap', chance: 0.019 }, { giftId: 'pepe', chance: 0.001 } ] }
+      { id: 'free_bear', name: 'Бесплатный кейс', price: 0, daily: true, coverArt: 'bear', drops: [{ giftId: 'teddy_15', chance: 100 }] },
+      ...CASE_DEFS.map((item, index) => ({
+        ...item,
+        drops: CASE_DROP_POOLS[Math.min(6, Math.floor(index / 6))]
+      }))
     ];
 
     const telegramUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
