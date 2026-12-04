@@ -84,6 +84,9 @@ CASE_SERIES = [
     ("case_37", "Дуров", 2399, "cap"),
     ("case_38", "Genesis", 2599, "pepe"),
     ("case_39", "BLUB Elite", 2999, "pepe"),
+    ("case_40", "Джейсон", 399, "helmet"),
+    ("case_41", "Лусия", 499, "rose"),
+    ("case_42", "VICE CITY", 799, "cap"),
 ]
 CASE_DROP_POOLS = [
     [("cake", 70), ("flamingo", 20), ("rose", 8), ("diamond", 1.8), ("ramen", 0.2)],
@@ -192,6 +195,7 @@ def _default_db() -> dict:
             "total_games_played": 0,
         },
         "live_feed": [],
+        "promos": {},
         "app_config": {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 звёзд", "banner_color": "#18351f"},
     }
 
@@ -250,6 +254,8 @@ def load_db_sync() -> dict:
         }
     if not isinstance(data.get("live_feed"), list):
         data["live_feed"] = []
+    if not isinstance(data.get("promos"), dict):
+        data["promos"] = {}
     if not isinstance(data.get("app_config"), dict):
         data["app_config"] = {}
     defaults = {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 звёзд", "banner_color": "#18351f"}
@@ -569,6 +575,7 @@ async def api_state(request: web.Request) -> web.Response:
             "active_mines": active_mines_public,
             "live_feed": db.get("live_feed", []),
             "app_config": db.get("app_config", {}),
+            "promos": db.get("promos", {}) if is_adm else {},
             "is_admin": is_adm,
             "admins": get_admins_list_sync(db) if is_adm else [],
             "players": players_map,
@@ -630,7 +637,7 @@ async def api_action(request: web.Request) -> web.Response:
                 user["last_free_case_ts"] = now_ts
             else:
                 if _to_int_stars(user.get("balance_stars", 0)) < price:
-                    return web.json_response({"error": "no money"}, status=400)
+                    return web.json_response({"error": "Недостаточно средств."}, status=400)
                 user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - price
                 user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + price
                 user["rakeback_stars"] = _to_int_stars(user.get("rakeback_stars", 0)) + price // 200
@@ -723,14 +730,22 @@ async def api_action(request: web.Request) -> web.Response:
         elif action == "promo":
             p = data.get("payload") or {}
             code = str(p.get("code", "")).strip().upper()
-            promos = {"BLUB2026": 50, "BEAR15": 15, "STARS100": 100}
+            promos = db.setdefault("promos", {})
+            promo = promos.get(code)
             used = list(user.get("used_promos") or [])
-            if not code or code in used or code not in promos:
-                return web.json_response({"error": "bad promo"}, status=400)
+            if not code or code in used or not isinstance(promo, dict):
+                return web.json_response({"error": "Промокод недействителен или уже использован."}, status=400)
             used.append(code)
             user["used_promos"] = used
-            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + promos[code]
-            result["credited"] = promos[code]
+            if promo.get("type") == "deposit_percent":
+                user["pending_deposit_bonus_percent"] = max(int(user.get("pending_deposit_bonus_percent", 0) or 0), min(200, int(promo.get("value", 0) or 0)))
+                result["credited"] = 0
+                result["deposit_bonus_percent"] = user["pending_deposit_bonus_percent"]
+            else:
+                credited = _to_int_stars(promo.get("value", 0))
+                user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + credited
+                result["credited"] = credited
+            promo["uses"] = int(promo.get("uses", 0) or 0) + 1
 
         elif action == "claim_bonus":
             p = data.get("payload") or {}
@@ -837,7 +852,9 @@ async def api_action(request: web.Request) -> web.Response:
             if bet < 1 or not 1 <= mines_count <= 24:
                 return web.json_response({"error": "Ставка должна быть от 1, количество мин — от 1 до 24."}, status=400)
             if isinstance(user.get("active_mines"), dict):
-                return web.json_response({"error": "У вас уже идёт раунд Mines."}, status=409)
+                active = user["active_mines"]
+                result["mines"] = {"game_id": active.get("game_id"), "bet": _to_int_stars(active.get("bet", 0)), "mines_count": int(active.get("mines_count", 5)), "revealed": list(active.get("revealed") or [])}
+                result["resumed"] = True
             if _to_int_stars(user.get("balance_stars", 0)) < bet:
                 return web.json_response({"error": "no money"}, status=400)
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - bet
@@ -899,6 +916,32 @@ async def api_action(request: web.Request) -> web.Response:
                 user["best_win_game"] = "Мины"
             result["mines"] = {"hit": False, "cashed_out": True, "win": win, "multiplier": multiplier, "revealed": game.get("revealed", [])}
             user.pop("active_mines", None)
+
+        elif action == "admin_create_promo":
+            if not is_user_admin_sync(db, uid):
+                return web.json_response({"error": "forbidden"}, status=403)
+            p = data.get("payload") or {}
+            code = str(p.get("code", "")).strip().upper()
+            promo_type = str(p.get("type", "balance"))
+            value = _to_int_stars(p.get("value", 0))
+            if not re.fullmatch(r"[A-Z0-9_-]{3,24}", code):
+                return web.json_response({"error": "Код: 3–24 символа A-Z, 0-9, _ или -."}, status=400)
+            if value < 1 or (promo_type == "deposit_percent" and value > 200) or promo_type not in ("balance", "deposit_percent"):
+                return web.json_response({"error": "Некорректное значение промокода."}, status=400)
+            promos = db.setdefault("promos", {})
+            if code in promos:
+                return web.json_response({"error": "Такой промокод уже существует."}, status=409)
+            promos[code] = {"type": promo_type, "value": value, "created_at": now_ts, "uses": 0}
+            result["promos"] = promos
+            result["created_code"] = code
+
+        elif action == "admin_delete_promo":
+            if not is_user_admin_sync(db, uid):
+                return web.json_response({"error": "forbidden"}, status=403)
+            p = data.get("payload") or {}
+            code = str(p.get("code", "")).strip().upper()
+            db.setdefault("promos", {}).pop(code, None)
+            result["promos"] = db.get("promos", {})
 
         elif action == "admin_update_config":
             if not is_user_admin_sync(db, uid):
@@ -1190,7 +1233,7 @@ async def on_successful_payment(message: Message) -> None:
     if sp.currency != "XTR" or paid_stars < 1:
         await message.answer("Не удалось подтвердить платёж Telegram Stars.")
         return
-    total_credit = paid_stars  # strict 1:1, no deposit bonus
+    total_credit = paid_stars
     payment_id = str(sp.telegram_payment_charge_id or "")
     uid = str(message.from_user.id)
 
@@ -1210,6 +1253,10 @@ async def on_successful_payment(message: Message) -> None:
         if payment_id and payment_id in processed:
             await message.answer("Этот платёж уже был зачислен ранее.")
             return
+        bonus_percent = max(0, min(200, int(user.get("pending_deposit_bonus_percent", 0) or 0)))
+        bonus_credit = int(paid_stars * bonus_percent / 100)
+        total_credit += bonus_credit
+        user["pending_deposit_bonus_percent"] = 0
         user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + total_credit
         if payment_id:
             processed.append(payment_id)
@@ -1315,13 +1362,13 @@ DEMO_BOT_NAMES = [
 
 
 async def demo_live_activity_loop() -> None:
-    """Clearly marked demo actors; never represented as real Telegram users."""
+    """Synthetic BOT activity for the public activity feed; not real player sessions."""
     rng = random.SystemRandom()
     paid_case_ids = [case_id for case_id, cfg in CASE_CATALOG.items() if not cfg.get("daily")]
     bot_queue = list(DEMO_BOT_NAMES)
     rng.shuffle(bot_queue)
     while True:
-        await asyncio.sleep(rng.randint(25, 110))
+        await asyncio.sleep(rng.randint(4, 12))
         try:
             if not bot_queue:
                 bot_queue = list(DEMO_BOT_NAMES)
@@ -1338,13 +1385,13 @@ async def demo_live_activity_loop() -> None:
                     "user": bot_name,
                     "gift": gift_id,
                     "gift_id": gift_id,
-                    "mode": "Демо-кейс",
+                    "mode": "Кейс",
                     "is_bot": True,
                     "ts": int(time.time()),
                 })
                 await asyncio.to_thread(save_db_sync, db)
         except Exception as exc:
-            print(f"[demo-live] update failed: {exc}")
+            print(f"[live-bot] update failed: {exc}")
 
 
 async def background_heartbeat_loop() -> None:
