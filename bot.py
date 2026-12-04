@@ -671,7 +671,7 @@ async def api_action(request: web.Request) -> web.Response:
                 inv.append({"giftId": gift_id, "obtainedAt": datetime.now(timezone.utc).isoformat()})
                 user["inventory"] = inv
 
-            if gift_id:
+            if gift_id and str(gift_id) not in STAR_REWARDS:
                 _append_live_feed(db, {
                     "user": user.get("username") or user.get("first_name") or "Игрок",
                     "gift": prize_title or str(gift_id),
@@ -839,6 +839,9 @@ async def api_action(request: web.Request) -> web.Response:
             multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), time.time())
             if multiplier >= float(CRASH_ROUND["crash_point"]):
                 return web.json_response({"error": "Слишком поздно: раунд уже завершился."}, status=409)
+            auto = float(active.get("auto_cashout", 0) or 0)
+            if auto >= 1.1:
+                multiplier = min(multiplier, auto)
             bet = _to_int_stars(active.get("bet", 0))
             win = int(bet * multiplier)
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + win
