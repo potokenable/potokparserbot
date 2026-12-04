@@ -111,6 +111,7 @@ def _default_user(tg_id: str, first_name: str = "Игрок", username: str = ""
         "referrals_count": 0,
         "used_promos": [],
         "inventory": [],
+        "pending_bets": [],
         "banned": False,
         "restricted_until": 0,
         "luck_offset": 0,
@@ -434,23 +435,47 @@ async def api_action(request: web.Request) -> web.Response:
 
         elif action == "bet":
             p = data.get("payload") or {}
-            game = str(p.get("game", ""))
+            game = str(p.get("game", "")).strip()
             bet = _to_int_stars(p.get("bet", 0))
-            if bet < 1:
-                return web.json_response({"error": "bet too small"}, status=400)
+            if not game or len(game) > 40 or bet < 1:
+                return web.json_response({"error": "invalid bet"}, status=400)
+
+            pending = list(user.get("pending_bets") or [])
+            # Refund abandoned rounds after 15 minutes so reloads cannot trap balances.
+            still_pending = []
+            for item in pending:
+                if now_ts - int(item.get("created_at", 0) or 0) > 900:
+                    user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(item.get("bet", 0))
+                else:
+                    still_pending.append(item)
+            pending = still_pending
+            if any(item.get("game") == game for item in pending):
+                return web.json_response({"error": "round already active"}, status=409)
             if _to_int_stars(user.get("balance_stars", 0)) < bet:
                 return web.json_response({"error": "no money"}, status=400)
+
             user["balance_stars"] = _to_int_stars(user["balance_stars"]) - bet
             user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + bet
             user["rakeback_stars"] = _to_int_stars(user.get("rakeback_stars", 0)) + bet // 200
             user["staking_stars"] = _to_int_stars(user.get("staking_stars", 0)) + bet // 40
-            user["active_mode"] = game or user.get("active_mode", "В сети")
+            pending.append({"game": game, "bet": bet, "created_at": now_ts})
+            user["pending_bets"] = pending
+            user["active_mode"] = game
             user["last_seen_ts"] = now_ts
 
         elif action == "result":
             p = data.get("payload") or {}
-            game = str(p.get("game", ""))
+            game = str(p.get("game", "")).strip()
             bet = _to_int_stars(p.get("bet", 0))
+            pending = list(user.get("pending_bets") or [])
+            match_index = next((i for i, item in enumerate(pending)
+                                if item.get("game") == game and _to_int_stars(item.get("bet", 0)) == bet
+                                and now_ts - int(item.get("created_at", 0) or 0) <= 900), None)
+            if match_index is None:
+                return web.json_response({"error": "no matching active bet"}, status=409)
+            pending.pop(match_index)
+            user["pending_bets"] = pending
+
             win = _to_int_stars(p.get("win", 0))
             mult = float(p.get("mult", 1) or 1)
             prize_title = str(p.get("prize_title", "") or "")
