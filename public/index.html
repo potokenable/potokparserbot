@@ -1628,11 +1628,6 @@
     }
 
     async function loadTelegramGiftImages() {
-      const emojiToArt = {
-        '🧸': 'bear', '🌹': 'rose', '🎂': 'cake', '💎': 'diamond',
-        '🦩': 'flamingo', '🍜': 'ramen', '🎠': 'carousel', '🍑': 'peach',
-        '⚔️': 'saber', '🪖': 'helmet', '🧢': 'cap', '🐸': 'pepe'
-      };
       // Sticker emoji values vary between Telegram gift generations. Match by
       // the official star price as a stable fallback for the catalog art.
       const starCountToArt = {
@@ -1645,7 +1640,7 @@
         if (!response.ok) return;
         const data = await response.json();
         for (const gift of (data.gifts || [])) {
-          const art = emojiToArt[gift.emoji] || starCountToArt[Number(gift.star_count)];
+          const art = starCountToArt[Number(gift.star_count)];
           if (art && gift.image_file_id && !telegramGiftImageByArt[art]) {
             telegramGiftImageByArt[art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
           }
