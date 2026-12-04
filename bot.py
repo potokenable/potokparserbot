@@ -42,6 +42,29 @@ API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 DB_LOCK = asyncio.Lock()
 LIVE_FEED_MAX = 30
 DAILY_CASE_COOLDOWN_SEC = 86400
+CASE_CATALOG = {
+    "free_bear": {"price": 0, "daily": True, "drops": [
+        {"giftId": "star_1", "chance": 64.999}, {"giftId": "star_3", "chance": 23.0},
+        {"giftId": "star_5", "chance": 9.0}, {"giftId": "star_10", "chance": 3.0},
+        {"giftId": "teddy_15", "chance": 0.001}]},
+    "starter_gift": {"price": 35, "daily": False, "drops": [
+        {"giftId": "star_10", "chance": 54.0}, {"giftId": "cake", "chance": 32.0},
+        {"giftId": "flamingo", "chance": 11.5}, {"giftId": "rose", "chance": 2.35},
+        {"giftId": "diamond", "chance": 0.15}]},
+    "royal_nft": {"price": 180, "daily": False, "drops": [
+        {"giftId": "flamingo", "chance": 48.0}, {"giftId": "rose", "chance": 31.0},
+        {"giftId": "diamond", "chance": 15.0}, {"giftId": "ramen", "chance": 4.5},
+        {"giftId": "carousel", "chance": 1.45}, {"giftId": "peach", "chance": 0.05}]},
+    "durov_vault": {"price": 650, "daily": False, "drops": [
+        {"giftId": "diamond", "chance": 45.0}, {"giftId": "ramen", "chance": 30.0},
+        {"giftId": "carousel", "chance": 17.0}, {"giftId": "peach", "chance": 6.2},
+        {"giftId": "saber", "chance": 1.4}, {"giftId": "helmet", "chance": 0.32},
+        {"giftId": "cap", "chance": 0.075}, {"giftId": "pepe", "chance": 0.005}]}
+}
+GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
+    "rose": 73, "cake": 36, "diamond": 145, "flamingo": 65, "ramen": 388,
+    "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 8500}
+STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 API_BOT = None
 
 
