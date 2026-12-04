@@ -799,6 +799,7 @@
       try {
         const d = await apiGetState();
         state.user = { ...state.user, ...d.user };
+        if (d.active_mines) restoreActiveMines(d.active_mines);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
@@ -821,6 +822,7 @@
       try {
         const d = await apiGetState();
         state.user = { ...state.user, ...d.user };
+        if (d.active_mines && !minesGame.active) restoreActiveMines(d.active_mines);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
@@ -1368,6 +1370,23 @@
       } catch (e) {
         cashoutBtn.disabled = false;
       }
+    }
+
+    function restoreActiveMines(data) {
+      if (!data || !data.game_id) return;
+      minesGame = {
+        active: true,
+        gameId: data.game_id,
+        bet: intStars(data.bet),
+        minesCount: Number(data.mines_count || 5),
+        minePositions: new Set(),
+        revealed: new Set((data.revealed || []).map(Number))
+      };
+      document.getElementById('minesStartBtn').disabled = true;
+      document.getElementById('minesStartBtn').textContent = 'Раунд продолжается';
+      document.getElementById('minesCashoutBtn').disabled = minesGame.revealed.size === 0;
+      renderMinesGrid();
+      updateMinesPreview();
     }
 
     // Upgrades
