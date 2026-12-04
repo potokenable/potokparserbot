@@ -25,7 +25,7 @@ function sign(bodyStr) {
   return crypto.createHmac('sha256', API_SECRET).update(bodyStr).digest('hex');
 }
 
-function proxyToBot(method, urlPath, query, bodyObj) {
+function proxyToBot(method, urlPath, query, bodyObj, telegramInitData) {
   return new Promise((resolve, reject) => {
     const bodyStr = bodyObj ? JSON.stringify(bodyObj) : '';
     const url = new URL(BOT_API_URL + urlPath + (query ? '?' + query : ''));
@@ -34,7 +34,7 @@ function proxyToBot(method, urlPath, query, bodyObj) {
       hostname: url.hostname,
       port: url.port,
       path: url.pathname + url.search,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': telegramInitData || '' }
     };
     if (bodyStr) {
       options.headers['X-Signature'] = sign(bodyStr);
@@ -78,7 +78,7 @@ const server = http.createServer(async (req, res) => {
           bodyObj = {};
         }
       }
-      const r = await proxyToBot(req.method, pathname, query, bodyObj);
+      const r = await proxyToBot(req.method, pathname, query, bodyObj, req.headers['x-telegram-init-data']);
       const responseHeaders = { 'Content-Type': r.contentType };
       if (r.cacheControl) responseHeaders['Cache-Control'] = r.cacheControl;
       res.writeHead(r.status, responseHeaders);
