@@ -549,6 +549,15 @@ async def api_state(request: web.Request) -> web.Response:
         if isinstance(active_mines, dict) and now - int(active_mines.get("created_at", 0) or 0) > 900:
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(active_mines.get("bet", 0))
             user.pop("active_mines", None)
+        active_mines_public = None
+        if isinstance(user.get("active_mines"), dict):
+            game = user["active_mines"]
+            active_mines_public = {
+                "game_id": game.get("game_id"),
+                "bet": _to_int_stars(game.get("bet", 0)),
+                "mines_count": int(game.get("mines_count", 5)),
+                "revealed": list(game.get("revealed") or []),
+            }
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
         await asyncio.to_thread(save_db_sync, db)
@@ -556,6 +565,7 @@ async def api_state(request: web.Request) -> web.Response:
         players_map = {k: _public_user_view(v) for k, v in (db.get("users") or {}).items() if isinstance(v, dict)} if is_adm else {}
         return web.json_response({
             "user": _public_user_view(user),
+            "active_mines": active_mines_public,
             "live_feed": db.get("live_feed", []),
             "app_config": db.get("app_config", {}),
             "is_admin": is_adm,
