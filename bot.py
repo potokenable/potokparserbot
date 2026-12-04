@@ -849,7 +849,10 @@ async def api_action(request: web.Request) -> web.Response:
         elif action == "mines_start":
             p = data.get("payload") or {}
             bet = _to_int_stars(p.get("bet", 0))
-            mines_count = int(p.get("mines_count", 5))
+            try:
+                mines_count = int(p.get("mines_count", 5))
+            except (TypeError, ValueError):
+                return web.json_response({"error": "Введите от 1 до 24 мин."}, status=400)
             if bet < 1 or not 1 <= mines_count <= 24:
                 return web.json_response({"error": "Ставка должна быть от 1, количество мин — от 1 до 24."}, status=400)
             if isinstance(user.get("active_mines"), dict):
