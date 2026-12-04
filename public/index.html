@@ -158,10 +158,10 @@
     <div class="live-strip" id="liveStrip"></div>
 
     <section id="tab-games">
-      <div class="promo-banner">
+      <div class="promo-banner" id="promoBanner">
         <span class="promo-tag">@blubnft_bot • NFT GIFTS</span>
-        <h2>BLUB: Кейсы, Краш, Мины и Апгрейды</h2>
-        <p>Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐</p>
+        <h2 id="promoBannerTitle">BLUB: Кейсы, Краш, Мины и Апгрейды</h2>
+        <p id="promoBannerText">Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐</p>
         <button class="btn-primary" onclick="switchTab('cases')">Открыть кейсы</button>
       </div>
 
@@ -433,6 +433,18 @@
           <div id="adminActiveNowList" style="font-size:12px;color:var(--green-light);">—</div>
         </div>
 
+        <div class="admin-block">
+          <div class="admin-block-title"><span>Настройка главной панели</span></div>
+          <input class="input-field" id="adminBannerTitle" maxlength="90" placeholder="Заголовок панели" />
+          <textarea class="input-field" id="adminBannerText" maxlength="180" rows="2" placeholder="Описание панели" style="margin-top:7px;resize:vertical;"></textarea>
+          <div class="input-row" style="margin-top:7px;">
+            <label style="font-size:12px;color:var(--text-gray);">Цвет панели</label>
+            <input type="color" id="adminBannerColor" value="#18351f" style="width:60px;height:38px;padding:2px;border:0;background:transparent;" />
+            <button class="btn-primary" onclick="saveAppConfig()">Сохранить</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-gray);margin-top:5px;">Изменения применяются сразу всем игрокам.</div>
+        </div>
+
         <div style="font-size:12px;color:var(--text-gray);margin-bottom:8px;">Все игроки (нажмите на человека для открытия профиля):</div>
         <div id="adminPlayersList"></div>
       </div>
@@ -689,6 +701,7 @@
       },
       playersDirectory: (initialBundle && initialBundle.players) ? initialBundle.players : {},
       selectedAdminPlayerId: null,
+      appConfig: { banner_title: 'BLUB: Кейсы, Краш, Мины и Апгрейды', banner_text: 'Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐', banner_color: '#18351f' },
       liveFeed: [],
       selectedCase: null,
       pendingCaseIndex: null,
@@ -726,6 +739,7 @@
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
       }
       if (Array.isArray(data.live_feed)) state.liveFeed = data.live_feed;
+      if (data.app_config) state.appConfig = { ...state.appConfig, ...data.app_config };
       if (data.players && typeof data.players === 'object') {
         state.playersDirectory = { ...data.players };
         const canonicalSelf = state.playersDirectory[state.user.tg_id];
@@ -742,6 +756,7 @@
         state.user = { ...state.user, ...d.user };
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
         if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
         if (Array.isArray(d.admins)) state.admins = d.admins.map(String);
@@ -763,6 +778,7 @@
         state.user = { ...state.user, ...d.user };
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
         if (Array.isArray(d.admins)) state.admins = d.admins.map(String);
         renderAll();
@@ -885,8 +901,37 @@
       if (inputId === 'minesBetInput') updateMinesPreview();
     }
 
+    function applyAppConfig() {
+      const cfg = state.appConfig || {};
+      const banner = document.getElementById('promoBanner');
+      const title = document.getElementById('promoBannerTitle');
+      const body = document.getElementById('promoBannerText');
+      if (title) title.textContent = cfg.banner_title || '';
+      if (body) body.textContent = cfg.banner_text || '';
+      if (banner) {
+        const color = /^#[0-9a-f]{6}$/i.test(cfg.banner_color || '') ? cfg.banner_color : '#18351f';
+        banner.style.background = color;
+        banner.style.borderColor = color;
+      }
+    }
+
+    async function saveAppConfig() {
+      const payload = {
+        banner_title: document.getElementById('adminBannerTitle').value.trim(),
+        banner_text: document.getElementById('adminBannerText').value.trim(),
+        banner_color: document.getElementById('adminBannerColor').value
+      };
+      try {
+        const result = await apiAction('admin_update_config', payload);
+        if (result.app_config) state.appConfig = { ...state.appConfig, ...result.app_config };
+        applyAppConfig();
+        showToast('Панель обновлена для всех игроков');
+      } catch (e) {}
+    }
+
     function renderAll() {
       if (checkAccessBlock()) return;
+      applyAppConfig();
       const u = state.user;
       document.getElementById('starIconHeader').innerHTML = renderGiftArt('star', 16);
       document.getElementById('balanceDisplay').textContent = intStars(u.balance_stars);
@@ -1409,6 +1454,9 @@
 
     function openAdminPanel() {
       state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
+      document.getElementById('adminBannerTitle').value = state.appConfig.banner_title || '';
+      document.getElementById('adminBannerText').value = state.appConfig.banner_text || '';
+      document.getElementById('adminBannerColor').value = state.appConfig.banner_color || '#18351f';
       backToPlayersList();
       document.getElementById('adminModal').classList.add('open');
     }
