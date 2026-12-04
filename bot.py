@@ -838,6 +838,41 @@ async def api_action(request: web.Request) -> web.Response:
             user.pop("active_crash", None)
             result["crash"] = {"cashed_out": True, "win": win, "multiplier": multiplier}
 
+        elif action == "upgrade_gift":
+            p = data.get("payload") or {}
+            inventory = list(user.get("inventory") or [])
+            inventory_index = int(p.get("inventory_index", -1))
+            target_gift_id = str(p.get("target_gift_id", ""))
+            if not 0 <= inventory_index < len(inventory):
+                return web.json_response({"error": "Выберите подарок из инвентаря."}, status=400)
+            if target_gift_id not in GIFT_VALUES or target_gift_id in STAR_REWARDS:
+                return web.json_response({"error": "Выбранная цель недоступна для апгрейда."}, status=400)
+            source_item = inventory[inventory_index]
+            source_gift_id = str(source_item.get("giftId", ""))
+            source_value = GIFT_VALUES.get(source_gift_id)
+            target_value = GIFT_VALUES.get(target_gift_id)
+            if source_value is None or target_value is None or source_gift_id in STAR_REWARDS:
+                return web.json_response({"error": "Исходный предмет нельзя улучшить."}, status=400)
+            chance = min(95.0, max(1.0, round((source_value / target_value) * 90.0, 2)))
+            won = random.SystemRandom().random() * 100.0 < chance
+            inventory.pop(inventory_index)
+            if won:
+                inventory.append({
+                    "giftId": target_gift_id,
+                    "obtainedAt": datetime.now(timezone.utc).isoformat(),
+                    "upgraded_from": source_gift_id,
+                })
+            user["inventory"] = inventory
+            user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+            db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+            if won:
+                user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
+            result["upgrade"] = {
+                "won": won, "chance": chance,
+                "source_gift_id": source_gift_id,
+                "target_gift_id": target_gift_id,
+            }
+
         elif action == "mines_start":
             p = data.get("payload") or {}
             bet = _to_int_stars(p.get("bet", 0))
