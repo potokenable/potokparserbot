@@ -1509,6 +1509,8 @@
           if (status === 'paid') {
             showToast('Оплата подтверждена. Обновляю баланс.');
             refreshCanonicalState();
+            setTimeout(refreshCanonicalState, 1200);
+            setTimeout(refreshCanonicalState, 3500);
           } else if (status === 'failed') {
             showToast('Платёж не прошёл');
           }
