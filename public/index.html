@@ -1477,6 +1477,7 @@
       const sourceItem = (state.user.inventory || [])[index];
       const target = getGift(document.getElementById('upgradeTargetSelect').value);
       if (!sourceItem) return showToast('Сначала выбери подарок из инвентаря');
+      if (!target) return showToast('Выбери подарок для улучшения');
       const spinBtn = document.getElementById('upgradeSpinBtn');
       spinBtn.disabled = true;
       try {
@@ -1494,7 +1495,7 @@
           populateUpgradeSources();
           renderUpgradeWheel();
           spinBtn.disabled = !(state.user.inventory || []).length;
-        }, 1200);
+        }, 3000);
       } catch (e) {
         spinBtn.disabled = !(state.user.inventory || []).length;
       }
