@@ -396,7 +396,7 @@ async def crash_round_loop() -> None:
             })
         elif CRASH_ROUND["phase"] == "running":
             multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now)
-            settle = False
+            settled_count = 0
             async with DB_LOCK:
                 db = await asyncio.to_thread(load_db_sync)
                 for player in (db.get("users") or {}).values():
@@ -418,13 +418,13 @@ async def crash_round_loop() -> None:
                             player["best_win_mult"] = int(round(auto))
                             player["best_win_game"] = "Краш"
                         player.pop("active_crash", None)
-                        settle = True
+                        settled_count += 1
                     elif multiplier >= float(CRASH_ROUND["crash_point"]):
                         player["games_played"] = _to_int_stars(player.get("games_played", 0)) + 1
                         player.pop("active_crash", None)
-                        settle = True
-                if settle:
-                    db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+                        settled_count += 1
+                if settled_count:
+                    db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + settled_count
                     await asyncio.to_thread(save_db_sync, db)
             if multiplier >= float(CRASH_ROUND["crash_point"]):
                 CRASH_ROUND["phase"] = "crashed"
