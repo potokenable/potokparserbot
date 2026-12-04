@@ -586,9 +586,7 @@
         ? 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/' + encodeURIComponent(catalogName) + '.webp'
         : '';
       const actualImage = catalogImage || telegramGiftImageByArt[artKey];
-      if (actualImage) {
-        return `<img src="${actualImage}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;" loading="lazy" />`;
-      }
+      const fallbackImage = telegramGiftImageByArt[artKey] || '';
       const svgs = {
         star: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 6L40.3 22.8L58.8 25.5L45.4 38.5L48.6 57L32 48.2L15.4 57L18.6 38.5L5.2 25.5L23.7 22.8L32 6Z" fill="#FFB703" stroke="#FFF3B0" stroke-width="2"/></svg>`,
         bear: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="17" cy="18" r="9" fill="#A46232"/><circle cx="47" cy="18" r="9" fill="#A46232"/><ellipse cx="32" cy="44" rx="15" ry="14" fill="#A46232"/><circle cx="32" cy="27" r="14" fill="#B8733F"/><ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#E8B88A"/><circle cx="27" cy="24" r="2" fill="#1A1A1A"/><circle cx="37" cy="24" r="2" fill="#1A1A1A"/><path d="M25 41H39L38 51H26L25 41Z" fill="#00B000" stroke="#88EF1B" stroke-width="1.2"/></svg>`,
@@ -604,6 +602,9 @@
         cap: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M16 34C16 20 23 14 32 14C41 14 48 20 48 34H16Z" fill="#88EF1B"/></svg>`,
         pepe: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="36" rx="20" ry="16" fill="#00B000"/><circle cx="25" cy="24" r="6" fill="#F0F0F0"/><circle cx="39" cy="24" r="6" fill="#F0F0F0"/></svg>`
       };
+      if (actualImage) {
+        return `<img src="${actualImage}" data-fallback="${fallbackImage}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" /><span style="display:none;align-items:center;justify-content:center;">${svgs[artKey] || svgs.star}</span>`;
+      }
       return svgs[artKey] || svgs.star;
     }
 
