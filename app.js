@@ -121,23 +121,44 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-// Bothost's generated Dockerfile starts `node app.js` directly (not `npm start`).
-// Start the Python Telegram bot/API here as well, otherwise /api/* always returns
-// "bot unreachable" because nothing listens on BOT_API_URL.
-const botProcess = spawn('python3', [path.join(__dirname, 'bot.py')], {
-  cwd: __dirname,
-  env: process.env,
-  stdio: 'inherit'
-});
+// Bothost's generated Dockerfile starts `node app.js` directly. Install
+// Python requirements first because the platform currently installs only npm deps.
+let botProcess = null;
+let stopping = false;
 
-botProcess.on('error', (error) => {
-  console.error('[boot] Failed to start Python bot:', error);
-});
-botProcess.on('exit', (code, signal) => {
-  console.error(`[boot] Python bot exited (code=${code}, signal=${signal || 'none'}). Web server remains available.`);
-});
+function startPythonBot() {
+  console.log('[boot] Installing Python dependencies from requirements.txt');
+  const installer = spawn('python3', [
+    '-m', 'pip', 'install', '--disable-pip-version-check',
+    '--break-system-packages', '-r', path.join(__dirname, 'requirements.txt')
+  ], { cwd: __dirname, env: process.env, stdio: 'inherit' });
+
+  installer.on('error', (error) => {
+    console.error('[boot] Could not start pip installer:', error);
+  });
+  installer.on('exit', (code, signal) => {
+    if (stopping) return;
+    if (code !== 0) {
+      console.error(`[boot] Python dependency installation failed (code=${code}, signal=${signal || 'none'}). Check that pip is available and the host allows package downloads.`);
+      return;
+    }
+    console.log('[boot] Python dependencies installed; starting Telegram bot/API');
+    botProcess = spawn('python3', [path.join(__dirname, 'bot.py')], {
+      cwd: __dirname,
+      env: process.env,
+      stdio: 'inherit'
+    });
+    botProcess.on('error', (error) => {
+      console.error('[boot] Failed to start Python bot:', error);
+    });
+    botProcess.on('exit', (botCode, botSignal) => {
+      console.error(`[boot] Python bot exited (code=${botCode}, signal=${botSignal || 'none'}). Web server remains available.`);
+    });
+  });
+}
 
 function stopChildren() {
+  stopping = true;
   if (botProcess && !botProcess.killed) botProcess.kill('SIGTERM');
 }
 process.on('SIGTERM', stopChildren);
@@ -146,5 +167,5 @@ process.on('SIGINT', stopChildren);
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Сервер запущен на порту ${PORT}`);
   console.log(`🔗 Bot API: ${BOT_API_URL}`);
-  console.log('[boot] Python Telegram bot/API process started');
+  startPythonBot();
 });
