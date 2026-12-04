@@ -223,6 +223,7 @@
             <option value="10">10 мин</option>
             <option value="15">15 мин</option>
             <option value="20">20 мин</option>
+            <option value="24">24 мины</option>
           </select>
         </div>
         <div class="quick-pills">
@@ -1073,90 +1074,112 @@
       await recordBetAndResult('Краш', bet, win, mult);
     }
 
-    // Mines
-    let minesGame = { active: false, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
+    // Mines — all outcomes and mine positions are stored and validated by the server.
+    let minesGame = { active: false, gameId: null, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
     function calcMinesMultiplier(minesCount, safeRevealed) {
       if (safeRevealed === 0) return 1.0;
       let mult = 0.97;
       for (let i = 0; i < safeRevealed; i++) mult *= (25 - i) / (25 - minesCount - i);
-      return Number(mult.toFixed(2));
+      return Number(mult.toFixed(4));
     }
 
     function updateMinesPreview() {
       const minesCount = Number(document.getElementById('minesCountSelect').value || 5);
-      const bet = intStars(document.getElementById('minesBetInput').value || 0);
+      const bet = minesGame.bet || intStars(document.getElementById('minesBetInput').value || 0);
       const mult = minesGame.active ? calcMinesMultiplier(minesGame.minesCount, minesGame.revealed.size) : calcMinesMultiplier(minesCount, 1);
-      document.getElementById('minesMultLabel').textContent = minesGame.active ? `Множитель: ${mult.toFixed(2)}x` : `1-й шаг: ${mult.toFixed(2)}x`;
-      document.getElementById('minesCashoutBtn').textContent = minesGame.active ? `Забрать ${intStars(bet * mult)} ⭐` : 'Забрать 0 ⭐';
+      document.getElementById('minesMultLabel').textContent = minesGame.active ? `Множитель: ${mult.toFixed(2)}x` : `Первый безопасный шаг: ${mult.toFixed(2)}x`;
+      document.getElementById('minesCashoutBtn').textContent = minesGame.active ? `Забрать примерно ${intStars(bet * mult)}` : 'Забрать выигрыш';
     }
 
     function renderMinesGrid() {
       const grid = document.getElementById('minesGrid');
       grid.innerHTML = '';
       for (let i = 0; i < 25; i++) {
-        const cell = document.createElement('div');
+        const cell = document.createElement('button');
+        cell.type = 'button';
         cell.className = 'mine-cell';
+        cell.disabled = !minesGame.active || minesGame.revealed.has(i);
         if (minesGame.revealed.has(i)) {
-          if (minesGame.minePositions.has(i)) { cell.classList.add('boom'); cell.textContent = '💣'; }
-          else { cell.classList.add('safe'); cell.textContent = '⭐'; }
+          if (minesGame.minePositions.has(i)) {
+            cell.classList.add('boom');
+            cell.innerHTML = '<svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><circle cx="32" cy="34" r="17" fill="#ff5364"/><path d="M32 8v9M20 14l5 7M44 14l-5 7M13 34H7M57 34h-6M20 51l-5 6M44 51l5 6" stroke="#ff5364" stroke-width="5" stroke-linecap="round"/></svg>';
+          } else {
+            cell.classList.add('safe');
+            cell.innerHTML = renderGiftArt('star', 28);
+          }
         }
-        cell.onclick = () => clickMineCell(i);
+        cell.addEventListener('click', () => clickMineCell(i));
         grid.appendChild(cell);
       }
     }
 
     async function startMinesRound() {
-      if (checkAccessBlock()) return;
-      if (minesGame.active) return;
+      if (checkAccessBlock() || minesGame.active) return;
       const bet = intStars(document.getElementById('minesBetInput').value);
       const minesCount = Number(document.getElementById('minesCountSelect').value);
-      if (bet < 1) return showToast('Ставка от 1 ⭐');
-
+      if (bet < 1) return showToast('Ставка должна быть не меньше 1');
+      if (minesCount < 1 || minesCount > 24) return showToast('Можно выбрать от 1 до 24 мин');
+      const startBtn = document.getElementById('minesStartBtn');
+      startBtn.disabled = true;
       try {
-        await apiAction('bet', { game: 'Мины', bet });
-      } catch (e) { return; }
-
-      const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
-      const minePositions = new Set();
-      while (minePositions.size < minesCount) {
-        const cand = Math.floor(Math.random() * 25);
-        if (factor >= 1 && Math.random() > 0.25 && minePositions.size > 0) continue;
-        minePositions.add(cand);
+        const response = await apiAction('mines_start', { bet, mines_count: minesCount });
+        const game = response.mines;
+        minesGame = {
+          active: true, gameId: game.game_id, bet, minesCount,
+          minePositions: new Set(), revealed: new Set()
+        };
+        document.getElementById('minesCashoutBtn').disabled = false;
+        startBtn.textContent = 'Раунд начат';
+        renderMinesGrid();
+        updateMinesPreview();
+      } catch (e) {
+        startBtn.disabled = false;
       }
-      minesGame = { active: true, bet, minesCount, minePositions, revealed: new Set() };
-      document.getElementById('minesStartBtn').disabled = true;
-      document.getElementById('minesCashoutBtn').disabled = false;
-      renderMinesGrid();
-      updateMinesPreview();
     }
 
-    function clickMineCell(index) {
+    async function clickMineCell(index) {
       if (!minesGame.active || minesGame.revealed.has(index)) return;
-      minesGame.revealed.add(index);
-      if (minesGame.minePositions.has(index)) {
-        minesGame.active = false;
-        for (const m of minesGame.minePositions) minesGame.revealed.add(m);
+      const cells = document.querySelectorAll('#minesGrid .mine-cell');
+      cells.forEach((cell) => { cell.disabled = true; });
+      try {
+        const response = await apiAction('mines_reveal', { game_id: minesGame.gameId, index });
+        const outcome = response.mines;
+        minesGame.revealed = new Set(outcome.revealed || []);
+        if (outcome.hit) {
+          minesGame.active = false;
+          minesGame.minePositions = new Set(outcome.mine_positions || []);
+          for (const pos of minesGame.minePositions) minesGame.revealed.add(Number(pos));
+          document.getElementById('minesStartBtn').disabled = false;
+          document.getElementById('minesStartBtn').textContent = 'Начать игру';
+          document.getElementById('minesCashoutBtn').disabled = true;
+          showToast('Раунд завершён. Попалась мина.');
+        } else {
+          document.getElementById('minesMultLabel').textContent = `Множитель: ${Number(outcome.multiplier).toFixed(2)}x`;
+          document.getElementById('minesCashoutBtn').textContent = `Забрать ${outcome.win_preview}`;
+        }
         renderMinesGrid();
-        document.getElementById('minesStartBtn').disabled = false;
-        document.getElementById('minesCashoutBtn').disabled = true;
-        showToast('💣 Мина!');
-        recordBetAndResult('Мины', intStars(minesGame.bet), 0, 0);
-        return;
+        updateMinesPreview();
+      } catch (e) {
+        renderMinesGrid();
       }
-      renderMinesGrid();
-      updateMinesPreview();
     }
 
     async function cashoutMines() {
       if (!minesGame.active || minesGame.revealed.size === 0) return;
-      const mult = calcMinesMultiplier(minesGame.minesCount, minesGame.revealed.size);
-      const win = intStars(minesGame.bet * mult);
-      const bet = intStars(minesGame.bet);
-      minesGame.active = false;
-      document.getElementById('minesStartBtn').disabled = false;
-      document.getElementById('minesCashoutBtn').disabled = true;
-      showToast(`Мины: +${win} ⭐`);
-      await recordBetAndResult('Мины', bet, win, mult);
+      const cashoutBtn = document.getElementById('minesCashoutBtn');
+      cashoutBtn.disabled = true;
+      try {
+        const response = await apiAction('mines_cashout', { game_id: minesGame.gameId });
+        const payout = response.mines || {};
+        minesGame.active = false;
+        document.getElementById('minesStartBtn').disabled = false;
+        document.getElementById('minesStartBtn').textContent = 'Начать игру';
+        showToast(`Начислено: ${intStars(payout.win)} звёзд`);
+        renderMinesGrid();
+        updateMinesPreview();
+      } catch (e) {
+        cashoutBtn.disabled = false;
+      }
     }
 
     // Upgrades
