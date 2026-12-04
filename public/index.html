@@ -884,15 +884,6 @@
       }
     }
 
-    async function recordBetAndResult(gameName, betStars, winStars, mult = 1, prizeTitle = '', giftId = null) {
-      try {
-        await apiAction('result', {
-          game: gameName, bet: betStars, win: winStars, mult,
-          prize_title: prizeTitle, gift_id: giftId
-        });
-      } catch (e) {}
-    }
-
     function renderLiveStrip() {
       const strip = document.getElementById('liveStrip');
       if (!state.liveFeed.length) {
