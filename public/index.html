@@ -1176,9 +1176,14 @@
         requestAnimationFrame(() => { ring.style.transition = 'transform 3.2s cubic-bezier(0.16, 0.88, 0.24, 1)'; });
         if (won) {
           showToast(`Апгрейд успешен: ${target.name}!`);
-          await recordBetAndResult('Апгрейд', bet, target.stars, Math.max(1, Math.round(target.stars / bet)), target.name, null);
-          // gift_id через отдельный action — добавим через result с gift_id (см. ниже)
-          await apiAction('result', { game: 'Апгрейд', bet: 0, win: 0, mult: 0, prize_title: target.name, gift_id: target.id });
+          await recordBetAndResult(
+            'Апгрейд',
+            bet,
+            target.stars,
+            Math.max(1, Math.round(target.stars / bet)),
+            target.name,
+            target.id
+          );
         } else {
           showToast('Неудача при апгрейде');
           await recordBetAndResult('Апгрейд', bet, 0, 0);
