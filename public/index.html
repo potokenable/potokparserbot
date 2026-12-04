@@ -264,10 +264,7 @@
         </div>
         <select class="input-field" id="upgradeSourceSelect" onchange="renderUpgradeWheel()" style="display:none;"></select>
         <select class="input-field" id="upgradeTargetSelect" onchange="renderUpgradeWheel()" style="display:none;"></select>
-        <div class="upgrade-picker-trigger-row">
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
-        </div>
+
         <div class="upgrade-picker-sheet-backdrop" id="upgradePickerBackdrop" onclick="toggleUpgradePicker(false)">
           <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
             <div class="upgrade-sheet-head"><b>Мои предметы</b><button type="button" onclick="toggleUpgradePicker(false)">×</button></div>
@@ -285,6 +282,10 @@
         </div>
         <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-ticks"></div><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"><span>+</span><small>Выберите цель</small></div><div class="upgrade-wheel-pointer"></div><div class="upgrade-wheel-pin"></div></div></div>
         <div class="upgrade-pct" id="upgradePctText">0%</div><div class="upgrade-chance-caption">Шанс улучшения</div>
+        <div class="upgrade-picker-trigger-row">
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
+        </div>
         <div style="font-size:10px;color:var(--text-gray);text-align:center;">Зелёный сектор — победа. Стрелка вращается и останавливается на результате.</div>
         <div style="font-size:10px;color:var(--text-gray);text-align:center;margin:0 0 8px;">Цены подарков — официальный номинал Telegram Stars, а не цена перепродажи.</div>
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
