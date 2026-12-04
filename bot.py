@@ -529,9 +529,13 @@ async def api_action(request: web.Request) -> web.Response:
             if 0 <= idx < len(inv):
                 sold = inv.pop(idx)
                 user["inventory"] = inv
-                price = _to_int_stars(p.get("price", 0))
+                gift_id = str(sold.get("giftId", ""))
+                price = GIFT_VALUES.get(gift_id)
+                if price is None:
+                    return web.json_response({"error": "unknown gift value"}, status=400)
                 user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + price
                 result["sold"] = sold
+                result["credited"] = price
             else:
                 return web.json_response({"error": "bad index"}, status=400)
 
