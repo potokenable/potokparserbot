@@ -1408,9 +1408,9 @@
     function getUpgradeChance() {
       const index = Number(document.getElementById('upgradeSourceSelect').value);
       const sourceItem = (state.user.inventory || [])[index];
-      const target = getGift(document.getElementById('upgradeTargetSelect').value);
+      const target = GIFTS.find((gift) => gift.id === document.getElementById('upgradeTargetSelect').value);
       const source = sourceItem ? getGift(sourceItem.giftId) : null;
-      if (!source || !target || !target.stars) return 0;
+      if (!source || !target || target.isStarReward || target.stars <= source.stars) return 0;
       return Math.min(95, Math.max(1, Number(((source.stars / target.stars) * 90).toFixed(2))));
     }
 
@@ -1424,8 +1424,8 @@
       const eligibleTargets = GIFTS.filter((gift) => !gift.isStarReward && (!source || gift.stars > source.stars));
       targetSelect.innerHTML = eligibleTargets.map((gift) => `<option value="${gift.id}">${gift.name} (${intStars(gift.stars)} зв.)</option>`).join('');
       if (eligibleTargets.some((gift) => gift.id === previousTarget)) targetSelect.value = previousTarget;
-      const target = getGift(targetSelect.value);
-      const pct = getUpgradeChance();
+      const target = eligibleTargets.length ? getGift(targetSelect.value) : null;
+      const pct = target ? getUpgradeChance() : 0;
       document.getElementById('upgradeChanceBadge').textContent = source ? `Шанс успеха: ${pct}%` : 'Нет подарков для апгрейда';
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
