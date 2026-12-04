@@ -1352,37 +1352,30 @@
       document.getElementById('admLuckPreview').textContent = `${curLuck > 0 ? `+${curLuck}` : curLuck}%`;
     }
 
-    function adminExec(op) {
+    async function adminExec(op) {
       const targetId = state.selectedAdminPlayerId;
       if (!targetId) return;
-      const p = state.playersDirectory[targetId];
-      if (!p) return;
-      const starsAmt = intStars(document.getElementById('admStarsInput').value || 0);
-      const giftId = document.getElementById('admGiftSelect').value;
-      const luckVal = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckInput').value || 0))));
-      const hoursVal = Math.max(1, intStars(document.getElementById('admRestrictInput').value || 1));
-      const nowSec = Math.floor(Date.now() / 1000);
-
-      let botPayload = { action: 'admin_update_user', target_uid: targetId, op };
-      if (op === 'give_stars') { p.balance_stars = intStars(p.balance_stars) + starsAmt; botPayload.amount = starsAmt; }
-      else if (op === 'take_stars') { p.balance_stars = Math.max(0, intStars(p.balance_stars) - starsAmt); botPayload.amount = starsAmt; }
-      else if (op === 'give_gift') { p.inventory = Array.isArray(p.inventory) ? p.inventory : []; p.inventory.push({ giftId, obtainedAt: new Date().toISOString() }); botPayload.gift_id = giftId; }
-      else if (op === 'take_gifts') { p.inventory = []; }
-      else if (op === 'ban') { p.banned = true; }
-      else if (op === 'unban') { p.banned = false; p.restricted_until = 0; }
-      else if (op === 'restrict') { p.restricted_until = nowSec + hoursVal * 3600; botPayload.hours = hoursVal; }
-      else if (op === 'set_luck_custom') { p.luck_offset = luckVal; botPayload.op = 'set_luck_offset'; botPayload.luck_offset = luckVal; }
-      else if (op === 'reset_luck') { p.luck_offset = 0; botPayload.op = 'set_luck_offset'; botPayload.luck_offset = 0; }
-      else if (op === 'grant_admin') { if (!state.admins.includes(targetId)) state.admins.push(targetId); }
-      else if (op === 'revoke_admin') { if (targetId !== ROOT_ADMIN_ID) state.admins = state.admins.filter((x) => x !== targetId); }
-
-      if (String(state.user.tg_id) === String(targetId)) {
-        state.user = Object.assign({}, p);
-        renderAll();
+      const payload = { target_uid: targetId, op };
+      if (op === 'give_stars' || op === 'take_stars') {
+        payload.amount = intStars(document.getElementById('admStarsInput').value || 0);
+      } else if (op === 'give_gift') {
+        payload.gift_id = document.getElementById('admGiftSelect').value;
+      } else if (op === 'restrict') {
+        payload.hours = Math.max(1, intStars(document.getElementById('admRestrictInput').value || 1));
+      } else if (op === 'set_luck_custom') {
+        payload.op = 'set_luck_offset';
+        payload.luck_offset = Math.max(-100, Math.min(100, Math.round(Number(document.getElementById('admLuckInput').value || 0))));
+      } else if (op === 'reset_luck') {
+        payload.op = 'set_luck_offset';
+        payload.luck_offset = 0;
       }
-      sendToBot(botPayload, true);
-      openAdminPlayerDetail(targetId);
-      showToast('Применено');
+      try {
+        await apiAction('admin_update_user', payload);
+        if (state.playersDirectory[targetId]) openAdminPlayerDetail(targetId);
+        showToast('Изменения сохранены на сервере');
+      } catch (e) {
+        showToast('Не удалось сохранить изменение');
+      }
     }
 
     async function loadTelegramGiftImages() {
