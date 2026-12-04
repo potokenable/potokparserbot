@@ -1,0 +1,12 @@
+{
+  "name": "blub-miniapp",
+  "version": "1.0.0",
+  "description": "BLUB Telegram Mini App",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
