@@ -1134,6 +1134,44 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
             await asyncio.to_thread(save_db_sync, db)
 
 
+DEMO_BOT_PREFIXES = [
+    "Neon", "Lunar", "Pixel", "Crypto", "Silent", "Golden", "Arctic", "Turbo",
+    "Lucky", "Shadow", "Cyber", "Velvet", "Solar", "Nova", "Frost"
+]
+DEMO_BOT_SUFFIXES = [
+    "Fox", "Wolf", "Bear", "Raven", "Tiger", "Otter", "Comet", "Ghost",
+    "Falcon", "Dragon"
+]
+DEMO_BOT_NAMES = [
+    f"{DEMO_BOT_PREFIXES[i // len(DEMO_BOT_SUFFIXES)]}{DEMO_BOT_SUFFIXES[i % len(DEMO_BOT_SUFFIXES)]}{i + 1:03d}"
+    for i in range(150)
+]
+
+
+async def demo_live_activity_loop() -> None:
+    """Clearly marked demo actors; never represented as real Telegram users."""
+    rng = random.SystemRandom()
+    gift_ids = [gift_id for gift_id in GIFT_VALUES if gift_id not in STAR_REWARDS]
+    while True:
+        await asyncio.sleep(rng.randint(25, 110))
+        try:
+            async with DB_LOCK:
+                db = await asyncio.to_thread(load_db_sync)
+                gift_id = rng.choice(gift_ids)
+                bot_name = rng.choice(DEMO_BOT_NAMES)
+                _append_live_feed(db, {
+                    "user": bot_name,
+                    "gift": gift_id,
+                    "gift_id": gift_id,
+                    "mode": "Демо-кейс",
+                    "is_bot": True,
+                    "ts": int(time.time()),
+                })
+                await asyncio.to_thread(save_db_sync, db)
+        except Exception as exc:
+            print(f"[demo-live] update failed: {exc}")
+
+
 async def background_heartbeat_loop() -> None:
     while True:
         await asyncio.sleep(30)
@@ -1153,6 +1191,7 @@ async def main() -> None:
     if not bot_token:
         print(f"[boot] BOT_TOKEN missing. Mini App API stays online; configure BOT_TOKEN or {TOKEN_PATH}.")
         asyncio.create_task(background_heartbeat_loop())
+        asyncio.create_task(demo_live_activity_loop())
         await asyncio.Event().wait()
 
     bot = Bot(token=bot_token)
@@ -1171,6 +1210,7 @@ async def main() -> None:
         await asyncio.to_thread(save_db_sync, db)
 
     asyncio.create_task(background_heartbeat_loop())
+    asyncio.create_task(demo_live_activity_loop())
 
     # Do not let a temporary Telegram outage (or an invalid token during setup)
     # terminate this process: the internal API serves the Mini App in parallel.
