@@ -66,6 +66,7 @@ GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15":
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 8500}
 STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 API_BOT = None
+API_BOT_TOKEN = ""
 
 
 def load_bot_token(path: Path) -> str:
@@ -340,8 +341,37 @@ def _get_or_create_user(db: dict, uid: str) -> dict:
     return user
 
 
+def _verified_telegram_user(request: web.Request):
+    if not API_BOT_TOKEN:
+        return None
+    init_data = request.headers.get("X-Telegram-Init-Data", "")
+    if not init_data:
+        return None
+    try:
+        pairs = dict(urllib.parse.parse_qsl(init_data, keep_blank_values=True))
+        received_hash = pairs.pop("hash", "")
+        if not received_hash:
+            return None
+        check_string = "\\n".join(f"{key}={value}" for key, value in sorted(pairs.items()))
+        secret_key = hmac.new(b"WebAppData", API_BOT_TOKEN.encode("utf-8"), hashlib.sha256).digest()
+        expected_hash = hmac.new(secret_key, check_string.encode("utf-8"), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected_hash, received_hash):
+            return None
+        auth_date = int(pairs.get("auth_date", "0"))
+        now = int(time.time())
+        if auth_date > now + 60 or now - auth_date > 86400:
+            return None
+        user_data = json.loads(pairs.get("user", "{}"))
+        return user_data if isinstance(user_data, dict) and user_data.get("id") else None
+    except Exception:
+        return None
+
+
 async def api_state(request: web.Request) -> web.Response:
     uid = request.query.get("uid", "").strip()
+    verified_user = _verified_telegram_user(request)
+    if not uid or not verified_user or str(verified_user.get("id")) != uid:
+        return web.json_response({"error": "unauthorized Telegram session"}, status=401)
     if not uid:
         return web.json_response({"error": "uid required"}, status=400)
 
@@ -374,6 +404,9 @@ async def api_action(request: web.Request) -> web.Response:
         return web.json_response({"error": "bad json"}, status=400)
 
     uid = str(data.get("uid", "")).strip()
+    verified_user = _verified_telegram_user(request)
+    if not verified_user or str(verified_user.get("id")) != uid:
+        return web.json_response({"error": "unauthorized Telegram session"}, status=401)
     action = data.get("action", "")
     if not uid or not action:
         return web.json_response({"error": "uid+action required"}, status=400)
@@ -838,8 +871,9 @@ async def main() -> None:
         await asyncio.Event().wait()
 
     bot = Bot(token=bot_token)
-    global API_BOT
+    global API_BOT, API_BOT_TOKEN
     API_BOT = bot
+    API_BOT_TOKEN = bot_token
 
     try:
         await bot.delete_webhook(drop_pending_updates=False)
