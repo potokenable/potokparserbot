@@ -674,6 +674,39 @@ async def api_action(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+async def api_create_invoice(request: web.Request) -> web.Response:
+    verified_user = _verified_telegram_user(request)
+    if not verified_user:
+        return web.json_response({"error": "unauthorized Telegram session"}, status=401)
+    if API_BOT is None:
+        return web.json_response({"error": "Telegram bot is not configured"}, status=503)
+    try:
+        body = await request.json()
+        stars = int(body.get("stars", 0))
+    except Exception:
+        return web.json_response({"error": "invalid request"}, status=400)
+    if stars not in {100, 300, 500, 1000}:
+        return web.json_response({"error": "invalid top-up pack"}, status=400)
+    user_id = int(verified_user["id"])
+    invoice_payload = json.dumps({
+        "type": "stars_deposit", "user_id": user_id, "stars": stars,
+        "request_id": str(time.time_ns())
+    })
+    try:
+        invoice_url = await API_BOT.create_invoice_link(
+            title=f"Пополнение BLUB на {stars} Stars",
+            description=f"{stars} Telegram Stars зачисляются на игровой баланс 1:1.",
+            payload=invoice_payload,
+            provider_token="",
+            currency="XTR",
+            prices=[LabeledPrice(label=f"{stars} Telegram Stars", amount=stars)],
+        )
+        return web.json_response({"invoice_url": invoice_url, "stars": stars})
+    except Exception as exc:
+        print(f"[invoice] create_invoice_link failed: {exc}")
+        return web.json_response({"error": "Не удалось создать счёт Telegram Stars"}, status=502)
+
+
 async def api_gifts(request: web.Request) -> web.Response:
     if API_BOT is None:
         return web.json_response({"error": "Telegram bot is not configured"}, status=503)
@@ -734,6 +767,7 @@ def create_api_app() -> web.Application:
     app = web.Application()
     app.router.add_get("/api/state", api_state)
     app.router.add_get("/api/gifts", api_gifts)
+    app.router.add_post("/api/create-invoice", api_create_invoice)
     app.router.add_get("/api/gift-image", api_gift_image)
     app.router.add_post("/api/action", api_action)
     return app
