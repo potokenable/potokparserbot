@@ -1,4 +1,5 @@
 const http = require('http');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -120,7 +121,30 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
+// Bothost's generated Dockerfile starts `node app.js` directly (not `npm start`).
+// Start the Python Telegram bot/API here as well, otherwise /api/* always returns
+// "bot unreachable" because nothing listens on BOT_API_URL.
+const botProcess = spawn('python3', [path.join(__dirname, 'bot.py')], {
+  cwd: __dirname,
+  env: process.env,
+  stdio: 'inherit'
+});
+
+botProcess.on('error', (error) => {
+  console.error('[boot] Failed to start Python bot:', error);
+});
+botProcess.on('exit', (code, signal) => {
+  console.error(`[boot] Python bot exited (code=${code}, signal=${signal || 'none'}). Web server remains available.`);
+});
+
+function stopChildren() {
+  if (botProcess && !botProcess.killed) botProcess.kill('SIGTERM');
+}
+process.on('SIGTERM', stopChildren);
+process.on('SIGINT', stopChildren);
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ Сервер запущен на порту ${PORT}`);
   console.log(`🔗 Bot API: ${BOT_API_URL}`);
+  console.log('[boot] Python Telegram bot/API process started');
 });
