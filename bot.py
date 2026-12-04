@@ -191,7 +191,7 @@ def _default_db() -> dict:
             "total_games_played": 0,
         },
         "live_feed": [],
-        "app_config": {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐", "banner_color": "#18351f"},
+        "app_config": {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 звёзд", "banner_color": "#18351f"},
     }
 
 
@@ -251,7 +251,7 @@ def load_db_sync() -> dict:
         data["live_feed"] = []
     if not isinstance(data.get("app_config"), dict):
         data["app_config"] = {}
-    defaults = {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 ⭐", "banner_color": "#18351f"}
+    defaults = {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 звёзд", "banner_color": "#18351f"}
     for key, value in defaults.items():
         data["app_config"].setdefault(key, value)
     return data
@@ -364,7 +364,7 @@ async def send_stars_invoice(bot: Bot, chat_id: int, user_id: int, stars: int) -
     payload = json.dumps({"type": "stars_deposit", "user_id": user_id, "stars": stars})
     await bot.send_invoice(
         chat_id=chat_id,
-        title=f"Пополнение баланса BLUB ({stars} ⭐️)",
+        title=f"Пополнение баланса BLUB ({stars} звёзд)",
         description=f"Зачисление {stars} Telegram Stars в баланс BLUB по курсу 1:1",
         payload=payload,
         currency="XTR",
@@ -1213,7 +1213,7 @@ async def cmd_start(message: Message) -> None:
 
     await message.answer(
         "Приветствуем!\n\n"
-        "Запускай BLUB: кейсы с NFT-подарками (в бесплатном кейсе - Мишка 15 ⭐️), множество крутых режимов. Испытай свою удачу!",
+        "Запускай BLUB: кейсы с NFT-подарками (в бесплатном кейсе - Мишка 15 звёзд), множество крутых режимов. Испытай свою удачу!",
         reply_markup=reply_kb,
     )
     await message.answer("Быстрый запуск из сообщения:", reply_markup=inline_kb)
@@ -1285,7 +1285,7 @@ async def on_successful_payment(message: Message) -> None:
         inline_kb = build_webapp_inline_kb_sync(db, uid)
 
     await message.answer(
-        f"Оплата прошла. На ваш баланс зачислено <b>{total_credit} ⭐️</b> (курс 1:1).",
+        f"Оплата прошла. На ваш баланс зачислено <b>{total_credit} звёзд</b> (курс 1:1).",
         parse_mode="HTML",
         reply_markup=inline_kb,
     )
