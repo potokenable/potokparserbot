@@ -268,9 +268,9 @@
           </label>
         </div>
         <div class="upgrade-preview-grid">
-          <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourceName">Выбери подарок</b></div>
+          <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourceName">Выбери подарок</b><small id="upgradeSourceMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
           <svg viewBox="0 0 64 40" width="54" height="38" aria-hidden="true"><path d="M4 20H48M36 7L50 20L36 33" fill="none" stroke="#88EF1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div class="upgrade-preview-card"><div id="upgradeTargetArt"></div><b id="upgradeTargetName">Цель</b></div>
+          <div class="upgrade-preview-card"><div id="upgradeTargetArt"></div><b id="upgradeTargetName">Цель</b><small id="upgradeTargetMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
         </div>
         <div class="upgrade-arrow-stage">
           <div class="upgrade-arrow-track"><div id="upgradeChanceFill"></div></div>
@@ -1026,7 +1026,7 @@
       const item = state.user.inventory[index];
       if (!item) return;
       const gift = getGift(item.giftId);
-      if (!confirm(`Отправить заявку на вывод подарка «${gift.name}»? Подарок будет временно зарезервирован до проверки.`)) return;
+      if (!gift) return;
       try {
         await apiAction('withdraw_gift', { index });
         showToast('Заявка на вывод отправлена администратору');
@@ -1414,8 +1414,10 @@
       document.getElementById('upgradePctText').textContent = source ? `${pct}%` : '—';
       document.getElementById('upgradeSourceArt').innerHTML = source ? renderGiftArt(source.art, 52) : '';
       document.getElementById('upgradeSourceName').textContent = source ? source.name : 'Инвентарь пуст';
+      document.getElementById('upgradeSourceMarket').textContent = source && source.marketTon ? `Telegifter ~${source.marketTon} TON / ${source.marketUsd}` : '';
       document.getElementById('upgradeTargetArt').innerHTML = renderGiftArt(target.art, 52);
       document.getElementById('upgradeTargetName').textContent = target.name;
+      document.getElementById('upgradeTargetMarket').textContent = target.marketTon ? `Telegifter ~${target.marketTon} TON / ${target.marketUsd}` : '';
       document.getElementById('upgradeChanceFill').style.width = pct + '%';
       document.getElementById('upgradeArrow').style.left = '0%';
     }
