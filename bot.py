@@ -745,16 +745,27 @@ async def main() -> None:
     except Exception as e:
         print(f"[warn] delete_webhook failed: {e}")
 
-    me = await bot.get_me()
-    print(f"[boot] Bot @{me.username} (id={me.id}) — polling started")
-
     async with DB_LOCK:
         db = await asyncio.to_thread(load_db_sync)
         db.setdefault("live_feed", [])
         await asyncio.to_thread(save_db_sync, db)
 
     asyncio.create_task(background_heartbeat_loop())
-    await dp.start_polling(bot)
+
+    # Do not let a temporary Telegram outage (or an invalid token during setup)
+    # terminate this process: the internal API serves the Mini App in parallel.
+    while True:
+        try:
+            me = await bot.get_me()
+            print(f"[boot] Bot @{me.username} (id={me.id}) — polling started")
+            await dp.start_polling(bot)
+            print("[polling] polling stopped; restarting in 5 seconds")
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            print(f"[polling] Telegram connection/polling failed: {e}; retrying in 10 seconds")
+            await asyncio.sleep(10)
 
 
 if __name__ == "__main__":
