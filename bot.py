@@ -2,6 +2,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import io
 import json
 import os
 import random
@@ -41,6 +42,7 @@ API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 DB_LOCK = asyncio.Lock()
 LIVE_FEED_MAX = 30
 DAILY_CASE_COOLDOWN_SEC = 86400
+API_BOT = None
 
 
 def load_bot_token(path: Path) -> str:
@@ -541,9 +543,67 @@ async def api_action(request: web.Request) -> web.Response:
     return web.json_response(result)
 
 
+async def api_gifts(request: web.Request) -> web.Response:
+    if API_BOT is None:
+        return web.json_response({"error": "Telegram bot is not configured"}, status=503)
+    try:
+        available = await API_BOT.get_available_gifts()
+        gifts = []
+        for gift in available.gifts:
+            sticker = gift.sticker
+            thumbnail = getattr(sticker, "thumbnail", None)
+            image_file_id = thumbnail.file_id if thumbnail else None
+            if not image_file_id and not getattr(sticker, "is_animated", False) and not getattr(sticker, "is_video", False):
+                image_file_id = sticker.file_id
+            gifts.append({
+                "id": gift.id,
+                "star_count": int(gift.star_count),
+                "emoji": getattr(sticker, "emoji", "") or "",
+                "image_file_id": image_file_id,
+            })
+        return web.json_response({"gifts": gifts})
+    except Exception as exc:
+        print(f"[gifts] get_available_gifts failed: {exc}")
+        return web.json_response({"error": "Unable to load Telegram gifts"}, status=502)
+
+
+async def api_gift_image(request: web.Request) -> web.Response:
+    if API_BOT is None:
+        return web.json_response({"error": "Telegram bot is not configured"}, status=503)
+    file_id = request.query.get("file_id", "").strip()
+    if not file_id or len(file_id) > 1024:
+        return web.json_response({"error": "file_id required"}, status=400)
+    try:
+        telegram_file = await API_BOT.get_file(file_id)
+        if not telegram_file.file_path:
+            return web.json_response({"error": "gift image not found"}, status=404)
+        suffix = Path(telegram_file.file_path).suffix.lower()
+        content_types = {
+            ".webp": "image/webp",
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+        }
+        content_type = content_types.get(suffix)
+        if not content_type:
+            return web.json_response({"error": "gift sticker has no static image thumbnail"}, status=415)
+        output = io.BytesIO()
+        await API_BOT.download_file(telegram_file.file_path, destination=output)
+        return web.Response(
+            body=output.getvalue(),
+            content_type=content_type,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+    except Exception as exc:
+        print(f"[gifts] image download failed: {exc}")
+        return web.json_response({"error": "Unable to download gift image"}, status=502)
+
+
 def create_api_app() -> web.Application:
     app = web.Application()
     app.router.add_get("/api/state", api_state)
+    app.router.add_get("/api/gifts", api_gifts)
+    app.router.add_get("/api/gift-image", api_gift_image)
     app.router.add_post("/api/action", api_action)
     return app
 
@@ -741,6 +801,8 @@ async def main() -> None:
         await asyncio.Event().wait()
 
     bot = Bot(token=bot_token)
+    global API_BOT
+    API_BOT = bot
 
     try:
         await bot.delete_webhook(drop_pending_updates=False)
