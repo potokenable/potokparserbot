@@ -35,7 +35,7 @@ WEBAPP_URL = os.getenv("WEBAPP_URL", "https://blubminiapp.bothost.tech").strip()
 ROOT_ADMIN_ID = os.getenv("ROOT_ADMIN_ID", "7349265413").strip()
 
 API_HOST = os.getenv("API_HOST", "127.0.0.1")
-API_PORT = int(os.getenv("API_PORT", "8080"))
+API_PORT = int(os.getenv("API_PORT", "18080"))
 # Единый секрет по умолчанию, чтобы app.js и bot.py не отклоняли запросы при пустом env
 API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 
@@ -417,10 +417,11 @@ async def api_action(request: web.Request) -> web.Response:
     async with DB_LOCK:
         db = await asyncio.to_thread(load_db_sync)
         user = _get_or_create_user(db, uid)
-        if user.get("banned"):
-            return web.json_response({"error": "banned"}, status=403)
-        if int(user.get("restricted_until", 0) or 0) > now_ts:
-            return web.json_response({"error": "restricted"}, status=403)
+        if action != "admin_update_user":
+            if user.get("banned"):
+                return web.json_response({"error": "banned"}, status=403)
+            if int(user.get("restricted_until", 0) or 0) > now_ts:
+                return web.json_response({"error": "restricted"}, status=403)
 
         result = {"ok": True}
 
@@ -604,6 +605,7 @@ async def api_action(request: web.Request) -> web.Response:
                     db["admins"][target_uid] = False
             else:
                 return web.json_response({"error": "unknown admin op"}, status=400)
+            result["target_user"] = _public_user_view(target)
 
         else:
             return web.json_response({"error": f"unknown action: {action}"}, status=400)
