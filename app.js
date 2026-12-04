@@ -42,8 +42,14 @@ function proxyToBot(method, urlPath, query, bodyObj) {
     }
     const req = http.request(options, (res) => {
       let chunks = '';
-      res.on('data', (c) => { chunks += c; });
-      res.on('end', () => resolve({ status: res.statusCode, body: chunks }));
+      const responseChunks = [];
+      res.on('data', (chunk) => responseChunks.push(Buffer.from(chunk)));
+      res.on('end', () => resolve({
+        status: res.statusCode,
+        body: Buffer.concat(responseChunks),
+        contentType: res.headers['content-type'] || 'application/json; charset=utf-8',
+        cacheControl: res.headers['cache-control']
+      }));
     });
     req.on('error', reject);
     if (bodyStr) req.write(bodyStr);
@@ -73,7 +79,9 @@ const server = http.createServer(async (req, res) => {
         }
       }
       const r = await proxyToBot(req.method, pathname, query, bodyObj);
-      res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      const responseHeaders = { 'Content-Type': r.contentType };
+      if (r.cacheControl) responseHeaders['Cache-Control'] = r.cacheControl;
+      res.writeHead(r.status, responseHeaders);
       res.end(r.body);
     } catch (e) {
       res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
