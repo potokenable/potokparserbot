@@ -48,18 +48,18 @@ CASE_CATALOG = {
         {"giftId": "star_5", "chance": 9.0}, {"giftId": "star_10", "chance": 3.0},
         {"giftId": "teddy_15", "chance": 0.001}]},
     "starter_gift": {"price": 35, "daily": False, "drops": [
-        {"giftId": "star_10", "chance": 54.0}, {"giftId": "cake", "chance": 32.0},
-        {"giftId": "flamingo", "chance": 11.5}, {"giftId": "rose", "chance": 2.35},
-        {"giftId": "diamond", "chance": 0.15}]},
+        {"giftId": "star_10", "chance": 70.0}, {"giftId": "cake", "chance": 27.5},
+        {"giftId": "flamingo", "chance": 2.0}, {"giftId": "rose", "chance": 0.49},
+        {"giftId": "diamond", "chance": 0.01}]},
     "royal_nft": {"price": 180, "daily": False, "drops": [
-        {"giftId": "flamingo", "chance": 48.0}, {"giftId": "rose", "chance": 31.0},
-        {"giftId": "diamond", "chance": 15.0}, {"giftId": "ramen", "chance": 4.5},
-        {"giftId": "carousel", "chance": 1.45}, {"giftId": "peach", "chance": 0.05}]},
+        {"giftId": "flamingo", "chance": 65.0}, {"giftId": "rose", "chance": 28.0},
+        {"giftId": "diamond", "chance": 5.5}, {"giftId": "ramen", "chance": 1.2},
+        {"giftId": "carousel", "chance": 0.29}, {"giftId": "peach", "chance": 0.01}]},
     "durov_vault": {"price": 650, "daily": False, "drops": [
-        {"giftId": "diamond", "chance": 45.0}, {"giftId": "ramen", "chance": 30.0},
-        {"giftId": "carousel", "chance": 17.0}, {"giftId": "peach", "chance": 6.2},
-        {"giftId": "saber", "chance": 1.4}, {"giftId": "helmet", "chance": 0.32},
-        {"giftId": "cap", "chance": 0.075}, {"giftId": "pepe", "chance": 0.005}]}
+        {"giftId": "diamond", "chance": 65.0}, {"giftId": "ramen", "chance": 25.0},
+        {"giftId": "carousel", "chance": 8.0}, {"giftId": "peach", "chance": 1.5},
+        {"giftId": "saber", "chance": 0.4}, {"giftId": "helmet", "chance": 0.08},
+        {"giftId": "cap", "chance": 0.019}, {"giftId": "pepe", "chance": 0.001}]}
 }
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
     "rose": 73, "cake": 36, "diamond": 145, "flamingo": 65, "ramen": 388,
@@ -94,7 +94,7 @@ def _default_user(tg_id: str, first_name: str = "Игрок", username: str = ""
         "first_name": first_name or "Игрок",
         "username": username or "",
         "photo_url": photo_url or "",
-        "balance_stars": 100,
+        "balance_stars": 0,
         "turnover_stars": 0,
         "games_played": 0,
         "wins_count": 0,
@@ -302,7 +302,7 @@ async def send_stars_invoice(bot: Bot, chat_id: int, user_id: int, stars: int) -
     await bot.send_invoice(
         chat_id=chat_id,
         title=f"Пополнение баланса BLUB ({stars} ⭐️)",
-        description=f"Зачисление {stars} Telegram Stars (+5% бонус на счет) в BLUB",
+        description=f"Зачисление {stars} Telegram Stars в баланс BLUB по курсу 1:1",
         payload=payload,
         currency="XTR",
         prices=[LabeledPrice(label=f"{stars} Telegram Stars", amount=stars)],
@@ -322,15 +322,20 @@ def _append_live_feed(db: dict, entry: dict) -> None:
     del feed[LIVE_FEED_MAX:]
 
 
-def _roll_case_drop(drops: list, luck_offset: int) -> dict:
-    factor = max(0.05, 1 + luck_offset / 100)
-    roll = (random.random() * 100) / factor
+def _roll_case_drop(drops: list, luck_offset: int = 0) -> dict:
+    # Odds are fixed by the server catalog; client data and luck_offset never
+    # influence the result. SystemRandom uses the OS cryptographic RNG.
+    valid = [d for d in drops if float(d.get("chance", 0)) > 0]
+    total = sum(float(d.get("chance", 0)) for d in valid)
+    if not valid or total <= 0:
+        return {}
+    roll = random.SystemRandom().random() * total
     cumulative = 0.0
-    for d in drops:
+    for d in valid:
         cumulative += float(d.get("chance", 0))
         if roll < cumulative:
-            return d
-    return drops[-1] if drops else {}
+            return dict(d)
+    return dict(valid[-1])
 
 
 def _get_or_create_user(db: dict, uid: str) -> dict:
@@ -782,6 +787,20 @@ async def cmd_start(message: Message) -> None:
 
 @dp.pre_checkout_query()
 async def on_pre_checkout(pre_checkout_query: PreCheckoutQuery) -> None:
+    try:
+        payload = json.loads(pre_checkout_query.invoice_payload or "{}")
+        valid = (
+            payload.get("type") == "stars_deposit"
+            and str(payload.get("user_id")) == str(pre_checkout_query.from_user.id)
+            and int(payload.get("stars", 0)) == int(pre_checkout_query.total_amount)
+            and pre_checkout_query.currency == "XTR"
+            and int(pre_checkout_query.total_amount) > 0
+        )
+    except Exception:
+        valid = False
+    if not valid:
+        await pre_checkout_query.answer(ok=False, error_message="Некорректный счёт пополнения.")
+        return
     await pre_checkout_query.answer(ok=True)
 
 
@@ -789,8 +808,11 @@ async def on_pre_checkout(pre_checkout_query: PreCheckoutQuery) -> None:
 async def on_successful_payment(message: Message) -> None:
     sp = message.successful_payment
     paid_stars = int(sp.total_amount)
-    bonus_stars = int(paid_stars * 0.05)
-    total_credit = int(paid_stars + bonus_stars)
+    if sp.currency != "XTR" or paid_stars < 1:
+        await message.answer("❌ Не удалось подтвердить платёж Telegram Stars.")
+        return
+    total_credit = paid_stars  # strict 1:1, no deposit bonus
+    payment_id = str(sp.telegram_payment_charge_id or "")
     uid = str(message.from_user.id)
 
     async with DB_LOCK:
@@ -805,7 +827,14 @@ async def on_successful_payment(message: Message) -> None:
             await message.answer("Вы заблокированы!")
             return
 
+        processed = list(user.get("processed_payment_ids") or [])
+        if payment_id and payment_id in processed:
+            await message.answer("Этот платёж уже был зачислен ранее.")
+            return
         user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + total_credit
+        if payment_id:
+            processed.append(payment_id)
+            user["processed_payment_ids"] = processed[-200:]
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
 
         inviter_id = user.get("invited_by")
@@ -822,7 +851,7 @@ async def on_successful_payment(message: Message) -> None:
         inline_kb = build_webapp_inline_kb_sync(db, uid)
 
     await message.answer(
-        f"✅ Оплата прошла! На ваш баланс зачислено <b>{total_credit} ⭐️</b>.",
+        f"✅ Оплата прошла! На ваш баланс зачислено <b>{total_credit} ⭐️</b> (курс 1:1).",
         parse_mode="HTML",
         reply_markup=inline_kb,
     )
