@@ -44,9 +44,7 @@ LIVE_FEED_MAX = 30
 DAILY_CASE_COOLDOWN_SEC = 86400
 CASE_CATALOG = {
     "free_bear": {"price": 0, "daily": True, "drops": [
-        {"giftId": "star_1", "chance": 64.999}, {"giftId": "star_3", "chance": 23.0},
-        {"giftId": "star_5", "chance": 9.0}, {"giftId": "star_10", "chance": 3.0},
-        {"giftId": "teddy_15", "chance": 0.001}]},
+        {"giftId": "teddy_15", "chance": 100.0}]},
     "starter_gift": {"price": 35, "daily": False, "drops": [
         {"giftId": "star_10", "chance": 70.0}, {"giftId": "cake", "chance": 27.5},
         {"giftId": "flamingo", "chance": 2.0}, {"giftId": "rose", "chance": 0.49},
@@ -517,11 +515,11 @@ async def api_action(request: web.Request) -> web.Response:
                 inv.append({"giftId": gift_id, "obtainedAt": datetime.now(timezone.utc).isoformat()})
                 user["inventory"] = inv
 
-            if win >= 15 or prize_title:
+            if gift_id:
                 _append_live_feed(db, {
                     "user": user.get("username") or user.get("first_name") or "Игрок",
-                    "gift": prize_title or f"{win} ⭐",
-                    "stars": win,
+                    "gift": prize_title or str(gift_id),
+                    "gift_id": str(gift_id),
                     "mode": game or "—",
                     "ts": now_ts,
                 })
