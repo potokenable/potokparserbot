@@ -121,6 +121,7 @@ CRASH_ROUND = {
     "started_at": 0.0,
     "crash_point": 0.0,
     "players": 0,
+    "participants": {},
     "crashed_at": 0.0,
 }
 
@@ -396,37 +397,49 @@ async def crash_round_loop() -> None:
             })
         elif CRASH_ROUND["phase"] == "running":
             multiplier = _crash_multiplier(float(CRASH_ROUND["started_at"]), now)
-            settled_count = 0
-            async with DB_LOCK:
-                db = await asyncio.to_thread(load_db_sync)
-                for player in (db.get("users") or {}).values():
-                    if not isinstance(player, dict):
-                        continue
-                    active = player.get("active_crash")
-                    if not isinstance(active, dict) or active.get("round_id") != CRASH_ROUND["round_id"]:
-                        continue
-                    bet = _to_int_stars(active.get("bet", 0))
-                    auto = float(active.get("auto_cashout", 0) or 0)
-                    if auto >= 1.1 and multiplier >= auto and auto < float(CRASH_ROUND["crash_point"]):
-                        payout = int(bet * auto)
-                        player["balance_stars"] = _to_int_stars(player.get("balance_stars", 0)) + payout
+            crashed = multiplier >= float(CRASH_ROUND["crash_point"])
+            participants = CRASH_ROUND.get("participants") or {}
+            due = [
+                (uid, participant) for uid, participant in list(participants.items())
+                if crashed or (
+                    float(participant.get("auto_cashout", 0) or 0) >= 1.1
+                    and multiplier >= float(participant.get("auto_cashout", 0))
+                    and float(participant.get("auto_cashout", 0)) < float(CRASH_ROUND["crash_point"])
+                )
+            ]
+            if due:
+                async with DB_LOCK:
+                    db = await asyncio.to_thread(load_db_sync)
+                    users = db.get("users") or {}
+                    settled_count = 0
+                    for uid, participant in due:
+                        player = users.get(str(uid))
+                        if not isinstance(player, dict):
+                            participants.pop(uid, None)
+                            continue
+                        active = player.get("active_crash")
+                        if not isinstance(active, dict) or active.get("round_id") != CRASH_ROUND["round_id"]:
+                            participants.pop(uid, None)
+                            continue
+                        bet = _to_int_stars(active.get("bet", 0))
+                        auto = float(active.get("auto_cashout", 0) or 0)
+                        if not crashed and auto >= 1.1 and auto < float(CRASH_ROUND["crash_point"]):
+                            payout = int(bet * auto)
+                            player["balance_stars"] = _to_int_stars(player.get("balance_stars", 0)) + payout
+                            if payout > bet:
+                                player["wins_count"] = _to_int_stars(player.get("wins_count", 0)) + 1
+                            if payout > _to_int_stars(player.get("best_win_stars", 0)):
+                                player["best_win_stars"] = payout
+                                player["best_win_mult"] = int(round(auto))
+                                player["best_win_game"] = "Краш"
                         player["games_played"] = _to_int_stars(player.get("games_played", 0)) + 1
-                        if payout > bet:
-                            player["wins_count"] = _to_int_stars(player.get("wins_count", 0)) + 1
-                        if payout > _to_int_stars(player.get("best_win_stars", 0)):
-                            player["best_win_stars"] = payout
-                            player["best_win_mult"] = int(round(auto))
-                            player["best_win_game"] = "Краш"
                         player.pop("active_crash", None)
+                        participants.pop(uid, None)
                         settled_count += 1
-                    elif multiplier >= float(CRASH_ROUND["crash_point"]):
-                        player["games_played"] = _to_int_stars(player.get("games_played", 0)) + 1
-                        player.pop("active_crash", None)
-                        settled_count += 1
-                if settled_count:
-                    db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + settled_count
-                    await asyncio.to_thread(save_db_sync, db)
-            if multiplier >= float(CRASH_ROUND["crash_point"]):
+                    if settled_count:
+                        db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + settled_count
+                        await asyncio.to_thread(save_db_sync, db)
+            if crashed:
                 CRASH_ROUND["phase"] = "crashed"
                 CRASH_ROUND["crashed_at"] = now
         elif CRASH_ROUND["phase"] == "crashed" and now - float(CRASH_ROUND["crashed_at"]) >= 4:
@@ -437,6 +450,7 @@ async def crash_round_loop() -> None:
                 "started_at": 0.0,
                 "crash_point": 0.0,
                 "players": 0,
+                "participants": {},
                 "crashed_at": 0.0,
             })
         await asyncio.sleep(0.1)
@@ -813,6 +827,7 @@ async def api_action(request: web.Request) -> web.Response:
                 "auto_cashout": auto, "created_at": now_ts
             }
             CRASH_ROUND["players"] = int(CRASH_ROUND.get("players", 0)) + 1
+            CRASH_ROUND.setdefault("participants", {})[uid] = {"auto_cashout": auto, "bet": bet}
             result["crash"] = {"joined": True, "round_id": CRASH_ROUND["round_id"], "bet": bet}
 
         elif action == "crash_cashout":
@@ -836,6 +851,7 @@ async def api_action(request: web.Request) -> web.Response:
                 user["best_win_mult"] = int(round(multiplier))
                 user["best_win_game"] = "Краш"
             user.pop("active_crash", None)
+            (CRASH_ROUND.get("participants") or {}).pop(uid, None)
             result["crash"] = {"cashed_out": True, "win": win, "multiplier": multiplier}
 
         elif action == "upgrade_gift":
