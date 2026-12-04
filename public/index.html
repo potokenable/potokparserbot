@@ -1374,7 +1374,8 @@
         payload.luck_offset = 0;
       }
       try {
-        await apiAction('admin_update_user', payload);
+        const saved = await apiAction('admin_update_user', payload);
+        if (saved.target_user) state.playersDirectory[targetId] = saved.target_user;
         if (state.playersDirectory[targetId]) openAdminPlayerDetail(targetId);
         showToast('Изменения сохранены на сервере');
       } catch (e) {
