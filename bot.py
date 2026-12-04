@@ -111,6 +111,7 @@ for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SER
         "drops": [{"giftId": gift_id, "chance": chance} for gift_id, chance in pool],
     }
 
+TELEGRAM_GIFT_VALUES = {}
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
     "rose": 73, "cake": 36, "diamond": 145, "flamingo": 65, "ramen": 388,
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 8500}
@@ -682,7 +683,7 @@ async def api_action(request: web.Request) -> web.Response:
                 sold = inv.pop(idx)
                 user["inventory"] = inv
                 gift_id = str(sold.get("giftId", ""))
-                price = GIFT_VALUES.get(gift_id)
+                price = GIFT_VALUES.get(gift_id, TELEGRAM_GIFT_VALUES.get(gift_id))
                 if price is None:
                     return web.json_response({"error": "unknown gift value"}, status=400)
                 user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + price
@@ -814,12 +815,12 @@ async def api_action(request: web.Request) -> web.Response:
             target_gift_id = str(p.get("target_gift_id", ""))
             if not 0 <= inventory_index < len(inventory):
                 return web.json_response({"error": "Выберите подарок из инвентаря."}, status=400)
-            if target_gift_id not in GIFT_VALUES or target_gift_id in STAR_REWARDS:
+            if (target_gift_id not in GIFT_VALUES and target_gift_id not in TELEGRAM_GIFT_VALUES) or target_gift_id in STAR_REWARDS:
                 return web.json_response({"error": "Выбранная цель недоступна для апгрейда."}, status=400)
             source_item = inventory[inventory_index]
             source_gift_id = str(source_item.get("giftId", ""))
-            source_value = GIFT_VALUES.get(source_gift_id)
-            target_value = GIFT_VALUES.get(target_gift_id)
+            source_value = GIFT_VALUES.get(source_gift_id, TELEGRAM_GIFT_VALUES.get(source_gift_id))
+            target_value = GIFT_VALUES.get(target_gift_id, TELEGRAM_GIFT_VALUES.get(target_gift_id))
             if source_value is None or target_value is None or source_gift_id in STAR_REWARDS:
                 return web.json_response({"error": "Исходный предмет нельзя улучшить."}, status=400)
             if target_value <= source_value:
@@ -1061,8 +1062,9 @@ async def api_gifts(request: web.Request) -> web.Response:
             image_file_id = thumbnail.file_id if thumbnail else None
             if not image_file_id and not getattr(sticker, "is_animated", False) and not getattr(sticker, "is_video", False):
                 image_file_id = sticker.file_id
+            TELEGRAM_GIFT_VALUES[str(gift.id)] = int(gift.star_count)
             gifts.append({
-                "id": gift.id,
+                "id": str(gift.id),
                 "star_count": int(gift.star_count),
                 "emoji": getattr(sticker, "emoji", "") or "",
                 "image_file_id": image_file_id,
