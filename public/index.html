@@ -198,8 +198,12 @@
           <canvas id="crashCanvas" width="440" height="195" style="width:100%;height:100%;display:block;"></canvas>
         </div>
         <div class="input-row">
-          <input type="number" class="input-field" id="crashBetInput" value="25" min="1" step="1" />
-          <input type="number" class="input-field" id="crashAutoInput" value="2.00" min="1.1" step="0.1" />
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Ставка (звёзды)
+            <input type="number" class="input-field" id="crashBetInput" value="25" min="1" step="1" />
+          </label>
+          <label style="flex:1;font-size:11px;color:var(--text-gray);">Авто-вывод (x)
+            <input type="number" class="input-field" id="crashAutoInput" value="2.00" min="1.1" max="100" step="0.1" />
+          </label>
         </div>
         <div class="quick-pills">
           <button class="pill-btn" onclick="setBet('crashBetInput', 10)">10 ⭐</button>
@@ -1116,75 +1120,105 @@
       document.getElementById('caseResultBox').style.display = 'none';
     }
 
-    // Crash
-    let crashState = { running: false, mult: 1.0, crashPoint: 1.0, bet: 0, auto: 2.0, points: [], timer: null };
+    // Crash — one shared server round for all connected players.
+    let crashState = { phase: 'betting', running: false, multiplier: 1, activeBet: null };
+
     function drawCrashCanvas() {
       const canvas = document.getElementById('crashCanvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (crashState.points.length > 1) {
-        ctx.beginPath();
-        ctx.moveTo(crashState.points[0].x, crashState.points[0].y);
-        for (let i = 1; i < crashState.points.length; i++) ctx.lineTo(crashState.points[i].x, crashState.points[i].y);
-        ctx.strokeStyle = crashState.running ? '#88EF1B' : '#FF4757';
-        ctx.lineWidth = 4;
-        ctx.stroke();
+      const mult = Math.max(1, Number(crashState.multiplier || 1));
+      const x = Math.min(410, 24 + Math.max(0, mult - 1) * 24);
+      const y = Math.max(24, 170 - Math.log(mult) * 46);
+      ctx.beginPath();
+      ctx.moveTo(24, 170);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = crashState.phase === 'crashed' ? '#FF4757' : '#88EF1B';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    async function syncCrashRound() {
+      if (!tg || !tg.initData || document.visibilityState === 'hidden') return;
+      try {
+        const response = await fetch('/api/crash-state?uid=' + encodeURIComponent(state.user.tg_id), {
+          headers: { 'X-Telegram-Init-Data': tg.initData },
+          cache: 'no-store'
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        crashState.phase = data.phase;
+        crashState.multiplier = Number(data.multiplier || 1);
+        crashState.activeBet = data.active_bet || null;
+        crashState.running = data.phase === 'running' && !!crashState.activeBet;
+        const multEl = document.getElementById('crashMult');
+        const statusEl = document.getElementById('crashStatusLabel');
+        const actionBtn = document.getElementById('crashActionBtn');
+        const subEl = document.getElementById('crashSub');
+        if (data.phase === 'betting') {
+          statusEl.textContent = 'Приём ставок: ' + Number(data.betting_seconds || 0) + ' сек.';
+          multEl.textContent = 'ОЖИДАНИЕ';
+          actionBtn.textContent = crashState.activeBet ? 'Ставка принята' : 'Поставить в раунд';
+          actionBtn.disabled = !!crashState.activeBet;
+          subEl.textContent = 'Игроков в раунде: ' + Number(data.players || 0);
+          multEl.classList.remove('crashed');
+        } else if (data.phase === 'running') {
+          statusEl.textContent = 'Раунд идёт • игроков: ' + Number(data.players || 0);
+          multEl.textContent = crashState.multiplier.toFixed(2) + 'x';
+          actionBtn.disabled = !crashState.activeBet;
+          actionBtn.textContent = crashState.activeBet ? 'Забрать выигрыш' : 'Раунд уже начался';
+          subEl.textContent = crashState.activeBet
+            ? 'Ваш потенциальный выигрыш: ' + intStars(crashState.activeBet.bet * crashState.multiplier)
+            : 'Следующая ставка — в новом раунде';
+          multEl.classList.remove('crashed');
+        } else {
+          statusEl.textContent = 'Раунд завершён';
+          multEl.textContent = 'КРАШ ' + Number(data.crash_point || 1).toFixed(2) + 'x';
+          actionBtn.disabled = true;
+          actionBtn.textContent = 'Следующий раунд скоро';
+          subEl.textContent = 'Новый приём ставок начнётся автоматически';
+          multEl.classList.add('crashed');
+        }
+        drawCrashCanvas();
+      } catch (e) {
+        console.warn('Crash state sync failed', e);
       }
     }
 
     async function handleCrashAction() {
       if (checkAccessBlock()) return;
-      if (crashState.running) return cashoutCrash();
+      if (crashState.phase === 'running' && crashState.activeBet) return cashoutCrash();
+      if (crashState.phase !== 'betting') return showToast('Дождитесь следующего раунда');
+      if (crashState.activeBet) return showToast('Ставка уже принята');
       const bet = intStars(document.getElementById('crashBetInput').value);
-      const auto = Math.max(1.1, Number(document.getElementById('crashAutoInput').value || 2));
-      if (bet < 1) return showToast('Ставка от 1 ⭐');
-
+      const auto = Number(document.getElementById('crashAutoInput').value || 0);
+      if (bet < 1) return showToast('Ставка должна быть не меньше 1');
       try {
-        await apiAction('bet', { game: 'Краш', bet });
-      } catch (e) { return; }
-
-      const factor = Math.max(0.1, 1 + Number(state.user.luck_offset || 0) / 100);
-      const r = Math.random();
-      const crashAt = r < 0.04 ? 1.0 : Math.min(25, Number(((0.97 / (1 - r)) * factor).toFixed(2)));
-      crashState = { running: true, mult: 1.0, crashPoint: Math.max(1.0, crashAt), bet, auto, points: [{ x: 24, y: 170 }], timer: null };
-      document.getElementById('crashMult').classList.remove('crashed');
-      document.getElementById('crashStatusLabel').textContent = 'В полёте...';
-      document.getElementById('crashActionBtn').textContent = 'Забрать выигрыш';
-
-      const startTs = performance.now();
-      crashState.timer = setInterval(() => {
-        const elapsedSec = (performance.now() - startTs) / 1000;
-        const nextMult = Number(Math.pow(1.14, elapsedSec * 2.2).toFixed(2));
-        crashState.mult = nextMult;
-        crashState.points.push({ x: Math.min(410, 24 + elapsedSec * 72), y: Math.max(26, 170 - (nextMult - 1) * 42) });
-        document.getElementById('crashMult').textContent = `${nextMult.toFixed(2)}x`;
-        document.getElementById('crashSub').textContent = `Потенциальный выигрыш: ${intStars(bet * nextMult)} ⭐`;
-        drawCrashCanvas();
-        if (nextMult >= crashState.auto) return cashoutCrash();
-        if (nextMult >= crashState.crashPoint) {
-          clearInterval(crashState.timer);
-          crashState.running = false;
-          document.getElementById('crashMult').textContent = `${crashState.crashPoint.toFixed(2)}x`;
-          document.getElementById('crashMult').classList.add('crashed');
-          document.getElementById('crashStatusLabel').textContent = 'КРАШ!';
-          document.getElementById('crashActionBtn').textContent = 'Поставить снова';
-          recordBetAndResult('Краш', bet, 0, crashState.crashPoint);
-        }
-      }, 60);
+        await apiAction('crash_join', { bet, auto_cashout: auto });
+        showToast('Ставка принята');
+        await syncCrashRound();
+      } catch (e) {}
     }
 
     async function cashoutCrash() {
-      if (!crashState.running) return;
-      clearInterval(crashState.timer);
-      crashState.running = false;
-      const win = intStars(crashState.bet * crashState.mult);
-      const bet = intStars(crashState.bet);
-      const mult = crashState.mult;
-      document.getElementById('crashStatusLabel').textContent = `Выведено на ${mult.toFixed(2)}x!`;
-      document.getElementById('crashActionBtn').textContent = 'Поставить снова';
-      showToast(`Краш: +${win} ⭐`);
-      await recordBetAndResult('Краш', bet, win, mult);
+      if (!crashState.activeBet || crashState.phase !== 'running') return;
+      const button = document.getElementById('crashActionBtn');
+      button.disabled = true;
+      try {
+        const result = await apiAction('crash_cashout', {});
+        showToast('Забрано: ' + intStars(result.crash.win) + ' звёзд');
+        await syncCrashRound();
+      } catch (e) {
+        await syncCrashRound();
+      } finally {
+        button.disabled = false;
+      }
     }
+
+    setInterval(syncCrashRound, 250);
+    syncCrashRound();
 
     // Mines — all outcomes and mine positions are stored and validated by the server.
     let minesGame = { active: false, gameId: null, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
