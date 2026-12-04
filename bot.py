@@ -857,8 +857,12 @@ async def api_action(request: web.Request) -> web.Response:
                 return web.json_response({"error": "Ставка должна быть от 1, количество мин — от 1 до 24."}, status=400)
             if isinstance(user.get("active_mines"), dict):
                 active = user["active_mines"]
-                result["mines"] = {"game_id": active.get("game_id"), "bet": _to_int_stars(active.get("bet", 0)), "mines_count": int(active.get("mines_count", 5)), "revealed": list(active.get("revealed") or [])}
-                result["resumed"] = True
+                return web.json_response({
+                    "ok": True,
+                    "mines": {"game_id": active.get("game_id"), "bet": _to_int_stars(active.get("bet", 0)), "mines_count": int(active.get("mines_count", 5)), "revealed": list(active.get("revealed") or [])},
+                    "resumed": True,
+                    "user": _public_user_view(user)
+                })
             if _to_int_stars(user.get("balance_stars", 0)) < bet:
                 return web.json_response({"error": "no money"}, status=400)
             user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - bet
