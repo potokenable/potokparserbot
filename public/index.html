@@ -578,12 +578,14 @@
       { id: 'durov_vault', name: 'Хранилище NFT', price: 650, coverArt: 'pepe', drops: [ { giftId: 'diamond', chance: 45.0 }, { giftId: 'ramen', chance: 30.0 }, { giftId: 'carousel', chance: 17.0 }, { giftId: 'peach', chance: 6.2 }, { giftId: 'saber', chance: 1.4 }, { giftId: 'helmet', chance: 0.32 }, { giftId: 'cap', chance: 0.075 }, { giftId: 'pepe', chance: 0.005 } ] }
     ];
 
-    const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {
-      id: 7349265413, first_name: 'Admin', username: 'blub_admin', photo_url: ''
-    };
-
+    const telegramUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
     const urlParams = new URLSearchParams(window.location.search);
-    const uidFromUrl = urlParams.get('uid') || String(tgUser.id);
+    const uidFromUrl = urlParams.get('uid') || '';
+    // Outside Telegram, use the explicit launch uid if present. Never impersonate
+    // the hard-coded root admin as a fallback user.
+    const tgUser = telegramUser || {
+      id: uidFromUrl, first_name: 'Игрок', username: '', photo_url: ''
+    };
     const balFromUrl = intStars(urlParams.get('balance') || 100);
 
     let initialBundle = null;
@@ -596,7 +598,7 @@
       } catch (e) {}
     }
 
-    const activeUid = String((initialBundle && initialBundle.uid) || tgUser.id || uidFromUrl);
+    const activeUid = String((initialBundle && initialBundle.uid) || (telegramUser && telegramUser.id) || uidFromUrl);
     const loadedSelf = (initialBundle && initialBundle.user) || {};
 
     const state = {
