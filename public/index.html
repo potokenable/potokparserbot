@@ -269,15 +269,12 @@
         <select class="input-field" id="upgradeTargetSelect" onchange="renderUpgradeWheel()" style="display:none;"></select>
 
         <div class="upgrade-picker-sheet-backdrop" id="upgradePickerBackdrop" onclick="toggleUpgradePicker(false)">
-          <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
-            <div class="upgrade-sheet-head"><b>Мои предметы</b><button type="button" onclick="toggleUpgradePicker(false)">×</button></div>
-            <div class="upgrade-picker-title">Выберите исходный подарок</div>
-            <div id="upgradeSourcePicker" class="upgrade-picker-grid"></div>
-            <div class="upgrade-picker-title" style="margin-top:14px;">Выберите цель</div>
-            <div id="upgradeTargetPicker" class="upgrade-picker-grid"></div>
-            <button class="btn-primary" style="width:100%;margin-top:12px;" onclick="toggleUpgradePicker(false)">Готово</button>
-          </div>
-        </div>
+  <div class="upgrade-picker-sheet" onclick="event.stopPropagation()">
+    <div class="upgrade-sheet-head"><b id="upgradePickerTitle">Мой подарок</b><button type="button" onclick="toggleUpgradePicker(false)">×</button></div>
+    <div id="upgradeSourcePicker" class="upgrade-picker-grid"></div>
+    <div id="upgradeTargetPicker" class="upgrade-picker-grid" style="display:none;"></div>
+  </div>
+</div>
         <div class="upgrade-preview-grid" style="display:none;">
           <div class="upgrade-preview-card"><div id="upgradeSourceArt"></div><b id="upgradeSourcePreviewName">Выбери подарок</b><small id="upgradeSourceMarket" style="font-size:10px;color:var(--text-gray);"></small></div>
           <svg viewBox="0 0 64 40" width="54" height="38" aria-hidden="true"><path d="M4 20H48M36 7L50 20L36 33" fill="none" stroke="#88EF1B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -286,8 +283,8 @@
         <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-ticks"></div><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"><span>+</span><small>Выберите цель</small></div><div class="upgrade-wheel-pointer"></div><div class="upgrade-wheel-pin"></div></div></div>
         <div class="upgrade-pct" id="upgradePctText">0%</div><div class="upgrade-chance-caption">Шанс улучшения</div>
         <div class="upgrade-picker-trigger-row">
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePicker(true)"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerSource()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
+          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerTarget()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
         </div>
         
         
