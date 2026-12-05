@@ -239,11 +239,13 @@
           </label>
         </div>
         <div class="quick-pills">
-          <button class="pill-btn" onclick="setBet('crashBetInput', 10)">10 ★</button>
-          <button class="pill-btn" onclick="setBet('crashBetInput', 50)">50 ★</button>
-          <button class="pill-btn" onclick="setBet('crashBetInput', 100)">100 ★</button>
-          <button class="pill-btn" onclick="halfOrDouble('crashBetInput', 2)">x2</button>
-        </div>
+  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,10)">10</button>
+  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,50)">50</button>
+  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,100)">100</button>
+  <button class="pill-btn" onclick="halfOrDouble(&quot;crashBetInput&quot;,0.5)">½</button>
+  <button class="pill-btn" onclick="halfOrDouble(&quot;crashBetInput&quot;,2)">2×</button>
+  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,state.user.balance_stars)">МАКС</button>
+</div>
         <button class="btn-primary" style="width:100%;" id="crashActionBtn" onclick="handleCrashAction()">Поставить и взлететь</button>
       </div>
 
