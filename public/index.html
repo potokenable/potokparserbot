@@ -1266,8 +1266,12 @@
     // Mines — all outcomes and mine positions are stored and validated by the server.
     let minesGame = { active: false, gameId: null, bet: 0, minesCount: 5, minePositions: new Set(), revealed: new Set() };
     function toggleUpgradePicker(open){const sheet=document.getElementById('upgradePickerBackdrop');if(sheet)sheet.classList.toggle('open',!!open);}
+    function openUpgradePicker(kind){const source=document.getElementById('upgradeSourcePicker'),target=document.getElementById('upgradeTargetPicker');source.style.display=kind==='source'?'grid':'none';target.style.display=kind==='target'?'grid':'none';document.getElementById('upgradePickerTitle').textContent=kind==='source'?'Мой подарок':'Целевой подарок';toggleUpgradePicker(true);}
+    function toggleUpgradePickerSource(){openUpgradePicker('source');}
+    function toggleUpgradePickerTarget(){openUpgradePicker('target');}
     function setMinesBetMode(mode,button){document.querySelectorAll('.mines-mode-tabs .mines-mode-tab').forEach((el)=>el.classList.toggle('active',el===button));}
-    function setMinesPlayMode(mode){document.getElementById('minesManualMode').classList.toggle('active',mode==='manual');document.getElementById('minesAutoMode').classList.toggle('active',mode==='auto');}
+    let minesPlayMode='manual',minesAutoRunning=false,minesAutoStop=false;
+    function setMinesPlayMode(mode){if(minesGame.active)return showToast('Сначала заверши текущий раунд');minesPlayMode=mode==='auto'?'auto':'manual';document.getElementById('minesManualMode').classList.toggle('active',minesPlayMode==='manual');document.getElementById('minesAutoMode').classList.toggle('active',minesPlayMode==='auto');document.getElementById('minesAutoTargetWrap').style.display=minesPlayMode==='auto'?'inline-flex':'none';document.getElementById('minesStartBtn').textContent=minesPlayMode==='auto'?'Запустить авто':'Начать игру';}
     function adjustMinesCount(delta){const input=document.getElementById('minesCountSelect');input.value=Math.max(1,Math.min(24,Math.floor(Number(input.value||3))+delta));updateMinesPreview();}
     function calcMinesMultiplier(minesCount, safeRevealed) {
       if (safeRevealed === 0) return 1.0;
