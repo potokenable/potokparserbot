@@ -81,7 +81,9 @@
     .roulette-item-label { font-size: 10px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
     .roulette-item-val { font-size: 10px; font-weight: 800; color: var(--green-light); }
     .input-row { display: flex; gap: 8px; margin: 10px 0; }
-    .input-field { flex: 1; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; color: var(--text-white); font-size: 14px; font-weight: 700; outline: none; }
+    .input-field { flex: 1; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; color: var(--text-white); font-size: 16px; font-weight: 700; outline: none; -webkit-user-select: text; user-select: text; }
+    input, textarea, select { -webkit-user-select: text; user-select: text; }
+    input:focus, textarea:focus, select:focus { border-color: var(--green-lime); }
     .quick-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
     .pill-btn { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-white); border-radius: 10px; padding: 7px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .crash-stage { position: relative; height: 195px; background: var(--bg-input); border: 1px solid var(--border-subtle); border-radius: 16px; overflow: hidden; margin-bottom: 10px; }
@@ -129,7 +131,7 @@
     .nav-btn.active { background: rgba(0, 176, 0, 0.16); color: var(--green-lime); }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 430px; background: var(--bg-card); border: 1px solid var(--border-green); border-radius: 22px; padding: 16px; max-height: 90vh; overflow-y: auto; }
+    .modal-card { width: 100%; max-width: 430px; background: var(--bg-card); border: 1px solid var(--border-green); border-radius: 22px; padding: 16px; max-height: 90vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .modal-close { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-white); width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
     .insufficient-funds{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(4,8,6,.94);color:#fff;font-size:clamp(22px,6vw,32px);font-weight:900;text-align:center;backdrop-filter:blur(16px)}.insufficient-funds.show{display:flex;animation:fundsIn .18s ease-out}.funds-cross{font-size:clamp(100px,28vw,170px);line-height:.8;color:#ff5264;font-weight:300}@keyframes fundsIn{from{opacity:0}to{opacity:1}}
@@ -445,7 +447,7 @@
         <button class="pill-btn" onclick="selectStarsPack(1000)">1000 ★</button>
       </div>
       <div class="input-row">
-        <input type="number" class="input-field" id="topupStarsInput" value="100" min="1" step="1" readonly />
+        <input type="number" class="input-field" id="topupStarsInput" value="100" min="1" max="1000" step="1" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" aria-label="Количество Telegram Stars" />
       </div>
       <button class="btn-primary" style="width:100%;" onclick="requestStarsInvoiceFromBot()">Оплатить звездами ★</button>
     </div>
