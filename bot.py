@@ -831,6 +831,20 @@ async def api_action(request: web.Request) -> web.Response:
                     break
             user["withdrawals"] = withdrawals[-100:]
             result["cancelled_withdrawal"] = {"request_id": request_id, "gift_id": str(cancelled_item.get("giftId", ""))}
+            if API_BOT is not None:
+                try:
+                    await API_BOT.send_message(
+                        chat_id=int(ROOT_ADMIN_ID),
+                        text=(
+                            "Игрок отменил заявку на вывод BLUB\n"
+                            f"Telegram ID: {uid}\n"
+                            f"Подарок: {cancelled_item.get('giftId', '')}\n"
+                            f"Заявка: {request_id}\n"
+                            "Подарок остаётся в инвентаре игрока."
+                        )
+                    )
+                except Exception as exc:
+                    print(f"[withdraw] cancellation notification failed: {exc}")
 
         elif action == "promo":
             p = data.get("payload") or {}
