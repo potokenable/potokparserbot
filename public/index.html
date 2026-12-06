@@ -721,7 +721,7 @@
       { id: 'saber', name: 'Plasma Saber', stars: 1450, art: 'saber', rarity: 'Legendary' },
       { id: 'helmet', name: 'Heroic Helmet', stars: 2600, art: 'helmet', rarity: 'Ultra' },
       { id: 'cap', name: "Durov's Cap", stars: 4200, art: 'cap', rarity: 'Ultra' },
-      { id: 'pepe', name: 'Plush Pepe', stars: 8500, art: 'pepe', rarity: 'Divine' }
+      { id: 'pepe', name: 'Plush Pepe', stars: 2000, art: 'cdn_5936013938331222567', rarity: 'Legendary' }
     ];
     // 31 additional real Telegram NFT gifts; transparent PNG previews are served by the CDN.
     GIFTS.push(
@@ -740,7 +740,6 @@
       { id: '5868348541058942091', name: 'Love Potion', stars: 1000, art: 'cdn_5868348541058942091', rarity: 'Epic' },
       { id: '5868503709637411929', name: 'Diamond Ring', stars: 1000, art: 'cdn_5868503709637411929', rarity: 'Epic' },
       { id: '5886387158889005864', name: 'Timeless Book', stars: 1000, art: 'cdn_5886387158889005864', rarity: 'Epic' },
-      { id: '5936013938331222567', name: 'Plush Pepe', stars: 2000, art: 'cdn_5936013938331222567', rarity: 'Legendary' },
       { id: '5832497899283415733', name: 'Surge Board', stars: 2500, art: 'cdn_5832497899283415733', rarity: 'Legendary' },
       { id: '5868659926187901653', name: 'Loot Bag', stars: 2500, art: 'cdn_5868659926187901653', rarity: 'Legendary' },
       { id: '5839094187366024301', name: "Khabib's Papakha", stars: 2900, art: 'cdn_5839094187366024301', rarity: 'Legendary' },
@@ -1022,7 +1021,7 @@
       return false;
     }
 
-    function getGift(id) { return GIFTS.find((g) => g.id === id) || GIFTS[0]; }
+    function getGift(id) { return GIFTS.find((g) => g.id === id) || (String(id) === '5936013938331222567' ? GIFTS.find((g) => g.id === 'pepe') : null) || GIFTS[0]; }
 
     function sendToBot(obj, silent = true) {
       if (tg && tg.sendData) {
