@@ -101,7 +101,9 @@ CASE_DROP_POOLS = [
 ]
 CASE_CATALOG = {
     "free_bear": {"name": "Бесплатный кейс", "price": 0, "daily": True, "drops": [
-        {"giftId": "teddy_15", "chance": 100.0}]}
+        {"giftId": "teddy_15", "chance": 80.0},
+        {"giftId": "5167939598143193218", "chance": 15.0},
+        {"giftId": "cake", "chance": 5.0}]}
 }
 for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SERIES):
     pool = CASE_DROP_POOLS[min(6, case_index // 6)]
