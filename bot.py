@@ -760,6 +760,19 @@ async def api_state(request: web.Request) -> web.Response:
             "online_count": online_count,
             "active_mines": active_mines_public,
             "active_blackjack": active_blackjack_public,
+            "case_catalog": {
+                case_id: {
+                    "name": cfg.get("name", case_id),
+                    "price": int(cfg.get("price", 0)),
+                    "daily": bool(cfg.get("daily")),
+                    "drops": list(cfg.get("drops") or []),
+                    "rtp_percent": cfg.get("rtp_percent", 100.0 if cfg.get("daily") else None),
+                    "house_edge_percent": cfg.get("house_edge_percent", 0.0 if cfg.get("daily") else None),
+                    "max_prize_stars": cfg.get("max_prize_stars", GIFT_VALUES.get("teddy_15", 0) if cfg.get("daily") else None),
+                    "max_prize_multiplier": cfg.get("max_prize_multiplier", None),
+                }
+                for case_id, cfg in CASE_CATALOG.items()
+            },
             "live_feed": db.get("live_feed", []),
             "app_config": db.get("app_config", {}),
             "promos": db.get("promos", {}) if is_adm else {},
@@ -883,6 +896,13 @@ async def api_action(request: web.Request) -> web.Response:
             user["last_seen_ts"] = now_ts
             result["drop"] = {"giftId": gift_id}
             result["case_id"] = case_id
+            result["case_economy"] = {
+                "rtp_percent": case_cfg.get("rtp_percent", 100.0 if is_daily else None),
+                "house_edge_percent": case_cfg.get("house_edge_percent", 0.0 if is_daily else None),
+                "max_prize_stars": case_cfg.get("max_prize_stars"),
+                "max_prize_multiplier": case_cfg.get("max_prize_multiplier"),
+                "drops": list(case_cfg.get("drops") or []),
+            }
             if gift_id and gift_id not in STAR_REWARDS:
                 gift_names = {
                     "teddy_15": "Мишка", "rose": "Eternal Rose", "cake": "Berry Cake",
