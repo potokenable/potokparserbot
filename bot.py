@@ -922,6 +922,8 @@ async def api_action(request: web.Request) -> web.Response:
             if (target_gift_id not in GIFT_VALUES and target_gift_id not in TELEGRAM_GIFT_VALUES) or target_gift_id in STAR_REWARDS:
                 return web.json_response({"error": "Выбранная цель недоступна для апгрейда."}, status=400)
             source_item = inventory[inventory_index]
+            if isinstance(source_item.get("withdrawal_hold"), dict):
+                return web.json_response({"error": "Подарок зарезервирован для вывода. Сначала отмените вывод."}, status=400)
             source_gift_id = str(source_item.get("giftId", ""))
             source_value = GIFT_VALUES.get(source_gift_id, TELEGRAM_GIFT_VALUES.get(source_gift_id))
             target_value = GIFT_VALUES.get(target_gift_id, TELEGRAM_GIFT_VALUES.get(target_gift_id))
