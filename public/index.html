@@ -1016,6 +1016,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       return data;
     }
 
+    let serverCaseCatalogReady = false;
     function applyServerCaseCatalog(catalog) {
       if (!catalog || typeof catalog !== 'object') return;
       CASES.forEach((item) => {
@@ -1030,6 +1031,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         item.rtpPercent = serverCase.rtp_percent;
         item.maxPrizeStars = serverCase.max_prize_stars;
       });
+      serverCaseCatalogReady = true;
       renderCases();
     }
 
@@ -1367,6 +1369,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
 
     function openCaseModal(caseId) {
       if (checkAccessBlock()) return;
+      if (!serverCaseCatalogReady) { showToast('Загружаем актуальные шансы кейсов…'); return; }
       const c = CASES.find((item) => item.id === caseId);
       if (!c) return;
       state.selectedCase = c;
@@ -1426,6 +1429,10 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       try {
         const r = await apiAction('case_open', { case_id: c.id });
         drop = r.drop;
+        if (r.case_economy && Array.isArray(r.case_economy.drops)) {
+          c.drops = r.case_economy.drops.map((item) => ({ giftId: String(item.giftId), chance: Number(item.chance || 0) }));
+          renderCaseOdds(c);
+        }
       } catch (e) {
         spinBtn.disabled = false;
         return;
