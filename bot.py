@@ -173,6 +173,7 @@ def _default_user(tg_id: str, first_name: str = "Игрок", username: str = ""
         "referrals_count": 0,
         "used_promos": [],
         "inventory": [],
+        "withdrawals_enabled": True,
         "pending_bets": [],
         "banned": False,
         "restricted_until": 0,
@@ -307,6 +308,7 @@ def _public_user_view(user: dict) -> dict:
         "ref_earnings_stars": _to_int_stars(user.get("ref_earnings_stars", 0)),
         "used_promos": list(user.get("used_promos") or []),
         "inventory": list(user.get("inventory") or []),
+        "withdrawals_enabled": bool(user.get("withdrawals_enabled", True)),
         "banned": bool(user.get("banned", False)),
         "restricted_until": int(user.get("restricted_until", 0) or 0),
         "luck_offset": int(user.get("luck_offset", 0) or 0),
@@ -698,7 +700,14 @@ async def api_action(request: web.Request) -> web.Response:
             inventory = list(user.get("inventory") or [])
             if not 0 <= idx < len(inventory):
                 return web.json_response({"error": "Подарок не найден в инвентаре."}, status=400)
-            gift = inventory.pop(idx)
+            if not bool(user.get("withdrawals_enabled", True)):
+                return web.json_response({"error": "Вывод подарков для аккаунта временно отключён администратором."}, status=403)
+            gift = inventory[idx]
+            gift_id = str(gift.get("giftId", ""))
+            gift_value = GIFT_VALUES.get(gift_id, TELEGRAM_GIFT_VALUES.get(gift_id))
+            if gift_value is None or int(gift_value) < 150:
+                return web.json_response({"error": "Минимальная стоимость подарка для вывода — 150 ★."}, status=400)
+            inventory.pop(idx)
             request_id = str(time.time_ns())
             request_item = {
                 "request_id": request_id,
@@ -991,6 +1000,10 @@ async def api_action(request: web.Request) -> web.Response:
                     target["inventory"] = inv
             elif op == "take_gifts":
                 target["inventory"] = []
+            elif op == "allow_withdrawals":
+                target["withdrawals_enabled"] = True
+            elif op == "deny_withdrawals":
+                target["withdrawals_enabled"] = False
             elif op == "ban":
                 target["banned"] = True
             elif op == "unban":
@@ -1035,8 +1048,8 @@ async def api_create_invoice(request: web.Request) -> web.Response:
         stars = int(body.get("stars", 0))
     except Exception:
         return web.json_response({"error": "invalid request"}, status=400)
-    if stars not in {100, 300, 500, 1000}:
-        return web.json_response({"error": "invalid top-up pack"}, status=400)
+    if stars < 1 or stars > 100000:
+        return web.json_response({"error": "Сумма пополнения должна быть от 1 до 100000 звёзд."}, status=400)
     user_id = int(verified_user["id"])
     invoice_payload = json.dumps({
         "type": "stars_deposit", "user_id": user_id, "stars": stars,
