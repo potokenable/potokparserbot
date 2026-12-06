@@ -115,7 +115,7 @@ for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SER
 
 TELEGRAM_GIFT_VALUES = {}
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
-    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 65, "ramen": 388,
+    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 300, "ramen": 388,
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 2000}
 GIFT_VALUES.update({
     "5167939598143193218": 25,
@@ -655,6 +655,14 @@ async def api_state(request: web.Request) -> web.Response:
                 "mines_count": int(game.get("mines_count", 5)),
                 "revealed": list(game.get("revealed") or []),
             }
+        active_blackjack_public = None
+        if isinstance(user.get("active_blackjack"), dict):
+            game = user["active_blackjack"]
+            if now - int(game.get("created_at", 0) or 0) > 900:
+                user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + _to_int_stars(game.get("bet", 0))
+                user.pop("active_blackjack", None)
+            else:
+                active_blackjack_public = _blackjack_public(game)
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
         await asyncio.to_thread(save_db_sync, db)
@@ -669,6 +677,7 @@ async def api_state(request: web.Request) -> web.Response:
             "user": _public_user_view(user),
             "online_count": online_count,
             "active_mines": active_mines_public,
+            "active_blackjack": active_blackjack_public,
             "live_feed": db.get("live_feed", []),
             "app_config": db.get("app_config", {}),
             "promos": db.get("promos", {}) if is_adm else {},
@@ -795,7 +804,7 @@ async def api_action(request: web.Request) -> web.Response:
             if gift_id and gift_id not in STAR_REWARDS:
                 gift_names = {
                     "teddy_15": "Мишка", "rose": "Eternal Rose", "cake": "Berry Cake",
-                    "diamond": "Astral Diamond", "flamingo": "Pink Flamingo",
+                    "diamond": "Gem", "flamingo": "Pool Float",
                     "ramen": "Spicy Ramen", "carousel": "Royal Carousel",
                     "peach": "Precious Peach", "saber": "Plasma Saber",
                     "helmet": "Heroic Helmet", "cap": "Durov's Cap", "pepe": "Plush Pepe"
