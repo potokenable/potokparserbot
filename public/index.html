@@ -265,6 +265,11 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
           <div class="game-tile-title">Апгрейды</div>
           <div class="game-tile-badge">NFT & ★</div>
         </div>
+        <div class="game-tile" id="tile-blackjack" onclick="selectGameMode('blackjack')">
+          <div id="art-mode-blackjack"><svg viewBox="0 0 64 64" width="38" height="38" fill="none"><rect x="13" y="9" width="28" height="40" rx="5" transform="rotate(-10 13 9)" fill="#f3f7fc"/><rect x="24" y="13" width="28" height="40" rx="5" transform="rotate(9 24 13)" fill="#dce8f1"/><path d="M37 24l4 5 4-5-4-5-4 5z" fill="#db455f"/></svg></div>
+          <div class="game-tile-title">Blackjack</div>
+          <div class="game-tile-badge">21 · 3:2</div>
+        </div>
       </div>
 
       <div class="card" id="mode-crash">
@@ -338,6 +343,31 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         
         
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
+      </div>
+
+      <div class="card" id="mode-blackjack" style="display:none;">
+        <div class="section-title" style="margin-top:0;"><span>Blackjack</span><span class="section-sub">Dealer stands on 17</span></div>
+        <div class="blackjack-table">
+          <div class="bj-hand-label">Dealer</div>
+          <div class="bj-hand" id="bjDealerHand"></div>
+          <div class="bj-score" id="bjDealerScore">—</div>
+          <div class="bj-status" id="bjStatus">Place your bet to deal</div>
+          <div class="bj-score" id="bjPlayerScore">—</div>
+          <div class="bj-hand" id="bjPlayerHand"></div>
+          <div class="bj-hand-label">You</div>
+        </div>
+        <div class="bj-betline"><label>Bet in Stars<input class="input-field" type="number" id="bjBetInput" value="25" min="1" step="1" inputmode="numeric"/></label></div>
+        <div class="quick-pills" style="margin-top:9px;">
+          <button class="pill-btn" onclick="setBet('bjBetInput',10)">10</button>
+          <button class="pill-btn" onclick="setBet('bjBetInput',25)">25</button>
+          <button class="pill-btn" onclick="setBet('bjBetInput',50)">50</button>
+          <button class="pill-btn" onclick="setBet('bjBetInput',100)">100</button>
+        </div>
+        <button class="btn-primary bj-deal" id="bjDealBtn" onclick="startBlackjack()">Deal cards</button>
+        <div class="bj-controls">
+          <button class="btn-secondary" id="bjHitBtn" onclick="hitBlackjack()" disabled>Hit</button>
+          <button class="btn-secondary" id="bjStandBtn" onclick="standBlackjack()" disabled>Stand</button>
+        </div>
       </div>
     </section>
 
@@ -1111,12 +1141,14 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
 
     function selectGameMode(mode) {
       if (checkAccessBlock()) return;
-      ['crash', 'mines', 'upgrades'].forEach((m) => {
-        document.getElementById(`mode-${m}`).style.display = m === mode ? 'block' : 'none';
-        document.getElementById(`tile-${m}`).classList.toggle('active', m === mode);
+      ['crash', 'mines', 'upgrades', 'blackjack'].forEach((m) => {
+        const panel = document.getElementById(`mode-${m}`);
+        const tile = document.getElementById(`tile-${m}`);
+        if (panel) panel.style.display = m === mode ? 'block' : 'none';
+        if (tile) tile.classList.toggle('active', m === mode);
       });
-      const labels = { crash: 'Краш', mines: 'Мины', upgrades: 'Апгрейды' };
-      syncProfile(labels[mode] || 'Игры');
+      const labels = { crash: 'Crash', mines: 'Mines', upgrades: 'Upgrades', blackjack: 'Blackjack' };
+      syncProfile(labels[mode] || 'Games');
       if (mode === 'upgrades') renderUpgradeWheel();
     }
 
