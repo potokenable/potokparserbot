@@ -196,6 +196,17 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
 @media(min-width:760px){.app-shell{padding:22px 28px 36px}.top-bar{padding:13px 20px}.live-strip{margin-bottom:20px}.games-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.promo-banner{min-height:210px}#mode-crash,#mode-mines,#mode-upgrades,#mode-blackjack{padding:24px}.bottom-nav{max-width:620px}.inv-grid{grid-template-columns:repeat(5,1fr)}.cases-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.app-shell{width:100%;margin:0 auto;border:0;border-radius:0;background:transparent;box-shadow:none;padding:9px 10px 24px}.top-bar{top:5px;padding:8px 9px;border-radius:16px;gap:5px}.brand-logo{gap:4px}.brand-wordmark{font-size:19px}.online-pill{font-size:9px;padding:3px 5px}.header-right{gap:5px}.balance-chip{padding:6px 8px;font-size:12px}.btn-topup{padding:7px 9px;font-size:10px}.avatar-btn{width:29px;height:29px}.live-strip{margin:0 -1px 10px}.live-item{min-width:132px}.promo-banner{padding:19px 17px!important;min-height:168px!important;border-radius:19px!important}.promo-banner h2{font-size:25px;max-width:90%}.promo-banner p{font-size:12px;max-width:88%}.promo-banner:after{right:-85px;top:4%;width:180px;height:180px}.section-title{font-size:16px;margin:16px 0 10px}.games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.game-tile{min-height:102px;padding:12px 8px;border-radius:15px}.game-tile-title{font-size:13px}.game-tile-badge{font-size:9px}#mode-crash,#mode-mines,#mode-upgrades,#mode-blackjack{padding:13px;border-radius:18px}.crash-stage{height:210px}.mines-grid{gap:6px}.mine-cell{border-radius:10px}.upgrade-preview-grid{grid-template-columns:1fr 32px 1fr;gap:4px}.upgrade-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-height:45vh}.bottom-nav{width:calc(100% - 16px);bottom:max(6px,env(safe-area-inset-bottom));border-radius:17px}.nav-btn{font-size:10px;padding:7px 2px}.nav-btn svg{width:20px;height:20px}.modal-backdrop{padding:8px}.modal-card{max-height:calc(100dvh - 16px);padding:13px;border-radius:18px}.bj-betline{align-items:stretch}.bj-hand{min-height:88px}.bj-playing-card{width:51px;height:74px}}
 </style>
+<style>
+.case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
+.case-odds-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--border-subtle,rgba(255,255,255,.08));border-radius:12px;background:rgba(255,255,255,.035)}
+.case-odds-art{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.case-odds-name{font-size:12px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case-odds-value{font-size:10px;color:var(--text-gray);margin-top:2px}
+.case-odds-chance{font-size:12px;font-weight:900;color:var(--green-lime);font-variant-numeric:tabular-nums}
+.case-price small{display:block;font-size:10px;opacity:.72;margin-top:2px}
+.case-price-rub{display:block;font-size:10px;opacity:.7;margin-top:2px}
+@media(max-width:420px){.case-odds-row{grid-template-columns:34px minmax(0,1fr) auto;padding:7px 8px}.case-odds-art{width:32px;height:32px}}
+</style>
 </head>
 <body>
   <div class="block-screen" id="blockScreen">
@@ -491,6 +502,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         <div class="roulette-pointer"></div>
         <div class="roulette-track" id="rouletteTrack"></div>
       </div>
+      <div id="caseOddsList" class="case-odds-list"></div>
       <div id="caseResultBox" style="display:none;background:var(--bg-elevated);border:1px solid var(--green-lime);border-radius:14px;padding:12px;margin-bottom:10px;text-align:center;">
         <div id="caseResultArt" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
         <div id="caseResultTitle" style="font-size:15px;font-weight:900;color:var(--green-lime);"></div>
@@ -797,7 +809,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       { id: 'saber', name: 'Plasma Saber', stars: 1450, art: 'saber', rarity: 'Legendary' },
       { id: 'helmet', name: 'Heroic Helmet', stars: 2600, art: 'helmet', rarity: 'Ultra' },
       { id: 'cap', name: "Durov's Cap", stars: 4200, art: 'cap', rarity: 'Ultra' },
-      { id: 'pepe', name: 'Plush Pepe', stars: 2000, art: 'cdn_5936013938331222567', rarity: 'Legendary' }
+      { id: 'pepe', name: 'Plush Pepe', stars: 422444, art: 'cdn_5936013938331222567', rarity: 'Legendary' }
     ];
     // 30 additional real Telegram NFT gifts; transparent PNG previews are served by the CDN.
     GIFTS.push(
@@ -832,6 +844,9 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       { id: '6050827940390765935', name: 'Algorithm Cup', stars: 20000, art: 'cdn_6050827940390765935', rarity: 'Mythic' },
       { id: '5834651202612102354', name: "Durov's Glasses", stars: 30000, art: 'cdn_5834651202612102354', rarity: 'Mythic' }
     );
+
+    const STAR_RUB_REFERENCE = 1.30;
+    const starsToApproxRub = (stars) => Math.round(Number(stars || 0) * STAR_RUB_REFERENCE);
 
     const CASE_DEFS = [
       { id: 'case_01', name: 'Стартовый', price: 9, coverArt: 'cake' },
@@ -1001,10 +1016,28 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       return data;
     }
 
+    function applyServerCaseCatalog(catalog) {
+      if (!catalog || typeof catalog !== 'object') return;
+      CASES.forEach((item) => {
+        const serverCase = catalog[item.id];
+        if (!serverCase) return;
+        item.name = serverCase.name || item.name;
+        item.price = Number.isFinite(Number(serverCase.price)) ? Number(serverCase.price) : item.price;
+        item.daily = Boolean(serverCase.daily);
+        if (Array.isArray(serverCase.drops) && serverCase.drops.length) {
+          item.drops = serverCase.drops.map((drop) => ({ giftId: String(drop.giftId), chance: Number(drop.chance || 0) }));
+        }
+        item.rtpPercent = serverCase.rtp_percent;
+        item.maxPrizeStars = serverCase.max_prize_stars;
+      });
+      renderCases();
+    }
+
     async function bootstrapFromServer() {
       try {
         const d = await apiGetState();
         state.user = { ...state.user, ...d.user };
+        applyServerCaseCatalog(d.case_catalog);
         state.onlineCount = Number(d.online_count || 0);
         if (d.active_mines) restoreActiveMines(d.active_mines);
         if (d.active_blackjack) restoreBlackjack(d.active_blackjack);
@@ -1311,12 +1344,25 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         {title:'ПРЕМИУМ',items:CASES.filter(c=>!c.daily&&c.category!=='Vice City'&&c.price>=1600)}
       ];
       const host=document.getElementById('caseSections');if(!host)return;
-      host.innerHTML=groups.filter(g=>g.items.length).map(g=>'<section class="case-category-section"><div class="case-category-section-title"><span>'+g.title+'</span><small>'+g.items.length+' кейсов</small></div><div class="cases-grid">'+g.items.map(c=>'<div class="case-card" onclick="openCaseModal(&quot;'+c.id+'&quot;)"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-card-footer"><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'БЕСПЛАТНО':intStars(c.price)+' ★')+'</div></div></div>').join('')+'</div></section>').join('');
+      host.innerHTML=groups.filter(g=>g.items.length).map(g=>'<section class="case-category-section"><div class="case-category-section-title"><span>'+g.title+'</span><small>'+g.items.length+' кейсов</small></div><div class="cases-grid">'+g.items.map(c=>'<div class="case-card" onclick="openCaseModal(&quot;'+c.id+'&quot;)"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-card-footer"><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'БЕСПЛАТНО':intStars(c.price)+' ★<small class="case-price-rub">≈ '+starsToApproxRub(c.price)+' ₽</small>')+'</div></div></div>').join('')+'</div></section>').join('');
     }
     function canOpenDailyFreeCase() {
       const last = Number(state.user.last_free_case_ts || 0);
       const nowSec = Math.floor(Date.now() / 1000);
       return (nowSec - last) >= 86400;
+    }
+
+    function renderCaseOdds(c) {
+      const host = document.getElementById('caseOddsList');
+      if (!host) return;
+      const drops = (Array.isArray(c.drops) ? c.drops : []).filter((drop) => Number(drop.chance || 0) > 0);
+      const escapeLabel = (value) => String(value || '').replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      host.innerHTML = drops.map((drop) => {
+        const gift = getGift(String(drop.giftId));
+        const value = Number(gift.stars || 0);
+        const chance = Number(drop.chance || 0);
+        return '<div class="case-odds-row"><div class="case-odds-art">' + renderGiftArt(gift.art, 34) + '</div><div><div class="case-odds-name">' + escapeLabel(gift.name) + '</div><div class="case-odds-value">' + intStars(value) + ' ★ · ≈ ' + starsToApproxRub(value) + ' ₽</div></div><div class="case-odds-chance">' + chance.toFixed(2) + '%</div></div>';
+      }).join('') + (c.daily ? '' : '<div style="font-size:10px;color:var(--text-gray);text-align:center;">Расчётная цена: 1 ★ ≈ 1,30 ₽ · шансы одинаковы для всех</div>');
     }
 
     function openCaseModal(caseId) {
@@ -1336,8 +1382,9 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         spinBtn.disabled = true;
         spinBtn.textContent = `Доступно через ~${hrs} ч.`;
       } else {
-        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} ★`;
+        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} ★ (≈ ${starsToApproxRub(c.price)} ₽)`;
       }
+      renderCaseOdds(c);
       buildRouletteStrip(c);
       document.getElementById('caseModal').classList.add('open');
     }
@@ -1348,8 +1395,21 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       const track = document.getElementById('rouletteTrack');
       track.style.transition = 'none';
       track.style.transform = 'translateX(0px)';
-      const items = [];
-      for (let i = 0; i < 36; i++) items.push(getGift(c.drops[i % c.drops.length].giftId));
+      const drops = (Array.isArray(c.drops) ? c.drops : []).filter((drop) => Number(drop.chance || 0) > 0);
+      const total = drops.reduce((sum, drop) => sum + Number(drop.chance || 0), 0) || 100;
+      const allocations = drops.map((drop) => {
+        const exact = Number(drop.chance || 0) / total * 36;
+        return { drop, count: Math.floor(exact), remainder: exact - Math.floor(exact) };
+      });
+      let remaining = 36 - allocations.reduce((sum, item) => sum + item.count, 0);
+      allocations.sort((a,b) => b.remainder - a.remainder);
+      for (let i = 0; i < remaining; i++) allocations[i % allocations.length].count++;
+      const items = allocations.flatMap((item) => Array.from({length:item.count}, () => getGift(item.drop.giftId)));
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      while (items.length < 36) items.push(getGift(drops[0]?.giftId));
       if (winnerGiftId) items[28] = getGift(winnerGiftId);
       track.innerHTML = items.map((g) => `<div class="roulette-item">${renderGiftArt(g.art, 42)}<div class="roulette-item-label">${g.name}</div><div class="roulette-item-val">${intStars(g.stars)} ★</div></div>`).join('');
     }
