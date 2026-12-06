@@ -678,6 +678,43 @@ async def api_state(request: web.Request) -> web.Response:
         })
 
 
+
+
+def _blackjack_card_value(card: str) -> int:
+    rank = str(card)[:-1]
+    if rank in ("J", "Q", "K"):
+        return 10
+    if rank == "A":
+        return 11
+    return int(rank)
+
+
+def _blackjack_hand_value(hand: list[str]) -> tuple[int, bool]:
+    total = sum(_blackjack_card_value(card) for card in hand)
+    aces = sum(1 for card in hand if str(card)[:-1] == "A")
+    while total > 21 and aces:
+        total -= 10
+        aces -= 1
+    soft = any(str(card)[:-1] == "A" for card in hand) and total <= 21 and sum(_blackjack_card_value(card) for card in hand) == total + 10 * aces
+    return total, soft
+
+
+def _blackjack_new_shoe() -> list[str]:
+    deck = [rank + suit for suit in ("S", "H", "D", "C") for rank in ("A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K")]
+    random.SystemRandom().shuffle(deck)
+    return deck
+
+
+def _blackjack_public(game: dict, reveal_dealer: bool = False) -> dict:
+    dealer = list(game.get("dealer") or [])
+    if not reveal_dealer and len(dealer) > 1:
+        dealer = [dealer[0], "??"]
+    player = list(game.get("player") or [])
+    player_total, _ = _blackjack_hand_value(player)
+    dealer_total = _blackjack_hand_value(list(game.get("dealer") or []))[0] if reveal_dealer else None
+    return {"bet": int(game.get("bet", 0)), "player": player, "dealer": dealer, "player_total": player_total, "dealer_total": dealer_total, "status": game.get("status", "playing"), "result": game.get("result")}
+
+
 async def api_action(request: web.Request) -> web.Response:
     raw = await request.read()
     sig = request.headers.get("X-Signature", "")
@@ -1084,6 +1121,89 @@ async def api_action(request: web.Request) -> web.Response:
                 user["best_win_game"] = "Мины"
             result["mines"] = {"hit": False, "cashed_out": True, "win": win, "multiplier": multiplier, "revealed": game.get("revealed", [])}
             user.pop("active_mines", None)
+
+
+        elif action == "blackjack_start":
+            p = data.get("payload") or {}
+            bet = _to_int_stars(p.get("bet", 0))
+            if bet < 1:
+                return web.json_response({"error": "Минимальная ставка — 1 ★."}, status=400)
+            if isinstance(user.get("active_blackjack"), dict):
+                return web.json_response({"error": "У вас уже есть активная раздача. Завершите её."}, status=409)
+            if isinstance(user.get("active_mines"), dict) or isinstance(user.get("active_crash"), dict):
+                return web.json_response({"error": "Сначала завершите текущую игру."}, status=409)
+            if _to_int_stars(user.get("balance_stars", 0)) < bet:
+                return web.json_response({"error": "no money"}, status=400)
+            shoe = _blackjack_new_shoe()
+            player = [shoe.pop(), shoe.pop()]
+            dealer = [shoe.pop(), shoe.pop()]
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) - bet
+            user["turnover_stars"] = _to_int_stars(user.get("turnover_stars", 0)) + bet
+            user["rakeback_stars"] = _to_int_stars(user.get("rakeback_stars", 0)) + bet // 200
+            user["staking_stars"] = _to_int_stars(user.get("staking_stars", 0)) + bet // 40
+            user["active_blackjack"] = {"bet": bet, "shoe": shoe, "player": player, "dealer": dealer, "created_at": now_ts, "status": "playing"}
+            result["blackjack"] = _blackjack_public(user["active_blackjack"])
+
+        elif action == "blackjack_hit":
+            game = user.get("active_blackjack")
+            if not isinstance(game, dict) or game.get("status") != "playing":
+                return web.json_response({"error": "Активная раздача не найдена."}, status=409)
+            shoe = list(game.get("shoe") or [])
+            if not shoe:
+                shoe = _blackjack_new_shoe()
+            game.setdefault("player", []).append(shoe.pop())
+            game["shoe"] = shoe
+            total = _blackjack_hand_value(game["player"])[0]
+            if total > 21:
+                game["status"] = "finished"
+                game["result"] = "bust"
+                user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+                db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+                user.pop("active_blackjack", None)
+                result["blackjack"] = {**_blackjack_public(game, True), "status": "finished", "result": "bust", "payout": 0}
+            else:
+                result["blackjack"] = _blackjack_public(game)
+
+        elif action == "blackjack_stand":
+            game = user.get("active_blackjack")
+            if not isinstance(game, dict) or game.get("status") != "playing":
+                return web.json_response({"error": "Активная раздача не найдена."}, status=409)
+            player_total = _blackjack_hand_value(game.get("player") or [])[0]
+            dealer = list(game.get("dealer") or [])
+            shoe = list(game.get("shoe") or [])
+            while _blackjack_hand_value(dealer)[0] < 17:
+                if not shoe:
+                    shoe = _blackjack_new_shoe()
+                dealer.append(shoe.pop())
+            dealer_total = _blackjack_hand_value(dealer)[0]
+            player_natural = player_total == 21 and len(game.get("player") or []) == 2
+            dealer_natural = dealer_total == 21 and len(dealer) == 2
+            bet = _to_int_stars(game.get("bet", 0))
+            if player_total > 21:
+                outcome, payout = "bust", 0
+            elif player_natural and not dealer_natural:
+                outcome, payout = "blackjack", bet + (bet * 3 // 2)
+            elif dealer_total > 21 or player_total > dealer_total:
+                outcome, payout = "win", bet * 2
+            elif player_total == dealer_total:
+                outcome, payout = "push", bet
+            else:
+                outcome, payout = "lose", 0
+            user["balance_stars"] = _to_int_stars(user.get("balance_stars", 0)) + payout
+            user["games_played"] = _to_int_stars(user.get("games_played", 0)) + 1
+            db["global_stats"]["total_games_played"] = _to_int_stars(db["global_stats"].get("total_games_played", 0)) + 1
+            if payout > bet:
+                user["wins_count"] = _to_int_stars(user.get("wins_count", 0)) + 1
+            net_win = payout - bet
+            if net_win > _to_int_stars(user.get("best_win_stars", 0)):
+                user["best_win_stars"] = net_win
+                user["best_win_mult"] = 2 if outcome == "win" else 2.5 if outcome == "blackjack" else 1
+                user["best_win_game"] = "Blackjack"
+            game["dealer"] = dealer
+            game["status"] = "finished"
+            game["result"] = outcome
+            result["blackjack"] = {**_blackjack_public(game, True), "status": "finished", "result": outcome, "payout": payout, "net": net_win}
+            user.pop("active_blackjack", None)
 
         elif action == "admin_create_promo":
             if not is_user_admin_sync(db, uid):
