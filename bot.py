@@ -115,7 +115,7 @@ for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SER
 
 TELEGRAM_GIFT_VALUES = {}
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
-    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 65, "ramen": 388,
+    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 300, "ramen": 388,
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 422444}
 GIFT_VALUES.update({
     "5167939598143193218": 25,
