@@ -151,6 +151,88 @@ GIFT_VALUES.update({
     "5834651202612102354": 30000
 })
 STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
+
+# Published, player-independent case economy.
+# Each paid case has a 72% theoretical return (28% house edge) and a hard
+# maximum prize value of 2.5x its price. Odds are calculated once at startup
+# from the same public gift valuations used by the inventory.
+CASE_TARGET_RTP = 0.72
+CASE_MAX_MULTIPLIER = 2.5
+CASE_LOW_WEIGHT = 0.30
+CASE_LOW_BAND = 0.10
+CASE_MID_BAND = 0.50
+CASE_HIGH_BAND = 2.50
+
+
+def _build_case_drops(case_price: int) -> tuple[list[dict], float, int]:
+    if case_price <= 0:
+        raise ValueError("Paid case price must be positive")
+    eligible = [
+        (gift_id, int(value))
+        for gift_id, value in GIFT_VALUES.items()
+        if int(value) > 0 and int(value) <= case_price * CASE_MAX_MULTIPLIER
+    ]
+    if len(eligible) < 3:
+        raise ValueError(f"Not enough eligible prizes for case price {case_price}")
+    eligible.sort(key=lambda item: (item[1], item[0]))
+
+    def nearest(multiplier: float) -> tuple[str, int]:
+        target = case_price * multiplier
+        return min(eligible, key=lambda item: (abs(item[1] - target), item[1]))
+
+    low = nearest(CASE_LOW_BAND)
+    mid = nearest(CASE_MID_BAND)
+    high = nearest(CASE_HIGH_BAND)
+    if len({low[0], mid[0], high[0]}) != 3:
+        # Keep three distinct outcomes even where a low-priced case has sparse
+        # denominations: choose the nearest unused value to each target.
+        chosen = []
+        for multiplier in (CASE_LOW_BAND, CASE_MID_BAND, CASE_HIGH_BAND):
+            target = case_price * multiplier
+            available = [item for item in eligible if item[0] not in {x[0] for x in chosen}]
+            chosen.append(min(available, key=lambda item: (abs(item[1] - target), item[1])))
+        low, mid, high = chosen
+
+    low_probability = CASE_LOW_WEIGHT
+    mid_base_probability = 1.0 - low_probability
+    target_return = CASE_TARGET_RTP * case_price
+    high_probability = (
+        target_return - low_probability * low[1] - mid_base_probability * mid[1]
+    ) / (high[1] - mid[1])
+    if not 0.0 <= high_probability <= mid_base_probability:
+        raise ValueError(f"Cannot calibrate case RTP for price {case_price}")
+
+    # Store percentages with four decimal places; set the middle probability
+    # as the remainder so the published chances always sum to exactly 100%.
+    low_pct = round(low_probability * 100, 4)
+    high_pct = round(high_probability * 100, 4)
+    mid_pct = round(100.0 - low_pct - high_pct, 4)
+    drops = [
+        {"giftId": low[0], "chance": low_pct},
+        {"giftId": mid[0], "chance": mid_pct},
+        {"giftId": high[0], "chance": high_pct},
+    ]
+    actual_rtp = sum(
+        GIFT_VALUES[item["giftId"]] * item["chance"] / 100.0 for item in drops
+    ) / case_price
+    max_prize = max(GIFT_VALUES[item["giftId"]] for item in drops)
+    if max_prize > case_price * CASE_MAX_MULTIPLIER + 1e-9:
+        raise ValueError("Case prize exceeds configured maximum multiplier")
+    return drops, actual_rtp, max_prize
+
+
+for _case_config in CASE_CATALOG.values():
+    if _case_config.get("daily"):
+        continue
+    _drops, _actual_rtp, _max_prize = _build_case_drops(int(_case_config["price"]))
+    _case_config["drops"] = _drops
+    _case_config["rtp_percent"] = round(_actual_rtp * 100, 2)
+    _case_config["house_edge_percent"] = round((1 - _actual_rtp) * 100, 2)
+    _case_config["max_prize_stars"] = _max_prize
+    _case_config["max_prize_multiplier"] = round(
+        _max_prize / int(_case_config["price"]), 2
+    )
+
 API_BOT = None
 API_BOT_TOKEN = ""
 CRASH_ROUND = {
@@ -518,8 +600,8 @@ def _append_live_feed(db: dict, entry: dict) -> None:
 
 
 def _roll_case_drop(drops: list, luck_offset: int = 0) -> dict:
-    # Odds are fixed by the server catalog; client data and luck_offset never
-    # influence the result. SystemRandom uses the OS cryptographic RNG.
+    # Every player's odds come from the same published case table.
+    # Per-user luck_offset is intentionally ignored. SystemRandom uses the OS RNG.
     valid = [d for d in drops if float(d.get("chance", 0)) > 0]
     total = sum(float(d.get("chance", 0)) for d in valid)
     if not valid or total <= 0:
@@ -1382,13 +1464,8 @@ async def api_gifts(request: web.Request) -> web.Response:
             gift_id = str(gift.id)
             star_price = int(gift.star_count)
             TELEGRAM_GIFT_VALUES[gift_id] = star_price
-            if star_price > 0 and gift_id not in GIFT_VALUES:
-                for case_cfg in CASE_CATALOG.values():
-                    if case_cfg.get("daily") or star_price > int(case_cfg.get("price", 0)):
-                        continue
-                    drops = case_cfg.setdefault("drops", [])
-                    if not any(str(drop.get("giftId")) == gift_id for drop in drops):
-                        drops.append({"giftId": gift_id, "chance": 0.1})
+            # Unknown Telegram gifts are not injected into paid case pools.
+            # Add new prizes only through the curated, price-checked catalog.
             gifts.append({
                 "id": gift_id,
                 "star_count": int(gift.star_count),
