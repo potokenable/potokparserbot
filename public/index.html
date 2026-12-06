@@ -119,6 +119,7 @@
     .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .inv-item { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
     .inv-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .inv-withdraw-timer { font-size: 10px; font-weight: 800; color: var(--green-lime); padding: 3px 6px; border-radius: 7px; background: rgba(136,239,27,.10); }
     .inv-sell-btn { width: 100%; background: rgba(0, 176, 0, 0.18); border: 1px solid var(--border-green); color: var(--green-light); border-radius: 8px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
     .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
     .player-row:hover { border-color: var(--green-lime); }
@@ -841,6 +842,20 @@
       if (document.visibilityState === 'visible') refreshCanonicalState();
     });
     window.addEventListener('focus', refreshCanonicalState);
+    function updateWithdrawalCountdowns() {
+      const now = Date.now() / 1000;
+      document.querySelectorAll('.inv-withdraw-timer[data-withdrawal-expires]').forEach((el) => {
+        const seconds = Math.max(0, Math.ceil(Number(el.dataset.withdrawalExpires || 0) - now));
+        if (seconds <= 0) {
+          el.textContent = 'Завершение вывода...';
+          return;
+        }
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        el.textContent = `Отмена доступна: ${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
+      });
+    }
+    setInterval(updateWithdrawalCountdowns, 1000);
     setInterval(refreshCanonicalState, 5000);
 
     async function syncProfile(modeLabel) {
@@ -1010,7 +1025,22 @@
       } else {
         invGrid.innerHTML = inv.map((item, idx) => {
           const g = getGift(item.giftId);
-          return `<div class="inv-item">${renderGiftArt(g.art, 38)}<div class="inv-name">${g.name}</div>${g.marketGram ? `<div style="font-size:10px;color:var(--text-gray);margin:3px 0;">: ~${g.marketGram} GRAM / $${g.marketUsd}</div>` : ''}<button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} ★</button><button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" ${(!u.withdrawals_enabled || g.stars < 150) ? "disabled title=\"Вывод доступен от 150 ★\"" : ""} onclick="requestGiftWithdrawal(${idx})">${!u.withdrawals_enabled ? "Вывод отключён" : (g.stars < 150 ? "От 150 ★" : "Запросить вывод")}</button></div>`;
+          const hold = item.withdrawal_hold;
+          if (hold) {
+            return `<div class="inv-item">
+              ${renderGiftArt(g.art, 38)}
+              <div class="inv-name">${g.name}</div>
+              <div class="inv-withdraw-timer" data-withdrawal-expires="${Number(hold.expires_at) || 0}">Отмена: 10:00</div>
+              <button class="inv-sell-btn" style="background:var(--bg-elevated);color:var(--text-gray);" disabled>Ожидает вывода</button>
+              <button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="cancelGiftWithdrawal('${String(hold.request_id || '')}')">Отменить вывод</button>
+            </div>`;
+          }
+          return `<div class="inv-item">
+            ${renderGiftArt(g.art, 38)}
+            <div class="inv-name">${g.name}</div>
+            <button class="inv-sell-btn" onclick="sellInventoryItem(${idx})">Продать ${intStars(g.stars)} ★</button>
+            <button class="inv-sell-btn" style="margin-top:5px;background:var(--bg-elevated);color:var(--green-light);" onclick="requestGiftWithdrawal(${idx})">Вывести</button>
+          </div>`;
         }).join('');
       }
 
@@ -1023,11 +1053,20 @@
       if (!item) return;
       const gift = getGift(item.giftId);
       if (!gift) return;
-      if (state.user.withdrawals_enabled === false) return showToast('Вывод отключён администратором');
-      if (Number(gift.stars) < 150) return showToast('Минимальная стоимость подарка для вывода — 150 ★');
+      if (state.user.withdrawals_enabled === false) return showToast('Пополните аккаунт на 150 ★ для вывода');
+      if (Number(gift.stars) < 150) return showToast('Для вывода доступен подарок стоимостью от 150 ★');
+      if (item.withdrawal_hold) return showToast('Вывод этого подарка уже оформлен');
       try {
         await apiAction('withdraw_gift', { index });
-        showToast('Заявка на вывод отправлена администратору');
+        showToast('Вывод начат. Отменить его можно в течение 10 минут.');
+      } catch (e) {}
+    }
+
+    async function cancelGiftWithdrawal(requestId) {
+      if (!requestId) return;
+      try {
+        await apiAction('cancel_withdrawal', { request_id: requestId });
+        showToast('Вывод отменён. Теперь подарок можно продать.');
       } catch (e) {}
     }
 
@@ -1441,19 +1480,20 @@
       if (!sel) return;
       const previous = sel.value;
       const inventory = Array.isArray(state.user.inventory) ? state.user.inventory : [];
-      sel.innerHTML = inventory.map((item, index) => {
+      const available = inventory.map((item, index) => ({ item, index })).filter(({ item }) => !item.withdrawal_hold);
+      sel.innerHTML = available.map(({ item, index }) => {
         const gift = getGift(item.giftId);
         return `<option value="${index}">${gift.name} (${intStars(gift.stars)})</option>`;
       }).join('');
-      if (inventory.length && previous && Number(previous) < inventory.length) sel.value = previous;
+      if (available.some(({ index }) => String(index) === previous)) sel.value = previous;
       const selectedIndex = Number(sel.value);
       const picker = document.getElementById('upgradeSourcePicker');
-      if (picker) picker.innerHTML = inventory.map((item, index) => {
+      if (picker) picker.innerHTML = available.map(({ item, index }) => {
         const gift = getGift(item.giftId);
         return `<button type="button" class="upgrade-pick-card ${index === selectedIndex ? 'selected' : ''}" onclick="selectUpgradeSource(${index})">${renderGiftArt(gift.art, 34)}<b>${gift.name}</b><small>${intStars(gift.stars)} ★</small></button>`;
-      }).join('') || '<div style="font-size:11px;color:var(--text-gray);padding:8px;">В инвентаре пока нет подарков.</div>';
+      }).join('') || '<div style="font-size:11px;color:var(--text-gray);padding:8px;">Все подарки сейчас зарезервированы для вывода.</div>';
       const button = document.getElementById('upgradeSpinBtn');
-      if (button) button.disabled = inventory.length === 0;
+      if (button) button.disabled = available.length === 0;
     }
 
     function selectUpgradeSource(index) {
