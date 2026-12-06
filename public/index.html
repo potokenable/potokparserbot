@@ -596,6 +596,19 @@
 
     const telegramGiftImageByArt = Object.create(null);
     const telegramGiftImageKindByArt = Object.create(null);
+
+    // NFT collection artwork, not generic Bot API Star Gift stickers.
+    const NFT_COLLECTION_ART_URLS = {
+      bear: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Toy%20Bear.webp',
+      rose: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Eternal%20Rose.webp',
+      cake: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Homemade%20Cake.webp',
+      ramen: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Instant%20Noodles.webp',
+      peach: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Precious%20Peach.webp',
+      saber: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Light%20Sword.webp',
+      helmet: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Heroic%20Helmet.webp',
+      cap: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Durovs%20Cap.webp',
+      pepe: 'https://telegifter.ru/wp-content/themes/gifts/assets/img/gifts/noupdate/Plush%20Pepe.webp'
+    };
     let blubLottieLoader = null;
 
     function initializeGiftAnimations() {
@@ -631,7 +644,7 @@
       });
     }
 
-    function renderGiftArt(artKey,size=44){const actualImage=telegramGiftImageByArt[artKey]||'';const imageKind=telegramGiftImageKindByArt[artKey]||'image';const fallbackImage='';
+    function renderGiftArt(artKey,size=44){const actualImage=NFT_COLLECTION_ART_URLS[artKey]||telegramGiftImageByArt[artKey]||'';const imageKind=NFT_COLLECTION_ART_URLS[artKey]?'image':(telegramGiftImageKindByArt[artKey]||'image');const fallbackImage='';
       const svgs = {
         star: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 6L40.3 22.8L58.8 25.5L45.4 38.5L48.6 57L32 48.2L15.4 57L18.6 38.5L5.2 25.5L23.7 22.8L32 6Z" fill="#FFB703" stroke="#FFF3B0" stroke-width="2"/></svg>`,
         bear: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="17" cy="18" r="9" fill="#A46232"/><circle cx="47" cy="18" r="9" fill="#A46232"/><ellipse cx="32" cy="44" rx="15" ry="14" fill="#A46232"/><circle cx="32" cy="27" r="14" fill="#B8733F"/><ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#E8B88A"/><circle cx="27" cy="24" r="2" fill="#1A1A1A"/><circle cx="37" cy="24" r="2" fill="#1A1A1A"/><path d="M25 41H39L38 51H26L25 41Z" fill="#00B000" stroke="#88EF1B" stroke-width="1.2"/></svg>`,
