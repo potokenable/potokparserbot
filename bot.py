@@ -833,7 +833,7 @@ async def api_action(request: web.Request) -> web.Response:
             result["cancelled_withdrawal"] = {"request_id": request_id, "gift_id": str(cancelled_item.get("giftId", ""))}
 
         elif action == "promo":
-            p = data.get("payload") or {
+            p = data.get("payload") or {}
             code = str(p.get("code", "")).strip().upper()
             promos = db.setdefault("promos", {})
             promo = promos.get(code)
