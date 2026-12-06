@@ -1196,7 +1196,11 @@ async def api_action(request: web.Request) -> web.Response:
             bet = _to_int_stars(game.get("bet", 0))
             if player_total > 21:
                 outcome, payout = "bust", 0
-            elif player_natural and not dealer_natural:
+            elif player_natural and dealer_natural:
+                outcome, payout = "push", bet
+            elif dealer_natural:
+                outcome, payout = "lose", 0
+            elif player_natural:
                 outcome, payout = "blackjack", bet + (bet * 3 // 2)
             elif dealer_total > 21 or player_total > dealer_total:
                 outcome, payout = "win", bet * 2
