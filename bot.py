@@ -44,6 +44,7 @@ API_SECRET = os.getenv("API_SECRET", "blub_internal_secret_change_me").strip()
 DB_LOCK = asyncio.Lock()
 LIVE_FEED_MAX = 30
 DAILY_CASE_COOLDOWN_SEC = 86400
+WITHDRAWAL_CANCEL_WINDOW_SEC = 600
 CASE_SERIES = [
     ("case_01", "Стартовый", 9, "cake"),
     ("case_02", "Базовый", 25, "cake"),
@@ -173,6 +174,7 @@ def _default_user(tg_id: str, first_name: str = "Игрок", username: str = ""
         "referrals_count": 0,
         "used_promos": [],
         "inventory": [],
+        "withdrawals": [],
         "withdrawals_enabled": True,
         "pending_bets": [],
         "banned": False,
@@ -532,6 +534,56 @@ def _verified_telegram_user(request: web.Request):
         return None
 
 
+def _expire_withdrawal_holds(user: dict, now_ts: int) -> list:
+    """Finalize withdrawal holds that have passed their 10-minute cancellation window."""
+    inventory = list(user.get("inventory") or [])
+    withdrawals = list(user.get("withdrawals") or [])
+    requests_by_id = {
+        str(item.get("request_id")): item
+        for item in withdrawals
+        if isinstance(item, dict) and item.get("request_id")
+    }
+    remaining_inventory = []
+    expired_requests = []
+
+    for item in inventory:
+        if not isinstance(item, dict):
+            remaining_inventory.append(item)
+            continue
+        hold = item.get("withdrawal_hold")
+        if not isinstance(hold, dict):
+            remaining_inventory.append(item)
+            continue
+        expires_at = int(hold.get("expires_at", 0) or 0)
+        if expires_at > now_ts:
+            remaining_inventory.append(item)
+            continue
+
+        request_id = str(hold.get("request_id") or "")
+        gift_snapshot = dict(item)
+        gift_snapshot.pop("withdrawal_hold", None)
+        withdrawal = requests_by_id.get(request_id)
+        if withdrawal is None:
+            withdrawal = {
+                "request_id": request_id,
+                "created_at": int(hold.get("created_at", now_ts) or now_ts),
+            }
+            withdrawals.append(withdrawal)
+            requests_by_id[request_id] = withdrawal
+        withdrawal.update({
+            "gift": gift_snapshot,
+            "gift_id": str(item.get("giftId", "")),
+            "status": "ready",
+            "confirmed_at": now_ts,
+        })
+        expired_requests.append(withdrawal)
+
+    if expired_requests:
+        user["inventory"] = remaining_inventory
+        user["withdrawals"] = withdrawals[-100:]
+    return expired_requests
+
+
 async def api_state(request: web.Request) -> web.Response:
     uid = request.query.get("uid", "").strip()
     verified_user = _verified_telegram_user(request)
@@ -544,6 +596,7 @@ async def api_state(request: web.Request) -> web.Response:
         db = await asyncio.to_thread(load_db_sync)
         user = _get_or_create_user(db, uid)
         now = int(time.time())
+        _expire_withdrawal_holds(user, now)
         pending = list(user.get("pending_bets") or [])
         active = []
         refunded = 0
@@ -615,6 +668,7 @@ async def api_action(request: web.Request) -> web.Response:
             if int(user.get("restricted_until", 0) or 0) > now_ts:
                 return web.json_response({"error": "restricted"}, status=403)
 
+        _expire_withdrawal_holds(user, now_ts)
         result = {"ok": True}
 
         if action == "sync_profile":
@@ -682,6 +736,8 @@ async def api_action(request: web.Request) -> web.Response:
             idx = int(p.get("index", -1))
             inv = list(user.get("inventory") or [])
             if 0 <= idx < len(inv):
+                if isinstance(inv[idx], dict) and isinstance(inv[idx].get("withdrawal_hold"), dict):
+                    return web.json_response({"error": "Подарок зарезервирован для вывода. Сначала отмените вывод."}, status=400)
                 sold = inv.pop(idx)
                 user["inventory"] = inv
                 gift_id = str(sold.get("giftId", ""))
@@ -701,22 +757,34 @@ async def api_action(request: web.Request) -> web.Response:
             if not 0 <= idx < len(inventory):
                 return web.json_response({"error": "Подарок не найден в инвентаре."}, status=400)
             if not bool(user.get("withdrawals_enabled", True)):
-                return web.json_response({"error": "Вывод подарков для аккаунта временно отключён администратором."}, status=403)
+                return web.json_response({"error": "Пополните аккаунт на 150 ★ для вывода."}, status=403)
             gift = inventory[idx]
+            if isinstance(gift.get("withdrawal_hold"), dict):
+                return web.json_response({"error": "Вывод этого подарка уже оформлен."}, status=400)
             gift_id = str(gift.get("giftId", ""))
             gift_value = GIFT_VALUES.get(gift_id, TELEGRAM_GIFT_VALUES.get(gift_id))
             if gift_value is None or int(gift_value) < 150:
-                return web.json_response({"error": "Минимальная стоимость подарка для вывода — 150 ★."}, status=400)
-            inventory.pop(idx)
+                return web.json_response({"error": "Для вывода доступен подарок стоимостью от 150 ★."}, status=400)
             request_id = str(time.time_ns())
+            expires_at = now_ts + WITHDRAWAL_CANCEL_WINDOW_SEC
+            gift = dict(gift)
+            gift["withdrawal_hold"] = {
+                "request_id": request_id,
+                "created_at": now_ts,
+                "expires_at": expires_at,
+            }
+            inventory[idx] = gift
+            user["inventory"] = inventory
+            gift_snapshot = dict(gift)
+            gift_snapshot.pop("withdrawal_hold", None)
             request_item = {
                 "request_id": request_id,
-                "gift": gift,
-                "gift_id": str(gift.get("giftId", "")),
-                "status": "pending",
+                "gift": gift_snapshot,
+                "gift_id": gift_id,
+                "status": "cancel_window",
                 "created_at": now_ts,
+                "cancel_until": expires_at,
             }
-            user["inventory"] = inventory
             withdrawals = list(user.get("withdrawals") or [])
             withdrawals.append(request_item)
             user["withdrawals"] = withdrawals[-100:]
@@ -731,14 +799,41 @@ async def api_action(request: web.Request) -> web.Response:
                             f"Telegram ID: {uid}\n"
                             f"Подарок: {request_item['gift_id']}\n"
                             f"Заявка: {request_id}\n"
-                            "Статус: ожидает ручной проверки"
+                            "Отмена игроком доступна 10 минут. Не обрабатывать до окончания таймера."
                         )
                     )
                 except Exception as exc:
                     print(f"[withdraw] admin notification failed: {exc}")
 
-        elif action == "promo":
+        elif action == "cancel_withdrawal":
             p = data.get("payload") or {}
+            request_id = str(p.get("request_id") or "")
+            inventory = list(user.get("inventory") or [])
+            cancelled_item = None
+            for item in inventory:
+                if not isinstance(item, dict):
+                    continue
+                hold = item.get("withdrawal_hold")
+                if isinstance(hold, dict) and str(hold.get("request_id") or "") == request_id:
+                    if int(hold.get("expires_at", 0) or 0) <= now_ts:
+                        return web.json_response({"error": "Время отмены вывода уже закончилось."}, status=400)
+                    item.pop("withdrawal_hold", None)
+                    cancelled_item = item
+                    break
+            if cancelled_item is None:
+                return web.json_response({"error": "Активная заявка на вывод не найдена."}, status=404)
+            user["inventory"] = inventory
+            withdrawals = list(user.get("withdrawals") or [])
+            for withdrawal in withdrawals:
+                if isinstance(withdrawal, dict) and str(withdrawal.get("request_id")) == request_id:
+                    withdrawal["status"] = "cancelled"
+                    withdrawal["cancelled_at"] = now_ts
+                    break
+            user["withdrawals"] = withdrawals[-100:]
+            result["cancelled_withdrawal"] = {"request_id": request_id, "gift_id": str(cancelled_item.get("giftId", ""))}
+
+        elif action == "promo":
+            p = data.get("payload") or {
             code = str(p.get("code", "")).strip().upper()
             promos = db.setdefault("promos", {})
             promo = promos.get(code)
