@@ -1405,8 +1405,10 @@ async def api_action(request: web.Request) -> web.Response:
                 hours = max(1, int(p.get("hours", 1)))
                 target["restricted_until"] = now_ts + hours * 3600
             elif op == "set_luck_offset":
-                offset = max(-100, min(100, int(p.get("luck_offset", 0))))
-                target["luck_offset"] = offset
+                # Individualized odds are disabled; case probabilities are
+                # identical for every player and cannot be changed by admins.
+                target["luck_offset"] = 0
+                result["notice"] = "Personalized case odds are disabled."
             elif op == "grant_admin":
                 db["admins"][target_uid] = True
             elif op == "revoke_admin":
@@ -1777,8 +1779,9 @@ async def on_webapp_data(message: Message, bot: Bot) -> None:
                 hours = max(1, int(payload.get("hours", 1)))
                 target["restricted_until"] = now_ts + hours * 3600
             elif op == "set_luck_offset":
-                offset = max(-100, min(100, int(payload.get("luck_offset", 0))))
-                target["luck_offset"] = offset
+                # Individualized odds are disabled; case probabilities are
+                # identical for every player and cannot be changed by admins.
+                target["luck_offset"] = 0
             elif op == "grant_admin":
                 db["admins"][target_uid] = True
             elif op == "revoke_admin":
