@@ -1202,8 +1202,9 @@ async def api_gifts(request: web.Request) -> web.Response:
             )
             image_file_id = thumbnail.file_id if thumbnail else sticker.file_id
             image_kind = (
-                "video" if getattr(sticker, "is_video", False)
-                else "tgs" if getattr(sticker, "is_animated", False) and not thumbnail
+                "image" if thumbnail
+                else "video" if getattr(sticker, "is_video", False)
+                else "tgs" if getattr(sticker, "is_animated", False)
                 else "image"
             )
             gift_id = str(gift.id)
@@ -1244,7 +1245,7 @@ async def api_gift_image(request: web.Request) -> web.Response:
         await API_BOT.download_file(telegram_file.file_path, destination=output)
         file_bytes = output.getvalue()
 
-        if suffix == ".tgs" or (file_bytes[:2] == b"\\x1f\\x8b"):
+        if suffix == ".tgs" or (file_bytes[:2] == b"\x1f\x8b"):
             try:
                 file_bytes = gzip.decompress(file_bytes)
                 return web.Response(
