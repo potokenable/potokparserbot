@@ -2,6 +2,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import gzip
 import io
 import json
 import math
@@ -626,8 +627,14 @@ async def api_state(request: web.Request) -> web.Response:
         await asyncio.to_thread(save_db_sync, db)
         is_adm = is_user_admin_sync(db, uid)
         players_map = {k: _public_user_view(v) for k, v in (db.get("users") or {}).items() if isinstance(v, dict)} if is_adm else {}
+        online_count = sum(
+            1 for player in (db.get("users") or {}).values()
+            if isinstance(player, dict)
+            and now - int(player.get("last_seen_ts", 0) or 0) <= 60
+        )
         return web.json_response({
             "user": _public_user_view(user),
+            "online_count": online_count,
             "active_mines": active_mines_public,
             "live_feed": db.get("live_feed", []),
             "app_config": db.get("app_config", {}),
@@ -1189,10 +1196,16 @@ async def api_gifts(request: web.Request) -> web.Response:
         gifts = []
         for gift in available.gifts:
             sticker = gift.sticker
-            thumbnail = getattr(sticker, "thumbnail", None)
-            image_file_id = thumbnail.file_id if thumbnail else None
-            if not image_file_id and not getattr(sticker, "is_animated", False) and not getattr(sticker, "is_video", False):
-                image_file_id = sticker.file_id
+            thumbnail = (
+                getattr(sticker, "thumbnail", None)
+                or getattr(sticker, "thumb", None)
+            )
+            image_file_id = thumbnail.file_id if thumbnail else sticker.file_id
+            image_kind = (
+                "video" if getattr(sticker, "is_video", False)
+                else "tgs" if getattr(sticker, "is_animated", False) and not thumbnail
+                else "image"
+            )
             gift_id = str(gift.id)
             star_price = int(gift.star_count)
             TELEGRAM_GIFT_VALUES[gift_id] = star_price
@@ -1208,6 +1221,7 @@ async def api_gifts(request: web.Request) -> web.Response:
                 "star_count": int(gift.star_count),
                 "emoji": getattr(sticker, "emoji", "") or "",
                 "image_file_id": image_file_id,
+                "image_kind": image_kind,
             })
         return web.json_response({"gifts": gifts})
     except Exception as exc:
@@ -1226,19 +1240,34 @@ async def api_gift_image(request: web.Request) -> web.Response:
         if not telegram_file.file_path:
             return web.json_response({"error": "gift image not found"}, status=404)
         suffix = Path(telegram_file.file_path).suffix.lower()
+        output = io.BytesIO()
+        await API_BOT.download_file(telegram_file.file_path, destination=output)
+        file_bytes = output.getvalue()
+
+        if suffix == ".tgs" or (file_bytes[:2] == b"\\x1f\\x8b"):
+            try:
+                file_bytes = gzip.decompress(file_bytes)
+                return web.Response(
+                    body=file_bytes,
+                    content_type="application/json",
+                    headers={"Cache-Control": "public, max-age=86400"},
+                )
+            except (OSError, EOFError):
+                return web.json_response({"error": "gift animation could not be decoded"}, status=415)
+
         content_types = {
             ".webp": "image/webp",
             ".png": "image/png",
             ".jpg": "image/jpeg",
             ".jpeg": "image/jpeg",
+            ".gif": "image/gif",
+            ".webm": "video/webm",
         }
         content_type = content_types.get(suffix)
         if not content_type:
-            return web.json_response({"error": "gift sticker has no static image thumbnail"}, status=415)
-        output = io.BytesIO()
-        await API_BOT.download_file(telegram_file.file_path, destination=output)
+            return web.json_response({"error": "unsupported gift thumbnail format"}, status=415)
         return web.Response(
-            body=output.getvalue(),
+            body=file_bytes,
             content_type=content_type,
             headers={"Cache-Control": "public, max-age=86400"},
         )
