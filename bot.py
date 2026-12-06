@@ -116,7 +116,7 @@ for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SER
 TELEGRAM_GIFT_VALUES = {}
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
     "rose": 73, "cake": 36, "diamond": 100, "flamingo": 300, "ramen": 388,
-    "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 2000}
+    "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 422444}
 GIFT_VALUES.update({
     "5167939598143193218": 25,
     "5773725897517433693": 150,
@@ -133,7 +133,7 @@ GIFT_VALUES.update({
     "5868348541058942091": 1000,
     "5868503709637411929": 1000,
     "5886387158889005864": 1000,
-    "5936013938331222567": 2000,
+    "5936013938331222567": 422444,
     "5832497899283415733": 2500,
     "5868659926187901653": 2500,
     "5839094187366024301": 2900,
@@ -156,6 +156,12 @@ STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 # Each paid case has a 72% theoretical return (28% house edge) and a hard
 # maximum prize value of 2.5x its price. Odds are calculated once at startup
 # from the same public gift valuations used by the inventory.
+PLUSH_PEPE_FLOOR_GRAM = 8100.5
+PLUSH_PEPE_REFERENCE_USD = 6613.4
+REFERENCE_USD_RUB = 83.04
+REFERENCE_RUB_PER_STAR = 1.30
+PLUSH_PEPE_VALUE_STARS = round(PLUSH_PEPE_REFERENCE_USD * REFERENCE_USD_RUB / REFERENCE_RUB_PER_STAR)
+
 CASE_TARGET_RTP = 0.72
 CASE_MAX_MULTIPLIER = 2.5
 CASE_LOW_WEIGHT = 0.30
