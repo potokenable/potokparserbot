@@ -115,7 +115,7 @@ for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SER
 
 TELEGRAM_GIFT_VALUES = {}
 GIFT_VALUES = {"star_1": 1, "star_3": 3, "star_5": 5, "star_10": 10, "teddy_15": 15,
-    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 300, "ramen": 388,
+    "rose": 73, "cake": 36, "diamond": 100, "flamingo": 65, "ramen": 388,
     "carousel": 449, "peach": 920, "saber": 1450, "helmet": 2600, "cap": 4200, "pepe": 422444}
 GIFT_VALUES.update({
     "5167939598143193218": 25,
@@ -153,70 +153,60 @@ GIFT_VALUES.update({
 STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 
 # Published, player-independent case economy.
-# Each paid case has a 72% theoretical return (28% house edge) and a hard
-# maximum prize value of 2.5x its price. Odds are calculated once at startup
-# from the same public gift valuations used by the inventory.
-PLUSH_PEPE_FLOOR_GRAM = 8100.5
-PLUSH_PEPE_REFERENCE_USD = 6613.4
-REFERENCE_USD_RUB = 83.04
-REFERENCE_RUB_PER_STAR = 1.30
-PLUSH_PEPE_VALUE_STARS = round(PLUSH_PEPE_REFERENCE_USD * REFERENCE_USD_RUB / REFERENCE_RUB_PER_STAR)
-
+# Every regular paid case has five distinct prizes; the two cheapest starter
+# cases have three. Daily free case remains a guaranteed single Teddy reward.
+# All paid-case prizes are capped at 2.5x the case price.
 CASE_TARGET_RTP = 0.72
 CASE_MAX_MULTIPLIER = 2.5
-CASE_LOW_WEIGHT = 0.30
-CASE_LOW_BAND = 0.10
-CASE_MID_BAND = 0.50
-CASE_HIGH_BAND = 2.50
 
 
 def _build_case_drops(case_price: int) -> tuple[list[dict], float, int]:
     if case_price <= 0:
         raise ValueError("Paid case price must be positive")
+    prize_count = 3 if case_price <= 25 else 5
+    base_probability = 0.20 if prize_count == 3 else 0.10
+    target_bands = (0.15, 0.70, 2.00) if prize_count == 3 else (0.10, 0.25, 0.50, 0.90, 2.20)
     eligible = [
-        (gift_id, int(value))
+        (str(gift_id), int(value))
         for gift_id, value in GIFT_VALUES.items()
         if int(value) > 0 and int(value) <= case_price * CASE_MAX_MULTIPLIER
     ]
-    if len(eligible) < 3:
-        raise ValueError(f"Not enough eligible prizes for case price {case_price}")
     eligible.sort(key=lambda item: (item[1], item[0]))
+    if len(eligible) < prize_count:
+        raise ValueError(
+            f"Case price {case_price} has only {len(eligible)} eligible distinct prizes; "
+            f"{prize_count} required"
+        )
 
-    def nearest(multiplier: float) -> tuple[str, int]:
-        target = case_price * multiplier
-        return min(eligible, key=lambda item: (abs(item[1] - target), item[1]))
+    selected: list[tuple[str, int]] = []
+    for band in target_bands:
+        target = case_price * band
+        available = [item for item in eligible if item[0] not in {chosen[0] for chosen in selected}]
+        selected.append(min(available, key=lambda item: (abs(item[1] - target), item[1], item[0])))
 
-    low = nearest(CASE_LOW_BAND)
-    mid = nearest(CASE_MID_BAND)
-    high = nearest(CASE_HIGH_BAND)
-    if len({low[0], mid[0], high[0]}) != 3:
-        # Keep three distinct outcomes even where a low-priced case has sparse
-        # denominations: choose the nearest unused value to each target.
-        chosen = []
-        for multiplier in (CASE_LOW_BAND, CASE_MID_BAND, CASE_HIGH_BAND):
-            target = case_price * multiplier
-            available = [item for item in eligible if item[0] not in {x[0] for x in chosen}]
-            chosen.append(min(available, key=lambda item: (abs(item[1] - target), item[1])))
-        low, mid, high = chosen
+    low = selected[0]
+    high = selected[-1]
+    if high[1] <= low[1]:
+        raise ValueError(f"Case price {case_price} does not have distinct prize values")
 
-    low_probability = CASE_LOW_WEIGHT
-    mid_base_probability = 1.0 - low_probability
-    target_return = CASE_TARGET_RTP * case_price
-    high_probability = (
-        target_return - low_probability * low[1] - mid_base_probability * mid[1]
-    ) / (high[1] - mid[1])
-    if not 0.0 <= high_probability <= mid_base_probability:
-        raise ValueError(f"Cannot calibrate case RTP for price {case_price}")
+    remaining_probability = 1.0 - prize_count * base_probability
+    base_value_total = sum(value for _, value in selected) * base_probability
+    high_extra_probability = (
+        CASE_TARGET_RTP * case_price
+        - base_value_total
+        - remaining_probability * low[1]
+    ) / (high[1] - low[1])
+    if not 0.0 <= high_extra_probability <= remaining_probability:
+        raise ValueError(f"Cannot calibrate {prize_count}-prize case at price {case_price}")
 
-    # Store percentages with four decimal places; set the middle probability
-    # as the remainder so the published chances always sum to exactly 100%.
-    low_pct = round(low_probability * 100, 4)
-    high_pct = round(high_probability * 100, 4)
-    mid_pct = round(100.0 - low_pct - high_pct, 4)
+    probabilities = [base_probability] * prize_count
+    probabilities[0] += remaining_probability - high_extra_probability
+    probabilities[-1] += high_extra_probability
+    chances = [round(probability * 100, 4) for probability in probabilities]
+    chances[0] = round(100.0 - sum(chances[1:]), 4)
     drops = [
-        {"giftId": low[0], "chance": low_pct},
-        {"giftId": mid[0], "chance": mid_pct},
-        {"giftId": high[0], "chance": high_pct},
+        {"giftId": gift_id, "chance": chance}
+        for (gift_id, _), chance in zip(selected, chances)
     ]
     actual_rtp = sum(
         GIFT_VALUES[item["giftId"]] * item["chance"] / 100.0 for item in drops
