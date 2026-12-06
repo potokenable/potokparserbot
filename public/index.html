@@ -203,8 +203,6 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
 .case-odds-name{font-size:12px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .case-odds-value{font-size:10px;color:var(--text-gray);margin-top:2px}
 .case-odds-chance{font-size:12px;font-weight:900;color:var(--green-lime);font-variant-numeric:tabular-nums}
-.case-price small{display:block;font-size:10px;opacity:.72;margin-top:2px}
-.case-price-rub{display:block;font-size:10px;opacity:.7;margin-top:2px}
 @media(max-width:420px){.case-odds-row{grid-template-columns:34px minmax(0,1fr) auto;padding:7px 8px}.case-odds-art{width:32px;height:32px}}
 </style>
 </head>
@@ -845,9 +843,6 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
       { id: '5834651202612102354', name: "Durov's Glasses", stars: 30000, art: 'cdn_5834651202612102354', rarity: 'Mythic' }
     );
 
-    const STAR_RUB_REFERENCE = 1.30;
-    const starsToApproxRub = (stars) => Math.round(Number(stars || 0) * STAR_RUB_REFERENCE);
-
     const CASE_DEFS = [
       { id: 'case_01', name: 'Стартовый', price: 9, coverArt: 'cake' },
       { id: 'case_02', name: 'Базовый', price: 25, coverArt: 'cake' },
@@ -1346,7 +1341,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         {title:'ПРЕМИУМ',items:CASES.filter(c=>!c.daily&&c.category!=='Vice City'&&c.price>=1600)}
       ];
       const host=document.getElementById('caseSections');if(!host)return;
-      host.innerHTML=groups.filter(g=>g.items.length).map(g=>'<section class="case-category-section"><div class="case-category-section-title"><span>'+g.title+'</span><small>'+g.items.length+' кейсов</small></div><div class="cases-grid">'+g.items.map(c=>'<div class="case-card" onclick="openCaseModal(&quot;'+c.id+'&quot;)"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-card-footer"><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'БЕСПЛАТНО':intStars(c.price)+' ★<small class="case-price-rub">≈ '+starsToApproxRub(c.price)+' ₽</small>')+'</div></div></div>').join('')+'</div></section>').join('');
+      host.innerHTML=groups.filter(g=>g.items.length).map(g=>'<section class="case-category-section"><div class="case-category-section-title"><span>'+g.title+'</span><small>'+g.items.length+' кейсов</small></div><div class="cases-grid">'+g.items.map(c=>'<div class="case-card" onclick="openCaseModal(&quot;'+c.id+'&quot;)"><div class="case-art-wrap">'+renderCaseArt(c.id)+'</div><div class="case-card-footer"><div class="case-name">'+c.name+'</div><div class="case-price '+(c.price===0?'free':'')+'">'+(c.price===0?'БЕСПЛАТНО':intStars(c.price)+' ★')+'</div></div></div>').join('')+'</div></section>').join('');
     }
     function canOpenDailyFreeCase() {
       const last = Number(state.user.last_free_case_ts || 0);
@@ -1363,8 +1358,8 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         const gift = getGift(String(drop.giftId));
         const value = Number(gift.stars || 0);
         const chance = Number(drop.chance || 0);
-        return '<div class="case-odds-row"><div class="case-odds-art">' + renderGiftArt(gift.art, 34) + '</div><div><div class="case-odds-name">' + escapeLabel(gift.name) + '</div><div class="case-odds-value">' + intStars(value) + ' ★ · ≈ ' + starsToApproxRub(value) + ' ₽</div></div><div class="case-odds-chance">' + chance.toFixed(2) + '%</div></div>';
-      }).join('') + (c.daily ? '' : '<div style="font-size:10px;color:var(--text-gray);text-align:center;">Расчётная цена: 1 ★ ≈ 1,30 ₽ · шансы одинаковы для всех</div>');
+        return '<div class="case-odds-row"><div class="case-odds-art">' + renderGiftArt(gift.art, 34) + '</div><div><div class="case-odds-name">' + escapeLabel(gift.name) + '</div><div class="case-odds-value">' + intStars(value) + ' ★</div></div><div class="case-odds-chance">' + chance.toFixed(2) + '%</div></div>';
+      }).join('') + (c.daily ? '' : '<div style="font-size:10px;color:var(--text-gray);text-align:center;">Шансы одинаковы для всех</div>');
     }
 
     function openCaseModal(caseId) {
@@ -1385,7 +1380,7 @@ body::before{opacity:.13;background-image:radial-gradient(1px 1px at 18px 28px,r
         spinBtn.disabled = true;
         spinBtn.textContent = `Доступно через ~${hrs} ч.`;
       } else {
-        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} ★ (≈ ${starsToApproxRub(c.price)} ₽)`;
+        spinBtn.textContent = c.price === 0 ? 'Открыть бесплатный кейс' : `Открыть за ${intStars(c.price)} ★`;
       }
       renderCaseOdds(c);
       buildRouletteStrip(c);
