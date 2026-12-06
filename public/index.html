@@ -118,7 +118,7 @@
     .stat-sub { font-size: 11px; color: var(--green-light); font-weight: 700; margin-top: 2px; }
     .inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .inv-item { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
-    .inv-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .gift-tgs-animation svg { width: 100%; height: 100%; }\n    .inv-name { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     .inv-withdraw-timer { font-size: 10px; font-weight: 800; color: var(--green-lime); padding: 3px 6px; border-radius: 7px; background: rgba(136,239,27,.10); }
     .inv-sell-btn { width: 100%; background: rgba(0, 176, 0, 0.18); border: 1px solid var(--border-green); color: var(--green-light); border-radius: 8px; padding: 4px 6px; font-size: 10px; font-weight: 800; cursor: pointer; }
     .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 10px; margin-bottom: 8px; cursor: pointer; }
@@ -179,7 +179,7 @@
           <ellipse cx="62" cy="59" rx="11" ry="5" transform="rotate(-8 62 59)" fill="#88EF1B"/>
         </svg>
         <span class="brand-wordmark">BLUB</span>
-        <span class="online-pill" title="Активность ленты"><span class="online-dot"></span><span id="demoOnlineCount">АКТИВНОСТЬ</span></span>
+        <span class="online-pill" title="Игроки, активные за последнюю минуту"><span class="online-dot"></span><span id="onlineCount">0 онлайн</span></span>
       </div>
       <div class="header-right">
         <div class="balance-chip" onclick="openTopupModal()">
@@ -575,8 +575,13 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0A0A0A');
     }
 
-    function updateDemoOnlineCount() { const el=document.getElementById("demoOnlineCount"); if(el)el.textContent="АКТИВНОСТЬ"; }
-    updateDemoOnlineCount();
+    function updateOnlineCount(count) {
+      const el = document.getElementById("onlineCount");
+      if (!el) return;
+      const value = Number(count);
+      el.textContent = `${Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0} онлайн`;
+    }
+    updateOnlineCount(0);
 
     function intStars(v) { return Math.max(0, Math.round(Number(v || 0))); }
     function formatStars(v) { return `${intStars(v)} ★`; }
@@ -590,7 +595,43 @@
     }
 
     const telegramGiftImageByArt = Object.create(null);
-    function renderGiftArt(artKey,size=44){const actualImage=telegramGiftImageByArt[artKey]||'';const fallbackImage='';
+    const telegramGiftImageKindByArt = Object.create(null);
+    let blubLottieLoader = null;
+
+    function initializeGiftAnimations() {
+      const pending = Array.from(document.querySelectorAll('.gift-tgs-animation:not([data-lottie-ready])'));
+      if (!pending.length) return;
+      if (!window.lottie) {
+        if (!blubLottieLoader) {
+          blubLottieLoader = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/bodymovin/5.12.2/lottie.min.js';
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.appendChild(script);
+          });
+        }
+        blubLottieLoader.then(initializeGiftAnimations).catch((error) => console.warn('Gift animation renderer unavailable', error));
+        return;
+      }
+      pending.forEach((element) => {
+        element.dataset.lottieReady = '1';
+        try {
+          window.lottie.loadAnimation({
+            container: element,
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: element.dataset.src,
+            rendererSettings: { preserveAspectRatio: 'xMidYMid meet' }
+          });
+        } catch (error) {
+          console.warn('Could not render Telegram gift animation', error);
+        }
+      });
+    }
+
+    function renderGiftArt(artKey,size=44){const actualImage=telegramGiftImageByArt[artKey]||'';const imageKind=telegramGiftImageKindByArt[artKey]||'image';const fallbackImage='';
       const svgs = {
         star: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M32 6L40.3 22.8L58.8 25.5L45.4 38.5L48.6 57L32 48.2L15.4 57L18.6 38.5L5.2 25.5L23.7 22.8L32 6Z" fill="#FFB703" stroke="#FFF3B0" stroke-width="2"/></svg>`,
         bear: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><circle cx="17" cy="18" r="9" fill="#A46232"/><circle cx="47" cy="18" r="9" fill="#A46232"/><ellipse cx="32" cy="44" rx="15" ry="14" fill="#A46232"/><circle cx="32" cy="27" r="14" fill="#B8733F"/><ellipse cx="32" cy="31" rx="6" ry="4.5" fill="#E8B88A"/><circle cx="27" cy="24" r="2" fill="#1A1A1A"/><circle cx="37" cy="24" r="2" fill="#1A1A1A"/><path d="M25 41H39L38 51H26L25 41Z" fill="#00B000" stroke="#88EF1B" stroke-width="1.2"/></svg>`,
@@ -606,10 +647,17 @@
         cap: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><path d="M16 34C16 20 23 14 32 14C41 14 48 20 48 34H16Z" fill="#88EF1B"/></svg>`,
         pepe: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="36" rx="20" ry="16" fill="#00B000"/><circle cx="25" cy="24" r="6" fill="#F0F0F0"/><circle cx="39" cy="24" r="6" fill="#F0F0F0"/></svg>`
       };
-      if (actualImage) {
-        return `<img src="${actualImage}" data-fallback="${fallbackImage}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" /><span style="display:none;align-items:center;justify-content:center;">${svgs[artKey] || svgs.star}</span>`;
+      const fallbackArt = svgs[artKey] || svgs.star;
+      if (actualImage && imageKind === 'tgs') {
+        return `<div class="gift-tgs-animation" data-src="${actualImage}" style="width:${size}px;height:${size}px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;">${fallbackArt}</div>`;
       }
-      return svgs[artKey] || svgs.star;
+      if (actualImage && imageKind === 'video') {
+        return `<video src="${actualImage}" width="${size}" height="${size}" muted autoplay loop playsinline style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;"></video>`;
+      }
+      if (actualImage) {
+        return `<img src="${actualImage}" data-fallback="${fallbackImage}" alt="" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;" loading="lazy" onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;this.dataset.fallback='';}else{this.style.display='none';this.nextElementSibling.style.display='inline-flex';}" /><span style="display:none;align-items:center;justify-content:center;">${fallbackArt}</span>`;
+      }
+      return fallbackArt;
     }
 
     const GIFTS = [
@@ -750,6 +798,7 @@
       promos: {},
       appConfig: { banner_title: 'BLUB: Кейсы, Краш, Мины и Апгрейды', banner_text: 'Бесплатный кейс раз в сутки • Приз: Мишка 15 ★', banner_color: '#18351f' },
       liveFeed: [],
+      onlineCount: 0,
       selectedCase: null,
       pendingCaseIndex: null,
       pendingCasePrize: null
@@ -802,6 +851,7 @@
       try {
         const d = await apiGetState();
         state.user = { ...state.user, ...d.user };
+        state.onlineCount = Number(d.online_count || 0);
         if (d.active_mines) restoreActiveMines(d.active_mines);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
@@ -825,6 +875,7 @@
       try {
         const d = await apiGetState();
         state.user = { ...state.user, ...d.user };
+        state.onlineCount = Number(d.online_count || 0);
         if (d.active_mines && !minesGame.active) restoreActiveMines(d.active_mines);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
@@ -988,6 +1039,7 @@
       if (checkAccessBlock()) return;
       applyAppConfig();
       const u = state.user;
+      updateOnlineCount(state.onlineCount);
       document.getElementById('starIconHeader').innerHTML = renderGiftArt('star', 16);
       document.getElementById('balanceDisplay').textContent = intStars(u.balance_stars);
       document.getElementById('profileBalance').textContent = formatStars(u.balance_stars);
@@ -1762,36 +1814,64 @@
       }
     }
 
-    async function loadTelegramGiftImages() {
-      // Sticker emoji values vary between Telegram gift generations. Match by
-      // the official star price as a stable fallback for the catalog art.
+    async function loadTelegramGiftImages(attempt = 0) {
+      // Match official Telegram stickers by their own emoji first; prices are
+      // only a fallback because Star prices can change between gift releases.
       const starCountToArt = {
         15: 'bear', 73: 'rose', 36: 'cake', 145: 'diamond', 65: 'flamingo',
         388: 'ramen', 449: 'carousel', 920: 'peach', 1450: 'saber',
         2600: 'helmet', 4200: 'cap', 8500: 'pepe'
       };
+      const emojiToArt = new Map([
+        ['🧸','bear'], ['🐻','bear'], ['🌹','rose'], ['🎂','cake'], ['🍰','cake'],
+        ['🧁','cake'], ['💎','diamond'], ['🦩','flamingo'], ['🍜','ramen'],
+        ['🍲','ramen'], ['🎠','carousel'], ['🍑','peach'], ['⚔️','saber'],
+        ['🗡️','saber'], ['🪖','helmet'], ['🧢','cap'], ['🎩','cap'], ['🐸','pepe']
+      ]);
       try {
-        const response = await fetch('/api/gifts');
-        if (!response.ok) return;
+        const response = await fetch('/api/gifts', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Gift API returned ' + response.status);
         const data = await response.json();
+        const gifts = Array.isArray(data.gifts) ? data.gifts : [];
+        const imageGifts = gifts.filter((gift) => gift.image_file_id);
+        if (!imageGifts.length) throw new Error('Telegram gift API returned no image file IDs');
+
         const artToGiftId = { bear:'teddy_15', rose:'rose', cake:'cake', diamond:'diamond', flamingo:'flamingo', ramen:'ramen', carousel:'carousel', peach:'peach', saber:'saber', helmet:'helmet', cap:'cap', pepe:'pepe' };
-        for (const gift of (data.gifts || [])) {
+        for (const gift of gifts) {
           const officialPrice = Number(gift.star_count || 0);
-          const art = starCountToArt[officialPrice];
-          if (art && gift.image_file_id && !telegramGiftImageByArt[art]) telegramGiftImageByArt[art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
-          const priceMatch = GIFTS.find((item) => !item.isStarReward && Number(item.stars) === officialPrice);
-          if (priceMatch && gift.image_file_id && !telegramGiftImageByArt[priceMatch.art]) telegramGiftImageByArt[priceMatch.art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
-          if (gift.image_file_id) telegramGiftImageByArt[String(gift.id)] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
+          const art = emojiToArt.get(String(gift.emoji || '')) || starCountToArt[officialPrice] || null;
+          if (gift.image_file_id) {
+            const imageUrl = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
+            const imageKind = gift.image_kind || 'image';
+            telegramGiftImageByArt[String(gift.id)] = imageUrl;
+            telegramGiftImageKindByArt[String(gift.id)] = imageKind;
+            if (art) {
+              telegramGiftImageByArt[art] = imageUrl;
+              telegramGiftImageKindByArt[art] = imageKind;
+            }
+            const priceMatch = GIFTS.find((item) => !item.isStarReward && Number(item.stars) === officialPrice);
+            if (priceMatch && !telegramGiftImageByArt[priceMatch.art]) {
+              telegramGiftImageByArt[priceMatch.art] = imageUrl;
+              telegramGiftImageKindByArt[priceMatch.art] = imageKind;
+            }
+          }
           const knownId = artToGiftId[art];
           const knownGift = knownId ? GIFTS.find((item) => item.id === knownId) : null;
           if (knownGift && officialPrice > 0) knownGift.stars = officialPrice;
-          if (gift.id && officialPrice > 0 && !GIFTS.some((item) => item.id === String(gift.id))) GIFTS.push({ id:String(gift.id), name:'Подарок Telegram ' + String(gift.id).slice(0,5), stars:officialPrice, art:String(gift.id), rarity:'Telegram' });
+          if (gift.id && officialPrice > 0 && !GIFTS.some((item) => item.id === String(gift.id))) {
+            GIFTS.push({ id:String(gift.id), name:'Подарок Telegram ' + String(gift.id).slice(0,5), stars:officialPrice, art:String(gift.id), rarity:'Telegram' });
+          }
         }
         populateUpgradeTargets();
         renderUpgradeWheel();
         renderAll();
+        initializeGiftAnimations();
       } catch (error) {
-        console.warn('Telegram gift images unavailable', error);
+        console.warn('Telegram gift images unavailable; retrying', error);
+        if (attempt < 10) {
+          const delay = Math.min(10000, 1200 * (attempt + 1));
+          setTimeout(() => loadTelegramGiftImages(attempt + 1), delay);
+        }
       }
     }
 
