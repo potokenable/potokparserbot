@@ -968,6 +968,8 @@ async def api_action(request: web.Request) -> web.Response:
             auto = float(p.get("auto_cashout", 0) or 0)
             if bet < 1 or (auto and (auto < 1.1 or auto > 100)):
                 return web.json_response({"error": "Некорректная ставка или авто-вывод."}, status=400)
+            if isinstance(user.get("active_blackjack"), dict):
+                return web.json_response({"error": "Сначала завершите Blackjack."}, status=409)
             if CRASH_ROUND["phase"] != "betting" or now_ts >= float(CRASH_ROUND["betting_ends"]):
                 return web.json_response({"error": "Приём ставок на этот раунд закрыт."}, status=409)
             if isinstance(user.get("active_crash"), dict):
@@ -1061,6 +1063,8 @@ async def api_action(request: web.Request) -> web.Response:
                 return web.json_response({"error": "Введите от 1 до 24 мин."}, status=400)
             if bet < 1 or not 1 <= mines_count <= 24:
                 return web.json_response({"error": "Ставка должна быть от 1, количество мин — от 1 до 24."}, status=400)
+            if isinstance(user.get("active_blackjack"), dict):
+                return web.json_response({"error": "Сначала завершите Blackjack."}, status=409)
             if isinstance(user.get("active_mines"), dict):
                 active = user["active_mines"]
                 return web.json_response({
@@ -1157,6 +1161,8 @@ async def api_action(request: web.Request) -> web.Response:
             game = user.get("active_blackjack")
             if not isinstance(game, dict) or game.get("status") != "playing":
                 return web.json_response({"error": "Активная раздача не найдена."}, status=409)
+            if _blackjack_hand_value(game.get("player") or [])[0] >= 21:
+                return web.json_response({"error": "При 21 очке нужно остановиться."}, status=409)
             shoe = list(game.get("shoe") or [])
             if not shoe:
                 shoe = _blackjack_new_shoe()
