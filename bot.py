@@ -1057,7 +1057,7 @@ async def api_create_invoice(request: web.Request) -> web.Response:
     })
     try:
         invoice_url = await API_BOT.create_invoice_link(
-            title=f"Пополнение BLUB на {stars} Stars",
+            title="Пополнение BLUB",
             description=f"{stars} Telegram Stars зачисляются на игровой баланс 1:1.",
             payload=invoice_payload,
             provider_token="",
