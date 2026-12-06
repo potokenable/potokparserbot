@@ -178,7 +178,7 @@
           <ellipse cx="62" cy="59" rx="11" ry="5" transform="rotate(-8 62 59)" fill="#88EF1B"/>
         </svg>
         <span class="brand-wordmark">BLUB</span>
-        <span class="online-pill" title="Активность ленты"><span class="online-dot"></span><span id="demoOnlineCount">LIVE</span></span>
+        <span class="online-pill" title="Активность ленты"><span class="online-dot"></span><span id="demoOnlineCount">АКТИВНОСТЬ</span></span>
       </div>
       <div class="header-right">
         <div class="balance-chip" onclick="openTopupModal()">
@@ -574,7 +574,7 @@
       if (tg.setBackgroundColor) tg.setBackgroundColor('#0A0A0A');
     }
 
-    function updateDemoOnlineCount() { const el=document.getElementById("demoOnlineCount"); if(el)el.textContent="LIVE"; }
+    function updateDemoOnlineCount() { const el=document.getElementById("demoOnlineCount"); if(el)el.textContent="АКТИВНОСТЬ"; }
     updateDemoOnlineCount();
 
     function intStars(v) { return Math.max(0, Math.round(Number(v || 0))); }
@@ -1563,7 +1563,7 @@
     function closeTopupModal() { document.getElementById('topupModal').classList.remove('open'); }
     function selectStarsPack(amount) { const input=document.getElementById('topupStarsInput'); input.value=intStars(amount); input.dispatchEvent(new Event('input',{bubbles:true})); }
     async function requestStarsInvoiceFromBot() {
-      const stars = intStars(document.getElementById('topupStarsInput').value || 0);
+      const stars = Number(document.getElementById('topupStarsInput').value);
       if (!Number.isSafeInteger(stars) || stars < 1 || stars > 100000) return showToast('Введите целое число от 1 до 100000 ★');
       if (!tg || !tg.initData || typeof tg.openInvoice !== 'function') {
         return showToast('Откройте Mini App через кнопку бота в Telegram');
@@ -1739,6 +1739,8 @@
           const officialPrice = Number(gift.star_count || 0);
           const art = starCountToArt[officialPrice];
           if (art && gift.image_file_id && !telegramGiftImageByArt[art]) telegramGiftImageByArt[art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
+          const priceMatch = GIFTS.find((item) => !item.isStarReward && Number(item.stars) === officialPrice);
+          if (priceMatch && gift.image_file_id && !telegramGiftImageByArt[priceMatch.art]) telegramGiftImageByArt[priceMatch.art] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
           if (gift.image_file_id) telegramGiftImageByArt[String(gift.id)] = '/api/gift-image?file_id=' + encodeURIComponent(gift.image_file_id);
           const knownId = artToGiftId[art];
           const knownGift = knownId ? GIFTS.find((item) => item.id === knownId) : null;
