@@ -275,6 +275,112 @@ body::before{display:none}
  .modal-backdrop{padding:8px}.modal-card{max-height:calc(100dvh - 16px);padding:13px;border-radius:18px}.bj-betline{align-items:stretch}.bj-hand{min-height:84px}.bj-playing-card{width:50px;height:73px}
  .profile-hero{padding-top:18px!important}.profile-avatar-ring{width:88px;height:88px}
 }
+
+/* Reference layout pass: profile composition, utility header and horizontal game rooms */
+.header-right{display:flex;align-items:center;gap:8px}
+.header-icon-btn{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:0;border-radius:50%;background:transparent;color:#f0f0f0;padding:0}
+.header-icon-btn svg{width:23px;height:23px}
+.header-icon-btn:active{background:#242426}
+.notification-btn i{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:var(--green-lime);box-shadow:0 0 7px rgba(183,243,58,.4)}
+.header-avatar-mini{width:29px;height:29px;min-width:29px;border:1px solid rgba(183,243,58,.5);font-size:11px}
+.brand-logo{gap:6px}.brand-wordmark{font-size:18px}.online-pill{margin-left:2px}
+.balance-chip{padding:7px 9px;border-radius:22px}
+#tab-profile{padding:2px 0 18px}
+.profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:17px 8px 7px}
+.profile-avatar-ring{width:91px;height:91px;padding:4px;border:2px dashed var(--green-lime);border-radius:50%;margin:0 auto 10px;box-shadow:0 0 0 5px rgba(183,243,58,.035)}
+.profile-identity .avatar-btn{width:100%!important;height:100%!important;min-width:0!important;border:0!important;border-radius:50%!important;background:#242426;font-size:30px}
+.profile-identity h1{margin:0;color:#f6f6f6;font-size:25px;font-weight:850;letter-spacing:-.045em;line-height:1.15}
+#profileTgMeta{margin-top:3px;color:#777;font-size:14px;font-weight:500}
+.profile-balance-row{display:flex;align-items:center;gap:8px;margin-top:13px;padding:7px 8px 7px 13px;border:1px solid rgba(255,255,255,.055);border-radius:24px;background:#171719}
+.profile-balance-row #profileBalance{font-size:16px;font-weight:800;color:#f5f5f5}
+.profile-balance-row .btn-primary{width:31px;height:31px;min-height:31px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.profile-admin{width:100%;margin-top:10px}
+.profile-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0 18px;padding:0 4px}
+.profile-metric{display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px 4px;border-right:1px solid rgba(255,255,255,.07)}
+.profile-metric:last-child{border:0}
+.profile-metric strong{font-size:20px;font-weight:850;color:#f5f5f5}
+.profile-metric span{font-size:11px;color:#828286}
+.profile-week-card{padding:13px 10px 11px;border-radius:19px;background:#151516;border:1px solid rgba(255,255,255,.045)}
+.profile-week-head{display:flex;justify-content:space-between;align-items:center;padding:0 3px 10px;color:#f0f0f0;font-size:10px;font-weight:850;letter-spacing:.1em}
+.profile-week-head span:last-child{font-size:10px;font-weight:500;letter-spacing:0;color:#777}
+.profile-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.profile-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:76px;padding:7px 2px;border-radius:12px;background:#101011;color:#858589;border:1px solid transparent}
+.profile-day small{font-size:10px}.profile-day strong{font-size:15px;color:#e8e8e8;font-weight:650}
+.profile-day i{width:6px;height:6px;border-radius:50%;background:#3a3a3d}
+.profile-day.today{border-color:var(--green-lime);background:#171b11;box-shadow:inset 0 0 0 1px rgba(183,243,58,.08)}
+.profile-day.today i{background:var(--green-lime);box-shadow:0 0 7px rgba(183,243,58,.55)}
+.profile-feature-grid{display:grid;grid-template-columns:1fr 1.65fr;gap:9px;margin:10px 0}
+.profile-feature-card{position:relative;display:flex;min-width:0;min-height:145px;flex-direction:column;align-items:flex-start;justify-content:flex-end;overflow:hidden;padding:13px;border:1px solid rgba(255,255,255,.04);border-radius:19px;background:#151516;color:#f4f4f4;text-align:left}
+.profile-feature-card strong{position:relative;z-index:1;font-size:14px;font-weight:850}
+.profile-feature-card small{position:relative;z-index:1;margin-top:3px;color:#838387;font-size:10px}
+.friends-feature{cursor:pointer}
+.feature-people-art{position:absolute;left:14px;top:15px;width:94px;height:52px}
+.feature-people-art i{position:absolute;top:0;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#45464a,#202124);border:2px solid #252527}
+.feature-people-art i:nth-child(2){left:22px;background:linear-gradient(145deg,#666,#303034)}
+.feature-people-art i:nth-child(3){left:44px;background:linear-gradient(145deg,#b9c0c6,#53565b);border:3px solid #d5d9de}
+.feature-link{position:relative;z-index:1;display:flex;gap:5px;align-items:center;margin-top:8px;color:var(--green-lime);font-size:9px;font-weight:850;letter-spacing:.08em}
+.win-feature{background:linear-gradient(115deg,#171914,#222b13);border-color:rgba(183,243,58,.1)}
+.feature-trophy-art{position:absolute;right:5px;top:4px;display:grid;place-items:center;width:94px;height:86px;opacity:.85}
+.feature-trophy-art .gift-art,.feature-trophy-art img{max-width:90px;max-height:85px;object-fit:contain}
+.win-feature #statBestWin{position:relative;z-index:1;margin-top:3px;color:var(--green-lime);font-size:17px;font-weight:900}
+.profile-task-banner{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:112px;overflow:hidden;padding:13px 15px;border:1px solid rgba(183,243,58,.08);border-radius:20px;background:#171a13;text-align:left;color:#f5f5f5}
+.profile-task-banner:after{content:"";position:absolute;right:-20px;top:-35px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(183,243,58,.18),transparent 68%)}
+.task-orb-art{position:relative;z-index:1;display:grid;place-items:center;width:90px;height:90px;flex:0 0 90px;border-radius:18px;background:linear-gradient(145deg,#b5ef3d,#5c8516);transform:rotate(-8deg)}
+.task-orb-art svg{width:84px;height:84px}
+.task-copy{position:relative;z-index:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.task-copy strong{font-size:15px;font-weight:850;line-height:1.2}
+.task-copy small{max-width:240px;color:#8d8e88;font-size:11px;line-height:1.4}
+.task-copy b{margin-top:3px;color:var(--green-lime);font-size:9px;letter-spacing:.09em}
+.task-copy b span{font-size:13px}
+.profile-stats-grid{margin-bottom:13px}
+.profile-stats-grid .stat-box{min-height:68px;border-radius:15px}
+#tab-profile .section-title{margin:18px 2px 9px;font-size:14px}
+#tab-profile .card{border-radius:18px}
+#tab-profile .inv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#tab-profile .inv-item{padding:12px}
+#tab-profile .inv-item button{min-height:34px}
+#tab-games .promo-banner{min-height:194px!important;padding:21px 18px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+#tab-games .promo-banner h2{max-width:78%;font-size:25px}
+#tab-games .promo-banner p{max-width:75%}
+#tab-games .games-grid{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 9px;margin:7px -1px 14px;scroll-snap-type:x mandatory;scrollbar-width:none}
+#tab-games .games-grid::-webkit-scrollbar{display:none}
+#tab-games .game-tile{flex:0 0 138px;min-height:138px;scroll-snap-align:start;padding:13px}
+#tab-games .game-tile>div:first-child{top:14px;left:13px;right:auto;width:55px;height:55px}
+#tab-games .game-tile>div:first-child svg{width:49px;height:49px}
+#tab-games .game-tile-title{font-size:14px}
+#tab-games .game-tile-badge{font-size:10px}
+#tab-games .section-title{margin-top:18px}
+#tab-cases{padding-bottom:18px}
+#tab-bonuses .card,#tab-bonuses .stat-box{border-radius:18px}
+#tab-bonuses .stats-grid{gap:9px}
+#tab-bonuses .stat-box{padding:14px}
+.bottom-nav{grid-template-columns:repeat(4,1fr);padding:7px 9px calc(7px + env(safe-area-inset-bottom));border-radius:20px;background:rgba(20,20,21,.96)}
+.nav-btn{gap:4px;min-height:53px;font-size:10px}
+.nav-btn svg{width:22px;height:22px}
+.nav-btn.active{color:var(--green-lime)}
+.nav-btn.active span:last-child{font-weight:800}
+@media(max-width:600px){
+ .top-bar{gap:7px;padding:8px 0;margin-bottom:8px}
+ .brand-logo{gap:5px}.brand-logo svg{width:20px}.brand-wordmark{font-size:17px}.online-pill{font-size:8px;padding:3px 5px}
+ .header-right{gap:5px}.header-icon-btn{width:29px;height:29px;flex-basis:29px}.header-icon-btn svg{width:20px;height:20px}
+ .header-avatar-mini{width:26px;height:26px;min-width:26px}
+ .balance-chip{gap:5px;padding:6px 7px;font-size:12px}
+ .btn-topup{width:29px;height:29px;min-width:29px}
+ .profile-identity{padding-top:13px}.profile-avatar-ring{width:84px;height:84px}
+ .profile-metrics{margin:13px 0 15px}
+ .profile-week-card{padding:11px 8px 9px}.profile-day{min-height:69px;gap:6px;border-radius:10px}.profile-day small{font-size:9px}.profile-day strong{font-size:14px}
+ .profile-feature-grid{grid-template-columns:1fr 1.55fr;gap:8px}
+ .profile-feature-card{min-height:137px;padding:11px;border-radius:16px}
+ .feature-people-art{left:10px;top:13px;transform:scale(.88);transform-origin:top left}
+ .feature-trophy-art{right:1px;top:2px;width:76px;height:74px}
+ .task-orb-art{width:76px;height:76px;flex-basis:76px}.task-orb-art svg{width:72px;height:72px}
+ .profile-task-banner{min-height:103px;padding:11px 12px;gap:11px}
+ .task-copy strong{font-size:13px}.task-copy small{font-size:10px}
+ #tab-games .promo-banner{min-height:178px!important;padding:18px 15px!important}
+ #tab-games .promo-banner h2{font-size:22px}
+ #tab-games .game-tile{flex-basis:126px;min-height:128px}
+ #mode-crash,#mode-mines,#mode-upgrades,#mode-blackjack{margin-top:7px}
+}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
@@ -315,12 +421,14 @@ body::before{display:none}
         <span class="online-pill" title="Игроки, активные за последнюю минуту"><span class="online-dot"></span><span id="onlineCount">0 онлайн</span></span>
       </div>
       <div class="header-right">
+        <button class="header-icon-btn" aria-label="Профиль и настройки" title="Профиль" onclick="switchTab('profile')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.09-.03a1.7 1.7 0 0 0-1.78.4l-.07.06h-3.4l-.02-.1a1.7 1.7 0 0 0-1.3-1.3l-.1-.02-2.94-1.7.03-.09a1.7 1.7 0 0 0-.4-1.78l-.06-.07v-3.4l.1-.02a1.7 1.7 0 0 0 1.3-1.3l.02-.1 2.94-1.7.09.03a1.7 1.7 0 0 0 1.78-.4l.07-.06h3.4l.02.1a1.7 1.7 0 0 0 1.3 1.3l.1.02 1.7 2.94-.03.09a1.7 1.7 0 0 0 .4 1.78Z" transform="translate(-1 -1) scale(.96)"/></svg></button>
+        <button class="header-icon-btn notification-btn" aria-label="Бонусы и уведомления" title="Бонусы" onclick="switchTab('bonuses')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></button>
         <div class="balance-chip" onclick="openTopupModal()">
           <span id="starIconHeader"></span>
           <span id="balanceDisplay">0</span>
         </div>
         <button class="btn-topup" aria-label="Пополнить баланс" title="Пополнить баланс" onclick="openTopupModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
-        <div class="avatar-btn" id="headerAvatar" onclick="switchTab('profile')">U</div>
+        <div class="avatar-btn header-avatar-mini" id="headerAvatar" onclick="switchTab('profile')">U</div>
       </div>
     </header>
 
@@ -501,45 +609,56 @@ body::before{display:none}
     </section>
 
     <section id="tab-profile" style="display:none;">
-      <div class="profile-hero card">
+      <div class="profile-identity">
         <div class="profile-avatar-ring"><div class="avatar-btn" id="profileAvatar">U</div></div>
-        <div id="profileName">Игрок BLUB</div>
+        <h1 id="profileName">BLUB Player</h1>
         <div id="profileTgMeta">@username</div>
         <div class="profile-balance-row">
           <span id="starIconProfile" aria-hidden="true" style="display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;"><svg viewBox="0 0 24 24" width="19" height="19" fill="none"><circle cx="12" cy="12" r="10" fill="#B7F33A"/><path d="M12 5.5v13M5.5 12h13" stroke="#1B220D" stroke-width="2.3" stroke-linecap="round"/></svg></span>
           <div id="profileBalance">0 ★</div>
           <button class="btn-primary" aria-label="Пополнить баланс" onclick="openTopupModal()">+</button>
         </div>
-        <button class="btn-primary profile-admin" id="openAdminBtn" style="display:none;" onclick="openAdminPanel()">Админ панель</button>
+        <button class="btn-primary profile-admin" id="openAdminBtn" style="display:none;" onclick="openAdminPanel()">Admin panel</button>
       </div>
 
       <div class="profile-metrics">
-        <div class="profile-metric"><strong id="statWinrate">0%</strong><span>Win rate</span></div>
+        <div class="profile-metric"><strong id="statWinrate">0%</strong><span>Win / Lose</span></div>
         <div class="profile-metric"><strong id="statWins">0</strong><span>Wins</span></div>
         <div class="profile-metric"><strong id="statGames">0</strong><span>Games</span></div>
       </div>
 
-      <div class="profile-section-card">
-        <div class="section-title"><span>Лучший выигрыш</span></div>
-        <div style="display:flex;align-items:center;gap:12px;background:#1b1b1d;padding:11px;border-radius:15px;">
-          <div id="bestWinArt"></div>
-          <div>
-            <div style="font-size:18px;font-weight:900;color:var(--green-lime);" id="statBestWin">0 ★</div>
-            <div style="font-size:11px;color:var(--text-gray);" id="statBestWinMeta">x0 • —</div>
-          </div>
+      <div class="profile-week-card">
+        <div class="profile-week-head"><span>THIS WEEK</span><span id="profileWeekLabel">Weekly activity</span></div>
+        <div class="profile-week-strip" id="profileWeekStrip"></div>
+      </div>
+
+      <div class="profile-feature-grid">
+        <button class="profile-feature-card friends-feature" onclick="shareReferral()">
+          <span class="feature-people-art"><i></i><i></i><i></i></span>
+          <strong>Invite friends</strong>
+          <small>Share your BLUB link</small>
+          <span class="feature-link">INVITE <b>↗</b></span>
+        </button>
+        <div class="profile-feature-card win-feature">
+          <span class="feature-trophy-art" id="bestWinArt"></span>
+          <strong>Best win</strong>
+          <b id="statBestWin">0 ★</b>
+          <small id="statBestWinMeta">x0 • —</small>
         </div>
       </div>
 
-      <div class="section-title"><span>Статистика</span></div>
-      <div class="stats-grid">
-        <div class="stat-box"><div class="stat-label">Оборот</div><div class="stat-val" id="statTurnover">0 ★</div></div>
-        <div class="stat-box"><div class="stat-label">Открыто кейсов</div><div class="stat-val" id="statCases">0</div></div>
+      <button class="profile-task-banner" onclick="switchTab('cases')">
+        <span class="task-orb-art"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="43" fill="#A9E92E"/><path d="M50 17v66M17 50h66" stroke="#19220B" stroke-width="12" stroke-linecap="round"/><path d="M50 17v66M17 50h66" stroke="#D8FF8D" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span class="task-copy"><strong>Ready for another round?</strong><small>Explore cases and discover your next gift</small><b>OPEN CASES <span>↗</span></b></span>
+      </button>
+
+      <div class="section-title"><span>Statistics</span></div>
+      <div class="stats-grid profile-stats-grid">
+        <div class="stat-box"><div class="stat-label">Turnover</div><div class="stat-val" id="statTurnover">0 ★</div></div>
+        <div class="stat-box"><div class="stat-label">Cases opened</div><div class="stat-val" id="statCases">0</div></div>
       </div>
 
-      <div class="section-title">
-        <span>Инвентарь</span>
-        <span class="section-sub" id="invCountLabel">0 подарков</span>
-      </div>
+      <div class="section-title"><span>Inventory</span><span class="section-sub" id="invCountLabel">0 gifts</span></div>
       <div class="card"><div class="inv-grid" id="inventoryGrid"></div></div>
     </section>
   </div>
@@ -1284,6 +1403,22 @@ body::before{display:none}
       } catch (e) {}
     }
 
+    function renderProfileWeek() {
+      const strip = document.getElementById('profileWeekStrip');
+      if (!strip) return;
+      const now = new Date();
+      const mondayOffset = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
+      const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      strip.innerHTML = names.map((name,index) => {
+        const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
+        const today = index === mondayOffset;
+        return '<div class="profile-day'+(today?' today':'')+'"><i></i><small>'+name+'</small><strong>'+date.getDate()+'</strong></div>';
+      }).join('');
+      const fmt = new Intl.DateTimeFormat('en',{month:'short'});
+      document.getElementById('profileWeekLabel').textContent = fmt.format(now)+' '+now.getFullYear();
+    }
+
     function renderAll() {
       if (checkAccessBlock()) return;
       applyAppConfig();
@@ -1298,6 +1433,8 @@ body::before{display:none}
       document.getElementById('profileAvatar').innerHTML = u.photo_url ? `<img src="${u.photo_url}" />` : initial;
       document.getElementById('profileName').textContent = `${u.first_name}${u.username ? ` (@${u.username})` : ''}`;
       document.getElementById('profileTgMeta').textContent = u.username ? `@${u.username}` : 'BLUB Player';
+      renderProfileWeek();
+
 
       const canAdmin = state.isAdmin || String(u.tg_id) === ROOT_ADMIN_ID || state.admins.includes(String(u.tg_id));
       document.getElementById('openAdminBtn').style.display = canAdmin ? 'inline-flex' : 'none';
