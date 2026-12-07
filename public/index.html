@@ -496,6 +496,41 @@ body::before{display:none}
 .game-page .btn-primary{min-height:45px;border-radius:13px;font-weight:850}
 .game-page .btn-secondary{min-height:42px;border-radius:12px;background:#20231f;border:1px solid rgba(183,243,58,.12);color:#e9eee2}
 @media(max-width:600px){.game-page #mode-crash,.game-page #mode-mines,.game-page #mode-upgrades,.game-page #mode-blackjack{padding:11px;border-radius:18px}.game-page .mines-grid{gap:5px;padding:7px}}
+
+/* One shared BLUB control panel for every mini-game; no blue/purple controls */
+.game-page .game-control-panel,.game-page .mines-control-panel{padding:12px;border-radius:16px;background:#151915!important;border:1px solid rgba(183,243,58,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+.game-page .mines-mode-tabs{background:#0e120e!important;border:1px solid rgba(183,243,58,.08);padding:4px;border-radius:11px}
+.game-page .mines-mode-tab{background:transparent!important;color:#9da594!important;border:1px solid transparent!important;border-radius:9px!important;box-shadow:none!important}
+.game-page .mines-mode-tab.active{background:#28351a!important;color:#c5f76a!important;border-color:rgba(183,243,58,.25)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)!important}
+.game-page .mines-bet-label{color:#aab39f!important;font-size:11px!important;font-weight:800!important}
+.game-page .mines-bet-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;padding:5px;background:#0e120e!important;border:1px solid rgba(183,243,58,.10);border-radius:12px}
+.game-page .mines-bet-input,.game-page .mines-count-input{min-width:0;flex:1;background:transparent!important;border:0!important;color:#f4f6ef!important;padding:8px 5px!important;font-size:14px!important;font-weight:850!important;box-shadow:none!important}
+.game-page .mines-count-input{max-width:48px;text-align:center}
+.game-page .mines-star,.game-page .mines-bomb{color:#b7f33a!important}
+.game-page .mines-mini-btn{min-height:32px;padding:7px 10px!important;border-radius:9px!important;background:#27331b!important;border:1px solid rgba(183,243,58,.18)!important;color:#d4f59b!important;font-size:10px!important;font-weight:900!important}
+.game-page .mines-mini-btn:active{background:#354622!important;border-color:rgba(183,243,58,.48)!important}
+.game-page .mines-mult-caption{color:#aab39f!important}
+.game-page .mines-actions{display:flex;gap:8px;margin-top:3px}
+.game-page .mines-actions .btn-primary,.game-page .btn-primary.bj-deal{min-height:44px;border-radius:11px!important;background:linear-gradient(180deg,#c8f76a,#a8e83b)!important;border:1px solid rgba(213,255,144,.55)!important;color:#17200c!important;box-shadow:0 4px 12px rgba(145,207,49,.16)!important;font-weight:900!important}
+.game-page .mines-actions .btn-primary:disabled{opacity:.42;filter:saturate(.45)}
+.game-page .mines-actions .btn-secondary{min-height:44px;border-radius:11px!important;background:#242a21!important;border:1px solid rgba(183,243,58,.15)!important;color:#e5edd8!important}
+.game-page .game-extra-row{display:grid;grid-template-columns:1fr minmax(88px,120px);align-items:center;gap:10px;margin:2px 0 10px;padding:8px 10px;border-radius:11px;background:#0e120e;border:1px solid rgba(183,243,58,.08);color:#aab39f;font-size:11px;font-weight:750}
+.game-page .game-extra-row input{width:100%;min-height:34px;padding:6px 9px!important;border-radius:8px!important;background:#171d16!important;border:1px solid rgba(183,243,58,.12)!important;color:#f4f6ef!important}
+.game-page .game-bet-presets{margin:0 0 10px!important;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.game-page .game-bet-presets .pill-btn{min-height:32px;border-radius:9px!important;background:#242d1d!important;border:1px solid rgba(183,243,58,.12)!important;color:#d8e9c2!important}
+.game-page .game-blackjack-actions{display:grid;grid-template-columns:1.15fr 1fr 1fr}
+.game-page .upgrade-control-panel .upgrade-picker-trigger-row{margin:0 0 10px}
+.game-page .upgrade-control-panel .upgrade-select-trigger{background:#0e120e!important;border:1px solid rgba(183,243,58,.13)!important;border-radius:12px!important;color:#f1f5e9!important}
+.game-page .upgrade-control-panel .upgrade-select-plus{background:#29371b!important;color:#c8f477!important}
+.game-page .upgrade-control-panel .upgrade-select-trigger small{color:#9ba68e!important}
+.game-page .mine-cell{background:linear-gradient(145deg,#303a2b,#1b2419)!important;border:1px solid rgba(183,243,58,.13)!important;box-shadow:inset 0 2px 5px rgba(255,255,255,.045),0 4px 8px rgba(0,0,0,.2)!important}
+.game-page .mine-cell:active:not(:disabled){transform:scale(.96)}
+.game-page .mine-cell.safe{background:linear-gradient(145deg,#79b93c,#426c25)!important;border-color:#b7f33a!important}
+.game-page .mine-cell.boom{background:linear-gradient(145deg,#b84c58,#622b31)!important;border-color:#ef7780!important}
+.game-page .mines-actions .btn-primary{background:linear-gradient(180deg,#c8f76a,#a8e83b)!important;color:#17200c!important}
+.game-page .upgrade-picker-sheet,.game-page .upgrade-select-trigger{background:#151915!important;border-color:rgba(183,243,58,.14)!important}
+.game-page .upgrade-sheet-head button{background:#29371b!important;color:#d4f59b!important}
+@media(max-width:390px){.game-page .mines-control-panel{padding:9px}.game-page .mines-mini-btn{padding:7px 8px!important}.game-page .game-blackjack-actions{grid-template-columns:1fr 1fr}.game-page .game-blackjack-actions #bjDealBtn{grid-column:1/-1}}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
@@ -609,23 +644,23 @@ body::before{display:none}
           <div class="crash-sub" id="crashSub">Потенциальный выигрыш: 0 ★</div>
           <canvas id="crashCanvas" width="440" height="195" style="width:100%;height:100%;display:block;"></canvas>
         </div>
-        <div class="input-row">
-          <label style="flex:1;font-size:11px;color:var(--text-gray);">Ставка
-            <input type="number" class="input-field" id="crashBetInput" value="25" min="1" step="1" />
-          </label>
-          <label style="flex:1;font-size:11px;color:var(--text-gray);">Авто-вывод (x)
-            <input type="number" class="input-field" id="crashAutoInput" value="2.00" min="1.1" max="100" step="0.1" />
-          </label>
+        <div class="mines-control-panel game-control-panel">
+          <label class="mines-bet-label" for="crashBetInput">Ставка</label>
+          <div class="mines-bet-row">
+            <span class="mines-star" aria-hidden="true">★</span>
+            <input type="number" class="input-field mines-bet-input" id="crashBetInput" value="25" min="1" step="1" inputmode="numeric"/>
+            <button class="mines-mini-btn" type="button" onclick="halfOrDouble('crashBetInput',0.5)">½</button>
+            <button class="mines-mini-btn" type="button" onclick="halfOrDouble('crashBetInput',2)">2×</button>
+            <button class="mines-mini-btn" type="button" onclick="setBet('crashBetInput',state.user.balance_stars)">МАКС</button>
+          </div>
+          <div class="game-extra-row">
+            <label for="crashAutoInput">Авто-вывод (x)</label>
+            <input type="number" class="input-field" id="crashAutoInput" value="2.00" min="1.1" max="100" step="0.1"/>
+          </div>
+          <div class="mines-actions">
+            <button class="btn-primary" style="flex:1;" id="crashActionBtn" onclick="handleCrashAction()">Поставить и взлететь</button>
+          </div>
         </div>
-        <div class="quick-pills">
-  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,10)">10</button>
-  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,50)">50</button>
-  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,100)">100</button>
-  <button class="pill-btn" onclick="halfOrDouble(&quot;crashBetInput&quot;,0.5)">½</button>
-  <button class="pill-btn" onclick="halfOrDouble(&quot;crashBetInput&quot;,2)">2×</button>
-  <button class="pill-btn" onclick="setBet(&quot;crashBetInput&quot;,state.user.balance_stars)">МАКС</button>
-</div>
-        <button class="btn-primary" style="width:100%;" id="crashActionBtn" onclick="handleCrashAction()">Поставить и взлететь</button>
       </div>
 </section>
 
@@ -683,13 +718,15 @@ body::before{display:none}
         </div>
         <div class="upgrade-wheel-wrap"><div class="upgrade-wheel" id="upgradeWheel"><div class="upgrade-wheel-ticks"></div><div class="upgrade-wheel-sector" id="upgradeWheelSector"></div><div class="upgrade-wheel-center"><span>+</span><small>Выберите цель</small></div><div class="upgrade-wheel-pointer"></div><div class="upgrade-wheel-pin"></div></div></div>
         <div class="upgrade-pct" id="upgradePctText">0%</div><div class="upgrade-chance-caption">Шанс улучшения</div>
-        <div class="upgrade-picker-trigger-row">
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerSource()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
-          <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerTarget()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
+        <div class="mines-control-panel game-control-panel upgrade-control-panel">
+          <div class="upgrade-picker-trigger-row">
+            <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerSource()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeSourceName">Выбрать</b><small>Ваш подарок</small></span></button>
+            <button class="upgrade-select-trigger" type="button" onclick="toggleUpgradePickerTarget()"><span class="upgrade-select-plus">＋</span><span><b id="upgradeTargetName">Выбрать</b><small>Целевой подарок</small></span></button>
+          </div>
+          <div class="mines-actions">
+            <button class="btn-primary" style="flex:1;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
+          </div>
         </div>
-        
-        
-        <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
       </div>
 </section>
 
@@ -713,17 +750,26 @@ body::before{display:none}
           <div class="bj-hand" id="bjPlayerHand"></div>
           <div class="bj-hand-label">Твои карты</div>
         </div>
-        <div class="bj-betline"><label>Ставка в звёздах<input class="input-field" type="number" id="bjBetInput" value="25" min="1" step="1" inputmode="numeric"/></label></div>
-        <div class="quick-pills" style="margin-top:9px;">
-          <button class="pill-btn" onclick="setBet('bjBetInput',10)">10</button>
-          <button class="pill-btn" onclick="setBet('bjBetInput',25)">25</button>
-          <button class="pill-btn" onclick="setBet('bjBetInput',50)">50</button>
-          <button class="pill-btn" onclick="setBet('bjBetInput',100)">100</button>
-        </div>
-        <button class="btn-primary bj-deal" id="bjDealBtn" onclick="startBlackjack()">Раздать карты</button>
-        <div class="bj-controls">
-          <button class="btn-secondary" id="bjHitBtn" onclick="hitBlackjack()" disabled>Ещё карту</button>
-          <button class="btn-secondary" id="bjStandBtn" onclick="standBlackjack()" disabled>Хватит</button>
+        <div class="mines-control-panel game-control-panel">
+          <label class="mines-bet-label" for="bjBetInput">Ставка</label>
+          <div class="mines-bet-row">
+            <span class="mines-star" aria-hidden="true">★</span>
+            <input class="input-field mines-bet-input" type="number" id="bjBetInput" value="25" min="1" step="1" inputmode="numeric"/>
+            <button class="mines-mini-btn" type="button" onclick="halfOrDouble('bjBetInput',0.5)">½</button>
+            <button class="mines-mini-btn" type="button" onclick="halfOrDouble('bjBetInput',2)">2×</button>
+            <button class="mines-mini-btn" type="button" onclick="setBet('bjBetInput',state.user.balance_stars)">МАКС</button>
+          </div>
+          <div class="quick-pills game-bet-presets">
+            <button class="pill-btn" type="button" onclick="setBet('bjBetInput',10)">10</button>
+            <button class="pill-btn" type="button" onclick="setBet('bjBetInput',25)">25</button>
+            <button class="pill-btn" type="button" onclick="setBet('bjBetInput',50)">50</button>
+            <button class="pill-btn" type="button" onclick="setBet('bjBetInput',100)">100</button>
+          </div>
+          <div class="mines-actions game-blackjack-actions">
+            <button class="btn-primary" style="flex:1;" id="bjDealBtn" onclick="startBlackjack()">Раздать карты</button>
+            <button class="btn-secondary" style="flex:1;" id="bjHitBtn" onclick="hitBlackjack()" disabled>Ещё карту</button>
+            <button class="btn-secondary" style="flex:1;" id="bjStandBtn" onclick="standBlackjack()" disabled>Хватит</button>
+          </div>
         </div>
       </div>
 </section>
