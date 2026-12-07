@@ -413,6 +413,22 @@ body::before{display:none}
  #tab-games #mode-crash,#tab-games #mode-mines,#tab-games #mode-upgrades,#tab-games #mode-blackjack{padding:11px;border-radius:18px}
  #tab-games .mines-grid{gap:5px;padding:7px}
 }
+
+/* Consistent control language across all four mini-games */
+#tab-games .input-field,#tab-games select{border:1px solid rgba(183,243,58,.12);border-radius:12px;background:#101211;color:#f3f5ef;box-shadow:none}
+#tab-games .input-field:focus,#tab-games select:focus{border-color:rgba(183,243,58,.55);outline:none;box-shadow:0 0 0 3px rgba(183,243,58,.08)}
+#tab-games .quick-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#tab-games .pill-btn{min-height:36px;border-radius:11px;background:#20241d;border:1px solid rgba(183,243,58,.10);color:#e8eddf;font-weight:750}
+#tab-games .pill-btn:active{background:#303a20;border-color:rgba(183,243,58,.4)}
+#tab-games .btn-primary{min-height:45px;border-radius:13px;font-weight:850;letter-spacing:.01em}
+#tab-games .btn-secondary{min-height:42px;border-radius:12px;background:#20231f;border:1px solid rgba(183,243,58,.12);color:#e9eee2}
+#tab-games .section-title>span:first-child{font-weight:850;letter-spacing:-.02em}
+#tab-games .section-sub{color:#858a7d}
+#tab-games .game-tile .game-mode-icon{filter:drop-shadow(0 3px 8px rgba(183,243,58,.12))}
+#tab-games .mines-mode-tab{border-radius:10px}
+#tab-games .mines-bet-row .mines-mini-btn{border-radius:9px}
+#tab-games .upgrade-select-card{border-radius:14px;background:#101211;border-color:rgba(183,243,58,.12)}
+#tab-games .bj-card{border-radius:10px;box-shadow:0 5px 12px rgba(0,0,0,.24)}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
@@ -2326,16 +2342,16 @@ body::before{display:none}
       const g = blackjackGame;
       dealer.innerHTML = g ? (g.dealer || []).map((c,i)=>blackjackCardMarkup(c,c==='??')).join('') : '';
       player.innerHTML = g ? (g.player || []).map(c=>blackjackCardMarkup(c)).join('') : '';
-      document.getElementById('bjDealerScore').textContent = g && g.dealer_total != null ? 'Total: '+g.dealer_total : (g && g.dealer && g.dealer.length ? 'Hidden card' : '—');
-      document.getElementById('bjPlayerScore').textContent = g ? 'Your total: '+g.player_total : '—';
+      document.getElementById('bjDealerScore').textContent = g && g.dealer_total != null ? 'Счёт дилера: '+g.dealer_total : (g && g.dealer && g.dealer.length ? 'Скрытая карта' : '—');
+      document.getElementById('bjPlayerScore').textContent = g ? 'Твой счёт: '+g.player_total : '—';
       const status = document.getElementById('bjStatus');
       const active = !!g && g.status !== 'finished';
-      if (!g) status.textContent = 'Place your bet to deal';
+      if (!g) status.textContent = 'Сделай ставку, чтобы начать';
       else if (g.status === 'finished') {
-        const labels = {blackjack:'BLACKJACK · 3:2',win:'YOU WIN',push:'PUSH · BET RETURNED',lose:'DEALER WINS',bust:'BUST'};
-        status.textContent = (labels[g.result] || 'ROUND FINISHED') + (g.payout > 0 ? ' · +'+g.payout+' ★' : '');
-      } else if (g.player_total === 21) status.textContent = '21! Stand to settle';
-      else status.textContent = 'Your move · Bet '+g.bet+' ★';
+        const labels = {blackjack:'БЛЭКДЖЕК · 3:2',win:'ТЫ ВЫИГРАЛ',push:'НИЧЬЯ · СТАВКА ВОЗВРАЩЕНА',lose:'ДИЛЕР ВЫИГРАЛ',bust:'ПЕРЕБОР'};
+        status.textContent = (labels[g.result] || 'РАУНД ЗАВЕРШЁН') + (g.payout > 0 ? ' · +'+g.payout+' ★' : '');
+      } else if (g.player_total === 21) status.textContent = '21! Заверши раунд';
+      else status.textContent = 'Твой ход · ставка '+g.bet+' ★';
       document.getElementById('bjDealBtn').disabled = active;
       document.getElementById('bjHitBtn').disabled = !active || g.player_total >= 21;
       document.getElementById('bjStandBtn').disabled = !active;
