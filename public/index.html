@@ -447,6 +447,33 @@ body::before{display:none}
 #tab-bonuses .input-field{border:1px solid var(--surface-line);border-radius:12px;background:#101211;color:#f3f5ef}
 #tab-bonuses .btn-primary,#tab-bonuses .btn-secondary{border-radius:12px}
 #tab-profile .card,#tab-profile .stat-box{background:var(--surface-matte);border:1px solid var(--surface-line);box-shadow:0 8px 22px rgba(0,0,0,.17)}
+
+/* Full-width game launch rows and dedicated game pages */
+#tab-games .game-entry-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 18px}
+#tab-games .game-entry{width:100%;min-height:84px;display:grid;grid-template-columns:54px minmax(0,1fr) auto 18px;align-items:center;gap:12px;padding:12px 14px;text-align:left;border:1px solid rgba(183,243,58,.12);border-radius:18px;background:linear-gradient(110deg,#1b1e1b 0%,#141715 70%);color:#f3f5ef;box-shadow:0 7px 20px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.025);cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#tab-games .game-entry:active{transform:scale(.985);border-color:rgba(183,243,58,.55);background:#20251b}
+#tab-games .game-entry-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:15px;background:rgba(183,243,58,.09);color:var(--green-lime);flex-shrink:0}
+#tab-games .game-entry-icon .game-mode-icon{width:34px;height:34px;color:var(--green-lime);filter:drop-shadow(0 3px 8px rgba(183,243,58,.13))}
+#tab-games .game-entry-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+#tab-games .game-entry-copy strong{font-size:15px;line-height:1.15;font-weight:850;letter-spacing:-.02em}
+#tab-games .game-entry-copy small{font-size:11px;line-height:1.35;color:#92988b;font-weight:500}
+#tab-games .game-entry-meta{font-size:10px;color:var(--green-lime);font-weight:750;white-space:nowrap}
+#tab-games .game-entry-arrow{width:17px;height:17px;color:#7e8773}
+.game-page{min-height:calc(100vh - 112px);padding-bottom:18px;animation:gamePageEnter .22s ease both}
+.game-page-header{height:56px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:0 0 12px}
+.game-back-button{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 11px;border:1px solid rgba(183,243,58,.12);border-radius:12px;background:#171a17;color:#e8eddf;font-size:12px;font-weight:750}
+.game-back-button svg{width:17px;height:17px;color:var(--green-lime)}
+.game-page-title{font-size:16px;font-weight:900;color:#f5f7f1;white-space:nowrap}
+.game-page-balance{justify-self:end;font-size:11px;font-weight:850;color:var(--green-lime);white-space:nowrap}
+.game-page>#mode-crash,.game-page>#mode-mines,.game-page>#mode-upgrades,.game-page>#mode-blackjack{display:block!important;margin:0}
+@keyframes gamePageEnter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:390px){
+ #tab-games .game-entry{grid-template-columns:48px minmax(0,1fr) 15px;gap:10px;padding:11px 10px;min-height:78px}
+ #tab-games .game-entry-icon{width:46px;height:46px}
+ #tab-games .game-entry-meta{display:none}
+ .game-page-title{font-size:14px}
+ .game-back-button{padding:0 8px;font-size:11px}
+}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
@@ -512,14 +539,32 @@ body::before{display:none}
         <span>Мини-игры</span>
       </div>
 
-      <div class="games-grid">
-        <div class="game-tile active" id="tile-crash" onclick="selectGameMode('crash')">
-          <div id="art-mode-crash"></div>
-          <div class="game-tile-title">Краш</div>
-          <div class="game-tile-badge">x1.00 — x100</div>
-        </div>
-        <div class="game-tile" id="tile-mines" onclick="selectGameMode('mines')">
-          <div id="art-mode-mines"></div>
+      <div class="game-entry-list">
+<button type="button" class="game-entry" id="tile-crash" onclick="selectGameMode('crash')">
+  <span class="game-entry-icon" id="art-mode-crash"></span>
+  <span class="game-entry-copy"><strong>Краш</strong><small>Поймай множитель и забери выигрыш вовремя</small></span>
+  <span class="game-entry-meta">x1.00 — x100</span>
+  <svg class="game-entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<button type="button" class="game-entry" id="tile-mines" onclick="selectGameMode('mines')">
+  <span class="game-entry-icon" id="art-mode-mines"></span>
+  <span class="game-entry-copy"><strong>Мины</strong><small>Открывай клетки и обходи ловушки</small></span>
+  <span class="game-entry-meta">Поле 5 × 5</span>
+  <svg class="game-entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<button type="button" class="game-entry" id="tile-upgrades" onclick="selectGameMode('upgrades')">
+  <span class="game-entry-icon" id="art-mode-upgrades"></span>
+  <span class="game-entry-copy"><strong>Апгрейды</strong><small>Пробуй улучшить свой NFT-подарок</small></span>
+  <span class="game-entry-meta">Улучшение подарков</span>
+  <svg class="game-entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<button type="button" class="game-entry" id="tile-blackjack" onclick="selectGameMode('blackjack')">
+  <span class="game-entry-icon" id="art-mode-blackjack"></span>
+  <span class="game-entry-copy"><strong>Блэкджек</strong><small>Собери комбинацию ближе к 21, чем дилер</small></span>
+  <span class="game-entry-meta">Выплата за блэкджек 3:2</span>
+  <svg class="game-entry-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>
           <div class="game-tile-title">Мины</div>
           <div class="game-tile-badge">5×5 сетка</div>
         </div>
@@ -535,7 +580,16 @@ body::before{display:none}
         </div>
       </div>
 
-      <div class="card" id="mode-crash">
+      <section class="game-page" id="tab-game-crash" style="display:none;">
+  <div class="game-page-header">
+    <button class="game-back-button" type="button" onclick="returnToGames()" aria-label="Назад к мини-играм">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Мини-игры</span>
+    </button>
+    <span class="game-page-title">Краш</span>
+    <span class="game-page-balance" id="gamePageBalance-crash"></span>
+  </div>
+  <div class="card" id="mode-crash">
         <div class="section-title" style="margin-top:0;">
           <span>Краш</span>
           <span class="section-sub" id="crashStatusLabel">Готов к раунду</span>
@@ -563,8 +617,18 @@ body::before{display:none}
 </div>
         <button class="btn-primary" style="width:100%;" id="crashActionBtn" onclick="handleCrashAction()">Поставить и взлететь</button>
       </div>
+</section>
 
-      <div class="card" id="mode-mines" style="display:none;">
+<section class="game-page" id="tab-game-mines" style="display:none;">
+  <div class="game-page-header">
+    <button class="game-back-button" type="button" onclick="returnToGames()" aria-label="Назад к мини-играм">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Мини-игры</span>
+    </button>
+    <span class="game-page-title">Мины</span>
+    <span class="game-page-balance" id="gamePageBalance-mines"></span>
+  </div>
+  <div class="card" id="mode-mines" style="display:none;">
         <div class="mines-topline"><span class="mines-live-dot"></span><span>МИНЫ</span><b id="minesMultLabel">x1.00</b></div>
         <div class="mines-grid" id="minesGrid"></div>
         <div class="mines-control-panel">
@@ -576,8 +640,18 @@ body::before{display:none}
           <div class="mines-actions"><button class="btn-primary" style="flex:1;" id="minesStartBtn" onclick="startMinesRound()">Начать игру</button><button class="btn-secondary" id="minesCashoutBtn" onclick="cashoutMines()" disabled>Забрать</button></div>
         </div>
       </div>
+</section>
 
-      <div class="card" id="mode-upgrades" style="display:none;">
+<section class="game-page" id="tab-game-upgrades" style="display:none;">
+  <div class="game-page-header">
+    <button class="game-back-button" type="button" onclick="returnToGames()" aria-label="Назад к мини-играм">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Мини-игры</span>
+    </button>
+    <span class="game-page-title">Апгрейды</span>
+    <span class="game-page-balance" id="gamePageBalance-upgrades"></span>
+  </div>
+  <div class="card" id="mode-upgrades" style="display:none;">
         <div class="section-title" style="margin-top:0;">
           <span>Апгрейд NFT-подарков</span>
           <span class="section-sub" id="upgradeChanceBadge">Шанс: 50%</span>
@@ -607,8 +681,18 @@ body::before{display:none}
         
         <button class="btn-primary" style="width:100%;" id="upgradeSpinBtn" onclick="runUpgradeSpin()">Запустить апгрейд</button>
       </div>
+</section>
 
-      <div class="card" id="mode-blackjack" style="display:none;">
+<section class="game-page" id="tab-game-blackjack" style="display:none;">
+  <div class="game-page-header">
+    <button class="game-back-button" type="button" onclick="returnToGames()" aria-label="Назад к мини-играм">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Мини-игры</span>
+    </button>
+    <span class="game-page-title">Блэкджек</span>
+    <span class="game-page-balance" id="gamePageBalance-blackjack"></span>
+  </div>
+  <div class="card" id="mode-blackjack" style="display:none;">
         <div class="section-title" style="margin-top:0;"><span>Блэкджек</span><span class="section-sub">Дилер берёт до 17</span></div>
         <div class="blackjack-table">
           <div class="bj-hand-label">Дилер</div>
@@ -632,9 +716,9 @@ body::before{display:none}
           <button class="btn-secondary" id="bjStandBtn" onclick="standBlackjack()" disabled>Хватит</button>
         </div>
       </div>
-    </section>
+</section>
 
-    <section id="tab-cases" style="display:none;">
+<section id="tab-cases" style="display:none;">
       <div class="section-title cases-heading"><span>КЕЙСЫ</span><small>Выбери свою коллекцию</small></div>
       <div id="caseSections"></div>
     </section>
@@ -1409,25 +1493,59 @@ body::before{display:none}
     function switchTab(tab) {
       if (checkAccessBlock()) return;
       ['games', 'cases', 'bonuses', 'profile'].forEach((t) => {
-        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
-        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+        const section = document.getElementById(`tab-${t}`);
+        if (section) section.style.display = t === tab ? 'block' : 'none';
+        const nav = document.getElementById(`nav-${t}`);
+        if (nav) nav.classList.toggle('active', t === tab);
+      });
+      ['crash', 'mines', 'upgrades', 'blackjack'].forEach((mode) => {
+        const page = document.getElementById(`tab-game-${mode}`);
+        if (page) page.style.display = 'none';
       });
       const modeMap = { games: 'Игры', cases: 'Кейсы', bonuses: 'Бонусы', profile: 'Профиль' };
       syncProfile(modeMap[tab] || 'В сети');
       renderAll();
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function selectGameMode(mode) {
       if (checkAccessBlock()) return;
-      ['crash', 'mines', 'upgrades', 'blackjack'].forEach((m) => {
-        const panel = document.getElementById(`mode-${m}`);
-        const tile = document.getElementById(`tile-${m}`);
-        if (panel) panel.style.display = m === mode ? 'block' : 'none';
-        if (tile) tile.classList.toggle('active', m === mode);
+      const validModes = ['crash', 'mines', 'upgrades', 'blackjack'];
+      if (!validModes.includes(mode)) return;
+      ['games', 'cases', 'bonuses', 'profile'].forEach((tab) => {
+        const section = document.getElementById(`tab-${tab}`);
+        if (section) section.style.display = 'none';
+      });
+      validModes.forEach((m) => {
+        const page = document.getElementById(`tab-game-${m}`);
+        if (page) page.style.display = m === mode ? 'block' : 'none';
       });
       const labels = { crash: 'Краш', mines: 'Мины', upgrades: 'Апгрейды', blackjack: 'Блэкджек' };
-      syncProfile(labels[mode] || 'Games');
+      syncProfile(labels[mode]);
+      const balance = document.getElementById(`gamePageBalance-${mode}`);
+      if (balance) balance.textContent = formatStars(state.user.balance_stars || 0);
       if (mode === 'upgrades') renderUpgradeWheel();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function returnToGames() {
+      if (checkAccessBlock()) return;
+      ['crash', 'mines', 'upgrades', 'blackjack'].forEach((mode) => {
+        const page = document.getElementById(`tab-game-${mode}`);
+        if (page) page.style.display = 'none';
+      });
+      ['cases', 'bonuses', 'profile'].forEach((tab) => {
+        const section = document.getElementById(`tab-${tab}`);
+        if (section) section.style.display = 'none';
+      });
+      const games = document.getElementById('tab-games');
+      if (games) games.style.display = 'block';
+      ['games', 'cases', 'bonuses', 'profile'].forEach((tab) => {
+        const nav = document.getElementById(`nav-${tab}`);
+        if (nav) nav.classList.toggle('active', tab === 'games');
+      });
+      syncProfile('Игры');
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function setBet(inputId, val) {
