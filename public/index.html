@@ -429,6 +429,24 @@ body::before{display:none}
 #tab-games .mines-bet-row .mines-mini-btn{border-radius:9px}
 #tab-games .upgrade-select-card{border-radius:14px;background:#101211;border-color:rgba(183,243,58,.12)}
 #tab-games .bj-card{border-radius:10px;box-shadow:0 5px 12px rgba(0,0,0,.24)}
+
+/* Shared matte BLUB surfaces across home, cases, bonuses and profile */
+:root{--surface-matte:#151716;--surface-raised:#1b1e1b;--surface-line:rgba(183,243,58,.085)}
+.app-shell .card,.app-shell .stat-box,.app-shell .case-card,.app-shell .live-item,.app-shell .upgrade-preview-card{backdrop-filter:none;background:var(--surface-matte);border:1px solid var(--surface-line);box-shadow:0 8px 22px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.025)}
+#tab-cases .case-category-section-title{display:flex;align-items:center;justify-content:space-between;margin:17px 2px 9px;color:#f0f2eb;font-size:13px;font-weight:850;letter-spacing:.045em}
+#tab-cases .case-category-section-title small{color:#858a7d;font-size:10px;font-weight:550;letter-spacing:0}
+#tab-cases .cases-grid{gap:9px}
+#tab-cases .case-card{overflow:hidden;border-radius:17px;transition:transform .15s ease,border-color .15s ease}
+#tab-cases .case-card:active{transform:scale(.98);border-color:rgba(183,243,58,.4)}
+#tab-cases .case-art-wrap{background:radial-gradient(circle at 50% 45%,rgba(183,243,58,.08),transparent 68%),#111311}
+#tab-cases .case-card-footer{padding:10px 11px;background:#151716}
+#tab-cases .case-name{font-size:12px;font-weight:800;color:#f0f2eb}
+#tab-cases .case-price{color:var(--green-lime);font-size:11px;font-weight:850}
+#tab-bonuses .card{padding:15px;border-radius:18px}
+#tab-bonuses .stat-box{border-radius:16px}
+#tab-bonuses .input-field{border:1px solid var(--surface-line);border-radius:12px;background:#101211;color:#f3f5ef}
+#tab-bonuses .btn-primary,#tab-bonuses .btn-secondary{border-radius:12px}
+#tab-profile .card,#tab-profile .stat-box{background:var(--surface-matte);border:1px solid var(--surface-line);box-shadow:0 8px 22px rgba(0,0,0,.17)}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
