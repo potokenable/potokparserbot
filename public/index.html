@@ -474,6 +474,28 @@ body::before{display:none}
  .game-page-title{font-size:14px}
  .game-back-button{padding:0 8px;font-size:11px}
 }
+
+/* Game panels now live on their own route-like screens */
+.game-page #mode-crash,.game-page #mode-mines,.game-page #mode-upgrades,.game-page #mode-blackjack{background:#151716;border:1px solid rgba(183,243,58,.09);border-radius:21px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.game-page .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.game-page .crash-stage{border:1px solid rgba(183,243,58,.09);border-radius:17px;background:radial-gradient(ellipse at 50% 80%,rgba(183,243,58,.10),transparent 60%),#101211;overflow:hidden}
+.game-page .mines-topline{padding:10px 12px;border:1px solid rgba(183,243,58,.1);border-radius:13px;background:#101211;color:#f2f4ee}
+.game-page .mines-grid{gap:7px;padding:10px;border-radius:18px;background:#101211;border:1px solid rgba(183,243,58,.08)}
+.game-page .mines-grid .mine-cell{border-radius:12px;background:linear-gradient(145deg,#252925,#1b1e1b);border:1px solid rgba(255,255,255,.035);box-shadow:inset 0 2px 3px rgba(255,255,255,.025)}
+.game-page .mines-control-panel{margin-top:12px;padding:13px;border:1px solid rgba(183,243,58,.08);border-radius:16px;background:#101211}
+.game-page .upgrade-picker-sheet,.game-page .upgrade-preview-card{background:#171a17;border-color:rgba(183,243,58,.1);border-radius:16px}
+.game-page .blackjack-table{padding:17px 12px;border:1px solid rgba(183,243,58,.12);border-radius:18px;background:radial-gradient(ellipse at center,rgba(91,128,40,.22),transparent 68%),#101512}
+.game-page .bj-hand-label{color:#a7ad9e;font-size:12px;font-weight:750}
+.game-page .bj-status{color:var(--green-lime);font-size:12px}
+.game-page .bj-betline label{color:#a7ad9e}
+.game-page .bj-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.game-page .bj-controls button{border-radius:13px}
+.game-page .input-field,.game-page select{border:1px solid rgba(183,243,58,.12);border-radius:12px;background:#101211;color:#f3f5ef;box-shadow:none}
+.game-page .quick-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.game-page .pill-btn{min-height:36px;border-radius:11px;background:#20241d;border:1px solid rgba(183,243,58,.10);color:#e8eddf;font-weight:750}
+.game-page .btn-primary{min-height:45px;border-radius:13px;font-weight:850}
+.game-page .btn-secondary{min-height:42px;border-radius:12px;background:#20231f;border:1px solid rgba(183,243,58,.12);color:#e9eee2}
+@media(max-width:600px){.game-page #mode-crash,.game-page #mode-mines,.game-page #mode-upgrades,.game-page #mode-blackjack{padding:11px;border-radius:18px}.game-page .mines-grid{gap:5px;padding:7px}}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
