@@ -1431,7 +1431,7 @@ body::before{display:none}
       const initial = (u.first_name || 'U').charAt(0).toUpperCase();
       document.getElementById('headerAvatar').innerHTML = u.photo_url ? `<img src="${u.photo_url}" />` : initial;
       document.getElementById('profileAvatar').innerHTML = u.photo_url ? `<img src="${u.photo_url}" />` : initial;
-      document.getElementById('profileName').textContent = `${u.first_name}${u.username ? ` (@${u.username})` : ''}`;
+      document.getElementById('profileName').textContent = u.first_name || 'BLUB Player';
       document.getElementById('profileTgMeta').textContent = u.username ? `@${u.username}` : 'BLUB Player';
       renderProfileWeek();
 
