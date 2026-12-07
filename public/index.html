@@ -381,6 +381,38 @@ body::before{display:none}
  #tab-games .game-tile{flex-basis:126px;min-height:128px}
  #mode-crash,#mode-mines,#mode-upgrades,#mode-blackjack{margin-top:7px}
 }
+
+/* Unified game mode identity and Russian UI */
+#tab-games .game-tile{background:linear-gradient(155deg,#1b1d1b,#121312);border:1px solid rgba(183,243,58,.09);border-radius:19px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;min-height:137px;position:relative;overflow:hidden}
+#tab-games .game-tile:before{content:"";position:absolute;right:-24px;top:-28px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,rgba(183,243,58,.13),transparent 68%);pointer-events:none}
+#tab-games .game-tile.active{border-color:rgba(183,243,58,.68);box-shadow:0 0 0 1px rgba(183,243,58,.14),0 8px 26px rgba(0,0,0,.2)}
+#tab-games .game-tile>div:first-child{position:relative;z-index:1;display:grid;place-items:center;width:57px;height:57px;left:auto;top:auto;right:auto;margin:0 0 4px;border-radius:16px;background:rgba(183,243,58,.09);color:var(--green-lime)}
+#tab-games .game-mode-icon{display:block;width:39px;height:39px;color:var(--green-lime)}
+#tab-games .game-tile-title,#tab-games .game-tile-badge{position:relative;z-index:1}
+#tab-games .game-tile-title{font-size:14px;font-weight:850;letter-spacing:-.02em}
+#tab-games .game-tile-badge{font-size:10px;color:#8e9187}
+#tab-games #mode-crash,#tab-games #mode-mines,#tab-games #mode-upgrades,#tab-games #mode-blackjack{background:#151716;border:1px solid rgba(183,243,58,.09);border-radius:21px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+#tab-games #mode-crash .section-title,#tab-games #mode-upgrades .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#tab-games .crash-stage{border:1px solid rgba(183,243,58,.09);border-radius:17px;background:radial-gradient(ellipse at 50% 80%,rgba(183,243,58,.10),transparent 60%),#101211;overflow:hidden}
+#tab-games .mines-topline{padding:10px 12px;border:1px solid rgba(183,243,58,.1);border-radius:13px;background:#101211;color:#f2f4ee}
+#tab-games .mines-grid{gap:7px;padding:10px;border-radius:18px;background:#101211;border:1px solid rgba(183,243,58,.08)}
+#tab-games .mines-grid .mine-cell{border-radius:12px;background:linear-gradient(145deg,#252925,#1b1e1b);border:1px solid rgba(255,255,255,.035);box-shadow:inset 0 2px 3px rgba(255,255,255,.025)}
+#tab-games .mines-control-panel{margin-top:12px;padding:13px;border:1px solid rgba(183,243,58,.08);border-radius:16px;background:#101211}
+#tab-games .upgrade-picker-sheet,#tab-games .upgrade-preview-card{background:#171a17;border-color:rgba(183,243,58,.1);border-radius:16px}
+#tab-games .blackjack-table{padding:17px 12px;border:1px solid rgba(183,243,58,.12);border-radius:18px;background:radial-gradient(ellipse at center,rgba(91,128,40,.22),transparent 68%),#101512}
+#tab-games .bj-hand-label{color:#a7ad9e;font-size:12px;font-weight:750}
+#tab-games .bj-status{color:var(--green-lime);font-size:12px}
+#tab-games .bj-betline label{color:#a7ad9e}
+#tab-games .bj-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#tab-games .bj-controls button{border-radius:13px}
+#tab-games .game-tile:active{transform:scale(.985)}
+#tab-profile .profile-week-head{letter-spacing:0}
+#tab-profile .profile-metric span{font-size:10px}
+@media(max-width:600px){
+ #tab-games .game-tile{flex-basis:128px;min-height:132px;padding:12px}
+ #tab-games #mode-crash,#tab-games #mode-mines,#tab-games #mode-upgrades,#tab-games #mode-blackjack{padding:11px;border-radius:18px}
+ #tab-games .mines-grid{gap:5px;padding:7px}
+}
 </style>
 <style>
 .case-odds-list{display:grid;gap:7px;margin:12px 0 14px}
@@ -436,14 +468,14 @@ body::before{display:none}
 
     <section id="tab-games">
       <div class="promo-banner" id="promoBanner">
-        <span class="promo-tag">@blubnft_bot • NFT GIFTS</span>
+        <span class="promo-tag">@blubnft_bot • ПОДАРКИ NFT</span>
         <h2 id="promoBannerTitle">BLUB: Кейсы, Краш, Мины и Апгрейды</h2>
         <p id="promoBannerText">Бесплатный кейс раз в сутки • Приз: Мишка 15 ★</p>
         <button class="btn-primary" onclick="switchTab('cases')">Открыть кейсы</button>
       </div>
 
       <div class="section-title">
-        <span>Режимы игры</span>
+        <span>Мини-игры</span>
       </div>
 
       <div class="games-grid">
@@ -460,12 +492,12 @@ body::before{display:none}
         <div class="game-tile" id="tile-upgrades" onclick="selectGameMode('upgrades')">
           <div id="art-mode-upgrades"></div>
           <div class="game-tile-title">Апгрейды</div>
-          <div class="game-tile-badge">NFT & ★</div>
+          <div class="game-tile-badge">NFT и звёзды</div>
         </div>
         <div class="game-tile" id="tile-blackjack" onclick="selectGameMode('blackjack')">
-          <div id="art-mode-blackjack"><svg viewBox="0 0 64 64" width="38" height="38" fill="none"><rect x="13" y="9" width="28" height="40" rx="5" transform="rotate(-10 13 9)" fill="#f3f7fc"/><rect x="24" y="13" width="28" height="40" rx="5" transform="rotate(9 24 13)" fill="#dce8f1"/><path d="M37 24l4 5 4-5-4-5-4 5z" fill="#db455f"/></svg></div>
+          <div id="art-mode-blackjack"></div>
           <div class="game-tile-title">Blackjack</div>
-          <div class="game-tile-badge">21 · 3:2</div>
+          <div class="game-tile-badge">21 · выплата 3:2</div>
         </div>
       </div>
 
@@ -543,27 +575,27 @@ body::before{display:none}
       </div>
 
       <div class="card" id="mode-blackjack" style="display:none;">
-        <div class="section-title" style="margin-top:0;"><span>Blackjack</span><span class="section-sub">Dealer stands on 17</span></div>
+        <div class="section-title" style="margin-top:0;"><span>Blackjack</span><span class="section-sub">Дилер берёт до 17</span></div>
         <div class="blackjack-table">
-          <div class="bj-hand-label">Dealer</div>
+          <div class="bj-hand-label">Дилер</div>
           <div class="bj-hand" id="bjDealerHand"></div>
           <div class="bj-score" id="bjDealerScore">—</div>
-          <div class="bj-status" id="bjStatus">Place your bet to deal</div>
+          <div class="bj-status" id="bjStatus">Сделай ставку, чтобы начать</div>
           <div class="bj-score" id="bjPlayerScore">—</div>
           <div class="bj-hand" id="bjPlayerHand"></div>
-          <div class="bj-hand-label">You</div>
+          <div class="bj-hand-label">Твои карты</div>
         </div>
-        <div class="bj-betline"><label>Bet in Stars<input class="input-field" type="number" id="bjBetInput" value="25" min="1" step="1" inputmode="numeric"/></label></div>
+        <div class="bj-betline"><label>Ставка в звёздах<input class="input-field" type="number" id="bjBetInput" value="25" min="1" step="1" inputmode="numeric"/></label></div>
         <div class="quick-pills" style="margin-top:9px;">
           <button class="pill-btn" onclick="setBet('bjBetInput',10)">10</button>
           <button class="pill-btn" onclick="setBet('bjBetInput',25)">25</button>
           <button class="pill-btn" onclick="setBet('bjBetInput',50)">50</button>
           <button class="pill-btn" onclick="setBet('bjBetInput',100)">100</button>
         </div>
-        <button class="btn-primary bj-deal" id="bjDealBtn" onclick="startBlackjack()">Deal cards</button>
+        <button class="btn-primary bj-deal" id="bjDealBtn" onclick="startBlackjack()">Раздать карты</button>
         <div class="bj-controls">
-          <button class="btn-secondary" id="bjHitBtn" onclick="hitBlackjack()" disabled>Hit</button>
-          <button class="btn-secondary" id="bjStandBtn" onclick="standBlackjack()" disabled>Stand</button>
+          <button class="btn-secondary" id="bjHitBtn" onclick="hitBlackjack()" disabled>Ещё карту</button>
+          <button class="btn-secondary" id="bjStandBtn" onclick="standBlackjack()" disabled>Хватит</button>
         </div>
       </div>
     </section>
@@ -618,30 +650,30 @@ body::before{display:none}
           <div id="profileBalance">0 ★</div>
           <button class="btn-primary" aria-label="Пополнить баланс" onclick="openTopupModal()">+</button>
         </div>
-        <button class="btn-primary profile-admin" id="openAdminBtn" style="display:none;" onclick="openAdminPanel()">Admin panel</button>
+        <button class="btn-primary profile-admin" id="openAdminBtn" style="display:none;" onclick="openAdminPanel()">Панель администратора</button>
       </div>
 
       <div class="profile-metrics">
-        <div class="profile-metric"><strong id="statWinrate">0%</strong><span>Win / Lose</span></div>
-        <div class="profile-metric"><strong id="statWins">0</strong><span>Wins</span></div>
-        <div class="profile-metric"><strong id="statGames">0</strong><span>Games</span></div>
+        <div class="profile-metric"><strong id="statWinrate">0%</strong><span>Победы / игры</span></div>
+        <div class="profile-metric"><strong id="statWins">0</strong><span>Победы</span></div>
+        <div class="profile-metric"><strong id="statGames">0</strong><span>Игры</span></div>
       </div>
 
       <div class="profile-week-card">
-        <div class="profile-week-head"><span>THIS WEEK</span><span id="profileWeekLabel">Weekly activity</span></div>
+        <div class="profile-week-head"><span>ЭТА НЕДЕЛЯ</span><span id="profileWeekLabel">Активность за неделю</span></div>
         <div class="profile-week-strip" id="profileWeekStrip"></div>
       </div>
 
       <div class="profile-feature-grid">
         <button class="profile-feature-card friends-feature" onclick="shareReferral()">
           <span class="feature-people-art"><i></i><i></i><i></i></span>
-          <strong>Invite friends</strong>
-          <small>Share your BLUB link</small>
-          <span class="feature-link">INVITE <b>↗</b></span>
+          <strong>Пригласи друзей</strong>
+          <small>Поделись ссылкой BLUB</small>
+          <span class="feature-link">ПРИГЛАСИТЬ <b>↗</b></span>
         </button>
         <div class="profile-feature-card win-feature">
           <span class="feature-trophy-art" id="bestWinArt"></span>
-          <strong>Best win</strong>
+          <strong>Лучший выигрыш</strong>
           <b id="statBestWin">0 ★</b>
           <small id="statBestWinMeta">x0 • —</small>
         </div>
@@ -649,16 +681,16 @@ body::before{display:none}
 
       <button class="profile-task-banner" onclick="switchTab('cases')">
         <span class="task-orb-art"><svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="43" fill="#A9E92E"/><path d="M50 17v66M17 50h66" stroke="#19220B" stroke-width="12" stroke-linecap="round"/><path d="M50 17v66M17 50h66" stroke="#D8FF8D" stroke-width="3" stroke-linecap="round"/></svg></span>
-        <span class="task-copy"><strong>Ready for another round?</strong><small>Explore cases and discover your next gift</small><b>OPEN CASES <span>↗</span></b></span>
+        <span class="task-copy"><strong>Готов к новому раунду?</strong><small>Открывай кейсы и получай подарки</small><b>ОТКРЫТЬ КЕЙСЫ <span>↗</span></b></span>
       </button>
 
-      <div class="section-title"><span>Statistics</span></div>
+      <div class="section-title"><span>Статистика</span></div>
       <div class="stats-grid profile-stats-grid">
-        <div class="stat-box"><div class="stat-label">Turnover</div><div class="stat-val" id="statTurnover">0 ★</div></div>
-        <div class="stat-box"><div class="stat-label">Cases opened</div><div class="stat-val" id="statCases">0</div></div>
+        <div class="stat-box"><div class="stat-label">Оборот</div><div class="stat-val" id="statTurnover">0 ★</div></div>
+        <div class="stat-box"><div class="stat-label">Открыто кейсов</div><div class="stat-val" id="statCases">0</div></div>
       </div>
 
-      <div class="section-title"><span>Inventory</span><span class="section-sub" id="invCountLabel">0 gifts</span></div>
+      <div class="section-title"><span>Инвентарь</span><span class="section-sub" id="invCountLabel">0 подарков</span></div>
       <div class="card"><div class="inv-grid" id="inventoryGrid"></div></div>
     </section>
   </div>
@@ -1359,7 +1391,7 @@ body::before{display:none}
         if (panel) panel.style.display = m === mode ? 'block' : 'none';
         if (tile) tile.classList.toggle('active', m === mode);
       });
-      const labels = { crash: 'Crash', mines: 'Mines', upgrades: 'Upgrades', blackjack: 'Blackjack' };
+      const labels = { crash: 'Краш', mines: 'Мины', upgrades: 'Апгрейды', blackjack: 'Блэкджек' };
       syncProfile(labels[mode] || 'Games');
       if (mode === 'upgrades') renderUpgradeWheel();
     }
@@ -1409,13 +1441,13 @@ body::before{display:none}
       const now = new Date();
       const mondayOffset = (now.getDay() + 6) % 7;
       const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
-      const names = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const names = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
       strip.innerHTML = names.map((name,index) => {
         const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index);
         const today = index === mondayOffset;
         return '<div class="profile-day'+(today?' today':'')+'"><i></i><small>'+name+'</small><strong>'+date.getDate()+'</strong></div>';
       }).join('');
-      const fmt = new Intl.DateTimeFormat('en',{month:'short'});
+      const fmt = new Intl.DateTimeFormat('ru-RU',{month:'short'});
       document.getElementById('profileWeekLabel').textContent = fmt.format(now)+' '+now.getFullYear();
     }
 
@@ -2371,10 +2403,16 @@ body::before{display:none}
     starGlyphObserver.observe(document.body,{childList:true,subtree:true});
     convertStarGlyphs(document.body);
 
-    function renderModeIcon(mode){const p={crash:'<path d="M8 48L22 34L32 42L54 18" fill="none" stroke="#88EF1B" stroke-width="5"/><path d="M44 18H54V28" fill="none" stroke="#88EF1B" stroke-width="5"/>',mines:'<rect x="14" y="14" width="36" height="36" rx="8" fill="none" stroke="#88EF1B" stroke-width="4"/><path d="M32 7V14M32 50V57M7 32H14M50 32H57M20 20L44 44M44 20L20 44" stroke="#88EF1B" stroke-width="3"/>',upgrades:'<path d="M32 7L39 23L57 25L44 37L47 55L32 46L17 55L20 37L7 25L25 23Z" fill="none" stroke="#88EF1B" stroke-width="4"/>'};return '<svg width="38" height="38" viewBox="0 0 64 64" fill="none">'+p[mode]+'</svg>';}
-    document.getElementById('art-mode-crash').innerHTML=renderModeIcon('crash');
-    document.getElementById('art-mode-mines').innerHTML=renderModeIcon('mines');
-    document.getElementById('art-mode-upgrades').innerHTML=renderModeIcon('upgrades');
+    function renderModeIcon(mode){
+      const p={
+        crash:'<path d="M9 47L22 35L31 40L53 15" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 15H53V26" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 54H55" stroke="currentColor" stroke-width="2" opacity=".35" stroke-linecap="round"/>',
+        mines:'<circle cx="32" cy="33" r="13" stroke="currentColor" stroke-width="3.5"/><path d="M32 7V16M32 50V59M6 33H15M49 33H58M14 15L21 22M43 44L50 51M50 15L43 22M21 44L14 51" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="28" cy="29" r="2" fill="currentColor"/>',
+        upgrades:'<path d="M32 7L39 23L57 25L44 37L47 55L32 46L17 55L20 37L7 25L25 23Z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M32 17V42" stroke="currentColor" stroke-width="2" opacity=".4"/>',
+        blackjack:'<rect x="13" y="9" width="28" height="40" rx="5" transform="rotate(-11 13 9)" stroke="currentColor" stroke-width="3.5"/><rect x="24" y="13" width="28" height="40" rx="5" transform="rotate(9 24 13)" stroke="currentColor" stroke-width="3.5"/><path d="M37 24L41 29L45 24L41 19Z" fill="currentColor"/>'
+      };
+      return '<svg class="game-mode-icon" width="38" height="38" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p[mode]+'</svg>';
+    }
+    ['crash','mines','upgrades','blackjack'].forEach(mode=>{const el=document.getElementById('art-mode-'+mode);if(el)el.innerHTML=renderModeIcon(mode);});
     populateUpgradeTargets();
     renderUpgradeWheel();
     renderCases();
