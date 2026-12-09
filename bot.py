@@ -101,9 +101,10 @@ CASE_DROP_POOLS = [
 ]
 CASE_CATALOG = {
     "free_bear": {"name": "Бесплатный кейс", "price": 0, "daily": True, "drops": [
-        {"giftId": "teddy_15", "chance": 80.0},
-        {"giftId": "5167939598143193218", "chance": 15.0},
-        {"giftId": "cake", "chance": 5.0}]}
+        {"giftId": "star_1", "chance": 99.0},
+        {"giftId": "star_3", "chance": 0.5},
+        {"giftId": "star_5", "chance": 0.49},
+        {"giftId": "teddy_15", "chance": 0.001}]}
 }
 for case_index, (case_id, case_name, case_price, case_art) in enumerate(CASE_SERIES):
     pool = CASE_DROP_POOLS[min(6, case_index // 6)]
@@ -287,6 +288,7 @@ def _default_user(tg_id: str, first_name: str = "Игрок", username: str = ""
         "invited_by": None,
         "referrals_count": 0,
         "used_promos": [],
+        "read_notifications": [],
         "inventory": [],
         "withdrawals": [],
         "withdrawals_enabled": True,
@@ -313,6 +315,7 @@ def _default_db() -> dict:
             "total_games_played": 0,
         },
         "live_feed": [],
+        "notifications": [],
         "promos": {},
         "app_config": {"banner_title": "BLUB: Кейсы, Краш, Мины и Апгрейды", "banner_text": "Бесплатный кейс раз в сутки • Приз: Мишка 15 звёзд", "banner_color": "#18351f"},
     }
@@ -745,6 +748,8 @@ async def api_state(request: web.Request) -> web.Response:
                 active_blackjack_public = _blackjack_public(game)
         user["last_seen_ts"] = now
         user["updated_at"] = datetime.now(timezone.utc).isoformat()
+        db.setdefault("notifications", [])
+        user.setdefault("read_notifications", [])
         await asyncio.to_thread(save_db_sync, db)
         is_adm = is_user_admin_sync(db, uid)
         players_map = {k: _public_user_view(v) for k, v in (db.get("users") or {}).items() if isinstance(v, dict)} if is_adm else {}
@@ -772,6 +777,7 @@ async def api_state(request: web.Request) -> web.Response:
                 for case_id, cfg in CASE_CATALOG.items()
             },
             "live_feed": db.get("live_feed", []),
+            "notifications": [n for n in db.get("notifications", []) if not n.get("target_uid") or str(n.get("target_uid")) == uid],
             "app_config": db.get("app_config", {}),
             "promos": db.get("promos", {}) if is_adm else {},
             "is_admin": is_adm,
@@ -1324,6 +1330,49 @@ async def api_action(request: web.Request) -> web.Response:
             result["blackjack"] = {**_blackjack_public(game, True), "status": "finished", "result": outcome, "payout": payout, "net": net_win}
             user.pop("active_blackjack", None)
 
+        elif action == "notification_mark_read":
+            p = data.get("payload") or {}
+            read_ids = list(user.get("read_notifications") or [])
+            if p.get("all"):
+                visible_ids = [
+                    str(n.get("id")) for n in db.get("notifications", [])
+                    if not n.get("target_uid") or str(n.get("target_uid")) == uid
+                ]
+                read_ids = list(dict.fromkeys(read_ids + visible_ids))[-500:]
+            else:
+                notification_id = str(p.get("notification_id") or "")
+                if notification_id:
+                    read_ids = list(dict.fromkeys(read_ids + [notification_id]))[-500:]
+            user["read_notifications"] = read_ids
+            result["user"] = _public_user_view(user)
+            result["notifications"] = [
+                n for n in db.get("notifications", [])
+                if not n.get("target_uid") or str(n.get("target_uid")) == uid
+            ]
+
+        elif action == "admin_create_notification":
+            if not is_user_admin_sync(db, uid):
+                return web.json_response({"error": "forbidden"}, status=403)
+            p = data.get("payload") or {}
+            title = str(p.get("title") or "").strip()
+            body = str(p.get("body") or "").strip()
+            target_uid = str(p.get("target_uid") or "").strip()
+            if not title or len(title) > 70 or not body or len(body) > 320:
+                return web.json_response({"error": "Заголовок и текст обязательны; лимиты 70 и 320 символов."}, status=400)
+            if target_uid and target_uid not in db.get("users", {}):
+                return web.json_response({"error": "Игрок с таким Telegram ID не найден."}, status=404)
+            notification = {
+                "id": str(time.time_ns()),
+                "title": title,
+                "body": body,
+                "target_uid": target_uid or None,
+                "created_at": now_ts,
+            }
+            notifications = db.setdefault("notifications", [])
+            notifications.insert(0, notification)
+            del notifications[200:]
+            result["notification"] = notification
+
         elif action == "admin_create_promo":
             if not is_user_admin_sync(db, uid):
                 return web.json_response({"error": "forbidden"}, status=403)
@@ -1339,6 +1388,9 @@ async def api_action(request: web.Request) -> web.Response:
             if code in promos:
                 return web.json_response({"error": "Такой промокод уже существует."}, status=409)
             promos[code] = {"type": promo_type, "value": value, "created_at": now_ts, "uses": 0}
+            notifications = db.setdefault("notifications", [])
+            notifications.insert(0, {"id": str(time.time_ns()), "title": "Новый промокод", "body": f"Доступен промокод {code}. Открой раздел «Бонусы», чтобы активировать его.", "target_uid": None, "created_at": now_ts})
+            del notifications[200:]
             result["promos"] = promos
             result["created_code"] = code
 
