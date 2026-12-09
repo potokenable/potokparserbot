@@ -2118,27 +2118,9 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
         startBtn.textContent = 'Раунд начат';
         renderMinesGrid();
         updateMinesPreview();
-        if(minesPlayMode==='auto') runMinesAuto();
       } catch (e) {
         startBtn.disabled = false;
       }
-    }
-
-    async function runMinesAuto(){
-      if(minesAutoRunning||!minesGame.active)return;
-      minesAutoRunning=true;minesAutoStop=false;
-      const desired=Math.max(1,Math.min(24,Math.floor(Number(document.getElementById('minesAutoTarget').value||3))));
-      const btn=document.getElementById('minesStartBtn');btn.disabled=true;btn.textContent='Авто-игра…';
-      try{
-        while(minesGame.active&&!minesAutoStop&&minesGame.revealed.size<desired){
-          const left=Array.from({length:25},(_,i)=>i).filter(i=>!minesGame.revealed.has(i));
-          if(!left.length)break;
-          await clickMineCell(left[Math.floor(Math.random()*left.length)]);
-          if(!minesGame.active)break;
-          await new Promise(resolve=>setTimeout(resolve,300));
-        }
-        if(minesGame.active&&!minesAutoStop&&minesGame.revealed.size>0)await cashoutMines();
-      }finally{minesAutoRunning=false;btn.disabled=false;btn.textContent=minesPlayMode==='auto'?'Запустить авто':'Начать игру';}
     }
 
     async function clickMineCell(index) {
