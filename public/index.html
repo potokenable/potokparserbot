@@ -1458,7 +1458,6 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
         state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
-        state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
         if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
@@ -1484,6 +1483,7 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
         if (d.active_blackjack && !blackjackGame) restoreBlackjack(d.active_blackjack);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
         if (Array.isArray(d.admins)) state.admins = d.admins.map(String);
