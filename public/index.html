@@ -987,6 +987,7 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
 
       <div id="adminPlayerDetailView" style="display:none;">
         <button class="btn-secondary" style="margin-bottom:10px;padding:6px 10px;" onclick="backToPlayersList()">← К списку игроков</button>
+        <button class="btn-primary" style="width:100%;margin-bottom:10px;" onclick="backToPlayersList();document.getElementById('adminNotificationBlock').scrollIntoView({behavior:'smooth',block:'center'});">Отправить уведомление этому игроку</button>
 
         <div class="card" style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -1456,6 +1457,7 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
         if (d.active_blackjack) restoreBlackjack(d.active_blackjack);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
         state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
