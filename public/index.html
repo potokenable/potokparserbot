@@ -541,6 +541,19 @@ body::before{display:none}
 .case-odds-chance{font-size:12px;font-weight:900;color:var(--green-lime);font-variant-numeric:tabular-nums}
 @media(max-width:420px){.case-odds-row{grid-template-columns:34px minmax(0,1fr) auto;padding:7px 8px}.case-odds-art{width:32px;height:32px}}
 </style>
+<style>
+html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,select{font-family:inherit}
+#adminModal{align-items:flex-start!important;justify-content:center!important;padding:8px!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#adminModal .modal-card{width:100%;max-width:560px;height:auto;max-height:calc(100dvh - 16px)!important;min-height:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+#adminModal .modal-head{position:sticky;top:-1px;z-index:5;background:#171719;padding:4px 0 10px}#adminPlayersListView,#adminPlayerDetailView{min-height:0;overflow:visible}#adminModal .admin-block{overflow:visible}#adminModal input,#adminModal textarea,#adminModal select{max-width:100%;min-width:0}
+.notification-count{position:absolute;right:-3px;top:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:10px;background:#b7f33a;color:#111;font-size:9px;font-weight:900;line-height:16px;text-align:center;border:1px solid #0b0b0c}
+.notification-modal-card{max-height:min(78dvh,640px)!important;display:flex;flex-direction:column;overflow:hidden!important}.notification-modal-card .modal-head{flex:0 0 auto}.notification-list{overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.notification-item{position:relative;padding:12px;margin:8px 0;border-radius:13px;background:#171a16;border:1px solid rgba(183,243,58,.12)}.notification-item.unread{border-color:rgba(183,243,58,.42);background:linear-gradient(110deg,rgba(183,243,58,.075),#171a16 70%)}.notification-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.notification-item-head b{font-size:13px;color:#f5f5f4}.notification-item-head time{font-size:9px;color:#858588;white-space:nowrap}.notification-item p{font-size:12px;line-height:1.5;color:#c5c7c0;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}.notification-new{display:inline-block;margin-top:7px;color:#b7f33a;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}.notification-empty{padding:35px 12px;text-align:center;color:#858588;font-size:12px}
+.upgrade-pointer-rotator{position:absolute;inset:0;z-index:4;border-radius:50%;pointer-events:none;transform:rotate(0deg);transform-origin:50% 50%}.upgrade-wheel-sector{transform:none!important;transition:none!important;background:conic-gradient(from 0deg,#b7f33a 0deg 90deg,#292d27 90deg 360deg)!important;border-color:#292d27!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.1)!important}.upgrade-wheel-pointer{left:50%;top:auto;bottom:-2px;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:25px solid #d5f86d;filter:drop-shadow(0 2px 6px rgba(183,243,58,.45))}.upgrade-wheel-pin{bottom:calc(50% - 5px);left:calc(50% - 5px);transform:none;background:#d5f86d;box-shadow:0 0 9px rgba(183,243,58,.7)}
+#mode-upgrades{background:#151716!important;border:1px solid rgba(183,243,58,.12)!important}#upgradeSpinBtn{background:linear-gradient(100deg,#c8f76a,#a8e83b)!important;color:#18200e!important}
+.bj-playing-card{position:relative;flex:0 0 auto;width:clamp(58px,15vw,76px);height:clamp(88px,22vw,112px);padding:7px 6px;border-radius:10px;background:linear-gradient(145deg,#fff 0%,#f0f0eb 65%,#d8d8d0 100%);color:#171717;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 16px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.08);border:1px solid rgba(255,255,255,.65)}.bj-playing-card.red{color:#c7354b}.bj-card-corner{display:flex;flex-direction:column;align-items:center;align-self:flex-start;gap:0;line-height:1}.bj-card-corner b{font-size:15px;font-weight:900}.bj-card-corner small{font-size:12px}.bj-card-corner.bottom{align-self:flex-end;transform:rotate(180deg)}.bj-card-center{position:absolute;inset:22% 0;display:grid;place-items:center;font-size:clamp(27px,7vw,39px);line-height:1}.bj-card-center.face{inset:20% 14%;border:2px solid currentColor;border-radius:7px;background:linear-gradient(145deg,rgba(183,243,58,.16),transparent);font-size:32px;font-weight:900}.bj-card-center.face span{font-family:Georgia,serif}.bj-playing-card.back{background:repeating-linear-gradient(45deg,#1b2515 0 5px,#29391b 5px 10px);border:2px solid #b7f33a;color:#d9f9a0;align-items:center;justify-content:center}.card-back-mark{width:42px;height:42px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:23px;font-weight:900}
+@media(max-width:600px){#adminModal{padding:5px!important}#adminModal .modal-card{max-height:calc(100dvh - 10px)!important;border-radius:16px;padding:12px}.notification-modal-card{max-height:78dvh!important}}
+</style>
 </head>
 <body>
   <div class="block-screen" id="blockScreen">
@@ -922,6 +935,14 @@ body::before{display:none}
     </div>
   </div>
 
+  <div class="modal-backdrop" id="notificationsModal" onclick="if(event.target===this)closeNotifications()">
+    <div class="modal-card notification-modal-card">
+      <div class="modal-head"><h3 style="font-size:17px;font-weight:900;">Уведомления</h3><button class="modal-close" onclick="closeNotifications()">✕</button></div>
+      <div id="notificationList" class="notification-list"></div>
+      <button class="btn-secondary" id="markNotificationsReadBtn" style="width:100%;margin-top:10px;" onclick="markAllNotificationsRead()">Отметить всё прочитанным</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="adminModal">
     <div class="modal-card">
       <div class="modal-head">
@@ -951,6 +972,15 @@ body::before{display:none}
         </div>
 
         <div class="admin-block" style="margin:12px 0;"><div class="admin-block-title">Создать промокод</div><div class="input-row"><input id="adminPromoCode" class="input-field" maxlength="24" placeholder="КОД" style="text-transform:uppercase;" /><input id="adminPromoValue" class="input-field" type="number" min="1" value="50" /></div><div class="input-row"><select id="adminPromoType" class="input-field"><option value="balance">Начислить баланс</option><option value="deposit_percent">% к следующему пополнению</option></select><button class="btn-primary" onclick="adminCreatePromo()">Создать</button></div><div id="adminPromoList" style="font-size:11px;color:var(--text-gray);"></div></div>
+        <div class="admin-block" id="adminNotificationBlock">
+          <div class="admin-block-title"><span>Отправить уведомление</span><span style="font-size:10px;color:var(--text-gray);">всем или одному игроку</span></div>
+          <input class="input-field" id="adminNotificationTitle" maxlength="70" placeholder="Заголовок уведомления"/>
+          <textarea class="input-field" id="adminNotificationBody" maxlength="320" rows="3" placeholder="Текст уведомления" style="margin-top:7px;resize:vertical;"></textarea>
+          <input class="input-field" id="adminNotificationTarget" maxlength="32" inputmode="numeric" placeholder="Telegram ID (пусто — всем)" style="margin-top:7px;"/>
+          <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="adminCreateNotification()">Отправить</button>
+          <div style="font-size:10px;color:var(--text-gray);margin-top:5px;">Промокоды автоматически получают общую рассылку.</div>
+        </div>
+
         <div style="font-size:12px;color:var(--text-gray);margin-bottom:8px;">Все игроки (нажмите на человека для открытия профиля):</div>
         <div id="adminPlayersList"></div>
       </div>
@@ -1314,6 +1344,7 @@ body::before{display:none}
 
     const state = {
       isAdmin: Boolean((initialBundle && initialBundle.is_admin) || activeUid === ROOT_ADMIN_ID),
+      notifications: [],
       admins: (initialBundle && Array.isArray(initialBundle.admins)) ? initialBundle.admins.map(String) : [ROOT_ADMIN_ID],
       user: {
         tg_id: activeUid,
@@ -1425,6 +1456,7 @@ body::before{display:none}
         if (d.active_blackjack) restoreBlackjack(d.active_blackjack);
         state.isAdmin = !!d.is_admin;
         state.liveFeed = Array.isArray(d.live_feed) ? d.live_feed : [];
+        state.notifications = Array.isArray(d.notifications) ? d.notifications : [];
         if (d.app_config) state.appConfig = { ...state.appConfig, ...d.app_config };
         state.playersDirectory[state.user.tg_id] = JSON.parse(JSON.stringify(state.user));
         if (d.players && typeof d.players === 'object') state.playersDirectory = { ...d.players };
@@ -1661,6 +1693,7 @@ body::before{display:none}
     function renderAll() {
       if (checkAccessBlock()) return;
       applyAppConfig();
+      renderNotifications();
       const u = state.user;
       updateOnlineCount(state.onlineCount);
       document.getElementById('starIconHeader').innerHTML = renderGiftArt('star', 16);
@@ -2377,6 +2410,29 @@ body::before{display:none}
       document.getElementById('admRestrictPreview').textContent = `${v} ч.`;
     }
 
+    function escapeNotificationText(value){return String(value||"").replace(/[&<>\"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[ch]));}
+    function renderNotifications(){
+      const items=Array.isArray(state.notifications)?state.notifications:[];
+      const read=new Set((state.user.read_notifications||[]).map(String));
+      const unread=items.filter(n=>!read.has(String(n.id))).length;
+      const badge=document.getElementById("notificationCount");
+      if(badge){badge.hidden=unread===0;badge.textContent=unread>99?"99+":String(unread);}
+      const dot=document.querySelector(".notification-btn i");if(dot)dot.style.display=unread?"block":"none";
+      const host=document.getElementById("notificationList");if(!host)return;
+      host.innerHTML=items.length?items.map(n=>'<article class="notification-item '+(read.has(String(n.id))?"read":"unread")+'"><div class="notification-item-head"><b>'+escapeNotificationText(n.title)+'</b><time>'+new Date(Number(n.created_at||0)*1000).toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})+'</time></div><p>'+escapeNotificationText(n.body)+'</p>'+(read.has(String(n.id))?"":'<span class="notification-new">Новое</span>')+'</article>').join(""):'<div class="notification-empty">Пока нет уведомлений</div>';
+      const mark=document.getElementById("markNotificationsReadBtn");if(mark)mark.disabled=!unread;
+    }
+    function openNotifications(){renderNotifications();document.getElementById("notificationsModal").classList.add("open");}
+    function closeNotifications(){document.getElementById("notificationsModal").classList.remove("open");}
+    async function markAllNotificationsRead(){try{const r=await apiAction("notification_mark_read",{all:true});if(r.user)state.user={...state.user,...r.user};state.notifications=Array.isArray(r.notifications)?r.notifications:state.notifications;renderNotifications();}catch(e){}}
+    async function adminCreateNotification(){
+      const title=document.getElementById("adminNotificationTitle").value.trim();
+      const body=document.getElementById("adminNotificationBody").value.trim();
+      const rawTarget=document.getElementById("adminNotificationTarget").value.trim();
+      if(!title||!body)return showToast("Заполни заголовок и текст");
+      try{await apiAction("admin_create_notification",{title,body,target_uid:rawTarget||null});document.getElementById("adminNotificationTitle").value="";document.getElementById("adminNotificationBody").value="";document.getElementById("adminNotificationTarget").value="";showToast(rawTarget?"Уведомление отправлено игроку":"Уведомление отправлено всем");await refreshCanonicalState();}catch(e){}
+    }
+
     async function adminCreatePromo(){const code=document.getElementById("adminPromoCode").value.trim().toUpperCase(),type=document.getElementById("adminPromoType").value,value=intStars(document.getElementById("adminPromoValue").value);try{const r=await apiAction("admin_create_promo",{code,type,value});state.promos=r.promos||state.promos;document.getElementById("adminPromoCode").value="";renderAdminPromos();showToast("Промокод создан");}catch(e){}}
     async function adminDeletePromo(code){try{const r=await apiAction("admin_delete_promo",{code});state.promos=r.promos||{};renderAdminPromos();}catch(e){}}
     function renderAdminPromos(){const host=document.getElementById("adminPromoList");if(!host)return;const entries=Object.entries(state.promos||{});host.innerHTML=entries.length?entries.map(function(e){const c=e[0],p=e[1];return "<div style=\"display:flex;justify-content:space-between;padding:7px 0;\"><span><b>"+c+"</b> — "+(p.type==="deposit_percent"?"+"+p.value+"% к следующему пополнению":"+"+p.value+" ★ на баланс")+"</span><button class=\"btn-secondary\" onclick=\"adminDeletePromo(\'"+c+"\')\">Удалить</button></div>";}).join(""):"Промокодов пока нет";}
@@ -2436,6 +2492,7 @@ body::before{display:none}
       document.getElementById('admDetailBalance').textContent = `БАЛАНС: ${intStars(p.balance_stars)} ★`;
       const withdrawalStatus=document.getElementById('admWithdrawalStatus');if(withdrawalStatus)withdrawalStatus.textContent=p.withdrawals_enabled===false?'Вывод запрещён':'Вывод разрешён';
       document.getElementById('admDetailActivity').textContent = `ИГРАЕТ СЕЙЧАС: ${p.active_mode || 'В сети'} • УДАЧА: ${Number(p.luck_offset || 0) > 0 ? `+${p.luck_offset}` : (p.luck_offset || 0)}%`;
+      const targetInput=document.getElementById('adminNotificationTarget');if(targetInput)targetInput.value=String(targetId);
       const gifts = Array.isArray(p.inventory) ? p.inventory : [];
       document.getElementById('admDetailGifts').textContent = gifts.length ? gifts.map((it) => getGift(it.giftId).name).join(', ') : 'Нет выбитых NFT подарков';
       const curLuck = Math.max(-100, Math.min(100, Math.round(Number(p.luck_offset || 0))));
