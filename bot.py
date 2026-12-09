@@ -101,7 +101,7 @@ CASE_DROP_POOLS = [
 ]
 CASE_CATALOG = {
     "free_bear": {"name": "Бесплатный кейс", "price": 0, "daily": True, "drops": [
-        {"giftId": "star_1", "chance": 99.0},
+        {"giftId": "star_1", "chance": 99.009},
         {"giftId": "star_3", "chance": 0.5},
         {"giftId": "star_5", "chance": 0.49},
         {"giftId": "teddy_15", "chance": 0.001}]}
@@ -158,7 +158,7 @@ STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 # Published, player-independent case economy.
 # Every regular paid case has five distinct prizes; the two cheapest starter
 # cases have three. The daily free case has four weighted prizes; the supplied
-# weights total 99.991 and are normalized by _roll_case_drop.
+# weights total exactly 100 after assigning the 0.009% remainder to the 1-Star prize.
 # All paid-case prizes are capped at 2.5x the case price.
 CASE_TARGET_RTP = 0.72
 CASE_MAX_MULTIPLIER = 2.5
