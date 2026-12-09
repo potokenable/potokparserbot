@@ -1312,7 +1312,7 @@ html,body{font-family:"Montserrat",sans-serif!important}button,input,textarea,se
       ['6001229799790478558', '5775955135867913556', '6046499901846586791', '6050827940390765935', '5834651202612102354', 'pepe']
     ];
     const CASES = [
-      { id: 'free_bear', name: 'Бесплатный кейс', price: 0, daily: true, coverArt: 'bear', drops: [{ giftId: 'star_1', chance: 99 }, { giftId: 'star_3', chance: 0.5 }, { giftId: 'star_5', chance: 0.49 }, { giftId: 'teddy_15', chance: 0.001 }] },
+      { id: 'free_bear', name: 'Бесплатный кейс', price: 0, daily: true, coverArt: 'bear', drops: [{ giftId: 'star_1', chance: 99.009 }, { giftId: 'star_3', chance: 0.5 }, { giftId: 'star_5', chance: 0.49 }, { giftId: 'teddy_15', chance: 0.001 }] },
       ...CASE_DEFS.map((item, index) => ({
         ...item,
         drops: CASE_DROP_POOLS[Math.min(6, Math.floor(index / 6))].map((giftId) => ({ giftId }))
