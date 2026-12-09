@@ -426,6 +426,7 @@ def _public_user_view(user: dict) -> dict:
         "staking_stars": _to_int_stars(user.get("staking_stars", 0)),
         "ref_earnings_stars": _to_int_stars(user.get("ref_earnings_stars", 0)),
         "used_promos": list(user.get("used_promos") or []),
+        "read_notifications": list(user.get("read_notifications") or []),
         "inventory": list(user.get("inventory") or []),
         "withdrawals_enabled": bool(user.get("withdrawals_enabled", True)),
         "banned": bool(user.get("banned", False)),
