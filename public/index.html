@@ -1794,9 +1794,8 @@ body::before{display:none}
       host.innerHTML = drops.map((drop) => {
         const gift = getGift(String(drop.giftId));
         const value = Number(gift.stars || 0);
-        const chance = Number(drop.chance || 0);
-        return '<div class="case-odds-row"><div class="case-odds-art">' + renderGiftArt(gift.art, 34) + '</div><div><div class="case-odds-name">' + escapeLabel(gift.name) + '</div><div class="case-odds-value">' + intStars(value) + ' ★</div></div><div class="case-odds-chance">' + chance.toFixed(2) + '%</div></div>';
-      }).join('') + (c.daily ? '' : '<div style="font-size:10px;color:var(--text-gray);text-align:center;">Шансы одинаковы для всех</div>');
+        return '<div class="case-odds-row"><div class="case-odds-art">' + renderGiftArt(gift.art, 34) + '</div><div><div class="case-odds-name">' + escapeLabel(gift.name) + '</div><div class="case-odds-value">' + intStars(value) + ' ★</div></div></div>';
+      }).join('');
     }
 
     function openCaseModal(caseId) {
@@ -2249,7 +2248,8 @@ body::before{display:none}
       document.getElementById('upgradeTargetName').textContent = target ? target.name : 'Выбрать';
       document.getElementById('upgradeTargetMarket').textContent = '';
       const sector=document.getElementById('upgradeWheelSector');
-      if(sector){sector.style.transition='none';sector.style.transform='rotate(0deg)';sector.style.background='conic-gradient(from 0deg,#8cf21b 0deg '+(pct*3.6)+'deg,#303a57 '+(pct*3.6)+'deg 360deg)';}
+      if(sector){sector.style.transition='none';sector.style.transform='none';sector.style.background='conic-gradient(from 0deg,#b7f33a 0deg '+(pct*3.6)+'deg,#292d27 '+(pct*3.6)+'deg 360deg)';}
+      const pointer=document.getElementById('upgradePointerRotator');if(pointer){pointer.style.transition='none';pointer.style.transform='rotate(0deg)';}
       const sourcePreview=document.getElementById('upgradeSourcePreviewName');if(sourcePreview)sourcePreview.textContent=source?source.name:'Выбери подарок';
       const targetPreview=document.getElementById('upgradeTargetPreviewName');if(targetPreview)targetPreview.textContent=target?target.name:'Цель';
     }
@@ -2269,9 +2269,9 @@ body::before{display:none}
           target_gift_id: target.id
         });
         const outcome = response.upgrade || {};
-        const sector=document.getElementById('upgradeWheelSector');
         const angle=Math.max(0,Math.min(359.99,Number(outcome.roll||0)*3.6));
-        requestAnimationFrame(()=>{if(sector){sector.style.transition='transform 2.8s cubic-bezier(.12,.82,.16,1)';sector.style.transform='rotate('+(180-angle+1440)+'deg)';}});
+        const pointer=document.getElementById('upgradePointerRotator');
+        requestAnimationFrame(()=>{if(pointer){pointer.style.transition='transform 2.8s cubic-bezier(.12,.82,.16,1)';pointer.style.transform='rotate('+(angle+1440)+'deg)';}});
         document.getElementById('upgradeChanceBadge').textContent = `Шанс успеха: ${Number(outcome.chance || 0)}%`;
         setTimeout(() => {
           showToast(outcome.won ? `Апгрейд успешен: ${target.name}` : 'Апгрейд не удался. Исходный подарок потерян.');
@@ -2518,12 +2518,14 @@ body::before{display:none}
     let blackjackGame = null;
     const BJ_SUITS = {S:'♠',H:'♥',D:'♦',C:'♣'};
     function blackjackCardMarkup(card, hidden=false) {
-      if (hidden || card === '??') return '<div class="bj-playing-card back">✦</div>';
+      if (hidden || card === '??') return '<div class="bj-playing-card back"><span class="card-back-mark">B</span><i></i></div>';
       const rank = String(card).slice(0,-1);
       const suit = String(card).slice(-1);
       const red = suit === 'H' || suit === 'D';
-      const label = rank + (BJ_SUITS[suit] || '');
-      return '<div class="bj-playing-card '+(red?'red':'')+'"><small>'+label+'</small><strong>'+label+'</strong><span>'+label+'</span></div>';
+      const symbol = BJ_SUITS[suit] || '♠';
+      const face = ['J','Q','K'].includes(rank);
+      const safeRank = rank.replace(/[^0-9AJQK]/g,'');
+      return '<div class="bj-playing-card '+(red?'red':'black')+'"><div class="bj-card-corner"><b>'+safeRank+'</b><small>'+symbol+'</small></div><div class="bj-card-center '+(face?'face':'')+'">'+(face?'<span>'+safeRank+'</span>':symbol)+'</div><div class="bj-card-corner bottom"><b>'+safeRank+'</b><small>'+symbol+'</small></div></div>';
     }
     function renderBlackjack(game) {
       blackjackGame = game || null;
