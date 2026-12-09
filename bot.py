@@ -157,7 +157,8 @@ STAR_REWARDS = {"star_1", "star_3", "star_5", "star_10"}
 
 # Published, player-independent case economy.
 # Every regular paid case has five distinct prizes; the two cheapest starter
-# cases have three. Daily free case remains a guaranteed single Teddy reward.
+# cases have three. The daily free case has four weighted prizes; the supplied
+# weights total 99.991 and are normalized by _roll_case_drop.
 # All paid-case prizes are capped at 2.5x the case price.
 CASE_TARGET_RTP = 0.72
 CASE_MAX_MULTIPLIER = 2.5
